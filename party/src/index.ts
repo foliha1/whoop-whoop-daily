@@ -203,6 +203,15 @@ export class Table extends Server<Env> {
       JSON.stringify({ t: "hello", v: TABLE_PROTOCOL, you: conn.id, table: this.name, serverNow: Date.now() }),
     );
     if (this.open) this.getGame().connect(pid);
+    else {
+      // Sockets that never prove a seat key are dropped, so anonymous
+      // connections cannot hold server capacity.
+      setTimeout(() => {
+        if (!conn.state?.verified) {
+          try { conn.close(4001, "join_timeout"); } catch { /* already closed */ }
+        }
+      }, JOIN_DEADLINE_MS);
+    }
   }
 
   onClose(conn: Connection<ConnState>) {
@@ -301,6 +310,10 @@ export class Table extends Server<Env> {
   }
 }
 
+const JOIN_DEADLINE_MS = 15_000;
+const ALLOWED_ORIGIN_RE =
+  /^https:\/\/((www\.)?whoop-whoop\.com|[a-z0-9-]+(--[a-z0-9-]+)?\.lovable\.app|[a-z0-9-]+\.lovableproject\.com)$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
+
 const CODE_RE = /^\/parties\/table\/[A-Za-z0-9_-]{1,32}(\/|$)/;
 
 export default {
@@ -311,6 +324,11 @@ export default {
     }
     if (url.pathname.startsWith("/parties/") && !CODE_RE.test(url.pathname)) {
       return new Response("Bad table code", { status: 400 });
+    }
+    // Browsers always send Origin; reject pages other than the game's own sites.
+    const origin = request.headers.get("Origin");
+    if (origin && url.pathname.startsWith("/parties/") && !ALLOWED_ORIGIN_RE.test(origin)) {
+      return new Response("Forbidden origin", { status: 403 });
     }
     return (await routePartykitRequest(request, env)) ?? new Response("Not found", { status: 404 });
   },
