@@ -22,7 +22,8 @@ function startDev(port, extra) {
 }
 
 async function waitFor(port) {
-  for (let i = 0; i < 120; i++) {
+  // CI machines sometimes take over a minute to boot two local servers.
+  for (let i = 0; i < 200; i++) {
     try {
       if ((await fetch(`http://127.0.0.1:${port}/health`)).ok) return;
     } catch {}
