@@ -82,34 +82,32 @@ describe("audio cues", () => {
     localStorage.clear();
   });
 
-  it("schedules one landing click per row of dealt cards", async () => {
+  it("the deal is a riffle: a swish across the deal, a brush per card, one settle", async () => {
     const s = await loadSounds();
     s.setSfxEnabled(true);
     s.playDeal(9, { startMs: 400, stepMs: 60 });
 
-    // Nine cards are three rows: a texture plus a body 12 ms later for each,
-    // as each row's first card lands (0, 180, 360 ms after the first; the
-    // audio clock adds a small fixed look-ahead, so times are relative).
-    const starts = [...new Set(sources.flatMap((x) => x.started))]
-      .map((t) => Math.round(t * 1000))
-      .sort((a, b) => a - b);
-    const first = Math.min(...starts);
-    expect(first).toBeGreaterThanOrEqual(400);
-    expect(first).toBeLessThan(450);
-    expect(starts.map((t) => t - first)).toEqual([0, 12, 180, 192, 360, 372]);
+    // 1 swish + 9 brushes + settle texture + settle body.
+    expect(sources.length).toBe(12);
+    const starts = sources.map((x) => Math.round(x.started[0] * 1000)).sort((a, b) => a - b);
+    const lead = 30; // the audio clock's fixed look-ahead
+    // The swish starts 30 ms before the first card lands...
+    expect(starts[0]).toBe(400 - 30 + lead);
+    // ...and everything else sits between the first landing (give or take the
+    // brushes' 12 ms unevenness) and the settle, 8 x 60 ms later.
+    expect(Math.min(...starts.slice(1))).toBeGreaterThanOrEqual(400 + lead - 12);
+    expect(Math.max(...starts)).toBe(400 + 480 + 12 + lead);
   });
 
-  it("a refill of two cards clicks once, and a huge count is capped", async () => {
+  it("a two-card refill is a short riffle, and a huge count is capped", async () => {
     const s = await loadSounds();
     s.setSfxEnabled(true);
     s.playDeal(2, { stepMs: 60 });
-    const two = [...new Set(sources.flatMap((x) => x.started).map((t) => Math.round(t * 1000)))].sort((a, b) => a - b);
-    expect(two.map((t) => t - two[0])).toEqual([0, 12]);
+    expect(sources.length).toBe(1 + 2 + 2);
     sources.length = 0;
     await new Promise((r) => setTimeout(r, 300));
     s.playDeal(40, { stepMs: 10 });
-    const capped = new Set(sources.flatMap((x) => x.started).map((t) => Math.round(t * 1000)));
-    expect(capped.size).toBeLessThanOrEqual(4 * 2);
+    expect(sources.length).toBe(1 + 12 + 2);
   });
 
   it("collapses a repeated deal cue inside the dedupe window", async () => {

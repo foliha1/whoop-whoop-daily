@@ -847,23 +847,24 @@ let lastDealAt = 0;
 const DEAL_STEP_DEFAULT_MS = 60;
 /** Most cards in one deal: a full 4x3 board. */
 const DEAL_MAX_CARDS = 12;
-/** Cards per board row: the deal clicks once per row. */
-const DEAL_CARDS_PER_ROW = 3;
-/** Each row's click is a touch softer than a lone one, so three still feel light. */
-const DEAL_CARD_SCALE = 0.85;
 
 /**
- * The deal cue: one soft card-landing click per ROW of cards, as the row's
- * first card touches the table. Nine cards give three clicks.
- * History: one click for the whole deal (to 1 Dec 2026), then one per card
- * (too busy, Felix 1 Dec 2026), now one per row.
+ * The deal cue: a soft riffle that follows the cards down (Felix's pick,
+ * 1 Dec 2026, chosen by ear from rendered samples).
+ *
+ * - A swish: one airy noise bed that swells from just before the first card
+ *   lands and fades just after the last.
+ * - Brushes: one faint, slightly uneven tick per card, getting quieter, like
+ *   cards brushing down. Faint enough to read as texture, not a rhythm.
+ * - A settle: one gentle landing as the last card touches the table.
+ *
+ * Tried and dropped the same day: one click per card (a buzz at 60 ms) and
+ * one per row (a beat you cannot see). Before that: one click per deal.
  *
  * `count` is how many cards are dealt; `startMs` is when the FIRST card
- * touches down (callers pass DEAL_LAND_MS, plus any delay of their own);
- * `stepMs` is the gap between cards, the deal-in stagger (default 60 ms), so
- * rows land 3 x stepMs apart. A two-card refill is one click. Every click is
- * scheduled in one Web Audio call, and each varies a little in pitch and
- * length so it never sounds like a loop.
+ * touches down (callers pass DEAL_LAND_MS plus any delay of their own);
+ * `stepMs` is the gap between cards, the deal-in stagger (default 60 ms).
+ * A two-card refill is a short version of the same sound.
  */
 export function playDeal(
   count: number = 1,
@@ -875,13 +876,29 @@ export function playDeal(
   const start = Math.max(0, opts.startMs ?? 0) / 1000;
   const step = Math.max(0, opts.stepMs ?? DEAL_STEP_DEFAULT_MS) / 1000;
   const cards = Math.max(1, Math.min(DEAL_MAX_CARDS, Math.round(count) || 1));
-  const rows = Math.ceil(cards / DEAL_CARDS_PER_ROW);
+  const span = (cards - 1) * step;
   run("deal", (b) => {
-    for (let i = 0; i < rows; i++) {
-      const at = start + i * DEAL_CARDS_PER_ROW * step;
-      flipTexture(b.ctx, b.t0, CLIP_GAIN.deal, at, DEAL_CARD_SCALE);
-      thump(b.ctx, b.t0, CLIP_GAIN.deal, at + 0.012, 320, 0.07, 0.4 * DEAL_CARD_SCALE);
+    const g = CLIP_GAIN.deal;
+    // The swish. It starts 30 ms early; t0 already carries a 30 ms look-ahead,
+    // so it never lands in the past.
+    noise(b.ctx, b.t0, g, {
+      at: start - 0.03,
+      dur: span + 0.12,
+      level: 0.22,
+      filter: "bandpass",
+      freq: 2400,
+      freqTo: 1500,
+      q: 0.7,
+      attack: 0.09,
+    });
+    // The brushes.
+    for (let i = 0; i < cards; i++) {
+      const at = Math.max(0, start + i * step + rand(-0.012, 0.012));
+      flipTexture(b.ctx, b.t0, g, at, 0.32 * Math.max(0.4, 1 - i * 0.05));
     }
+    // The settle.
+    flipTexture(b.ctx, b.t0, g, start + span, 0.7);
+    thump(b.ctx, b.t0, g, start + span + 0.012, 300, 0.09, 0.5);
   });
 }
 
