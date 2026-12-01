@@ -74,7 +74,7 @@ import { badgeArt, formatPointsChange } from "@/lib/whoopTiers";
 import type { WhoopPoints } from "@/lib/whoopPoints";
 
 import { runDailyEndSequence } from "@/lib/dailyEndSequence";
-import {
+import { DEAL_LAND_MS, DEAL_STAGGER_MS,
   DAILY_MATCH_HOLD_MS,
   DAILY_MATCH_REVEAL_MS,
   GREAT_MATCH_DELAY_MS,
@@ -1569,7 +1569,7 @@ const DailyPage: React.FC = () => {
     // the END of the move, so the single batch cue is scheduled to land with
     // the first card.
     if (phase === "DEAL") {
-      playDeal(state.grid.length, { startMs: DEAL_MOVE_MS });
+      playDeal(state.grid.length, { startMs: DEAL_LAND_MS, stepMs: DEAL_STAGGER_MS });
     }
     if (phase === "ROLL") {
       // The intro fades up first and only then starts the tumble, so the dice

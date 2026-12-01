@@ -14,7 +14,7 @@ import { DAILY_ROUNDS, MISSES_PER_ROUND, PEEK_MS, STUDY_MS } from "@/lib/dailyEn
 import { markHowToSeen } from "@/lib/dailyHowTo";
 import { trackDaily } from "@/lib/dailyEvents";
 import { useDismiss } from "@/hooks/useDismiss";
-import { DAILY_MATCH_HOLD_MS, DAILY_MATCH_REVEAL_MS, DAILY_MATCH_SETTLE_MS, DEAL_MOVE_MS, DEAL_STAGGER_MS, DEMO_BEAT_MS, DEMO_COPY_SETTLE_MS, GREAT_MATCH_DELAY_MS, WRONG_ANIM_MS, UI_ENTER_MS } from "@/lib/animationTiming";
+import { DAILY_MATCH_HOLD_MS, DAILY_MATCH_REVEAL_MS, DAILY_MATCH_SETTLE_MS, DEAL_LAND_MS, DEAL_MOVE_MS, DEAL_STAGGER_MS, DEMO_BEAT_MS, DEMO_COPY_SETTLE_MS, GREAT_MATCH_DELAY_MS, WRONG_ANIM_MS, UI_ENTER_MS } from "@/lib/animationTiming";
 import { COLORS, BORDER, SPACE, FONT_SIZE, MOTION, RADIUS, buttonStyle, textStyle, panelStyle } from "@/lib/tokens";
 import { playDeal, playFlip, playDiceRoll, playCorrect, playWrong, playSelect, playDeselect, playWhoopCall, playPeek, playTick, startTheme, leaveThemeZone, prewarmTheme, HOW_TO_PLAY_THEME_FILE } from "@/lib/sounds";
 
@@ -151,7 +151,7 @@ export default function DailyDemo({ mode, onStart, onClose }: DailyDemoProps) {
     }
     if (step === 0) {
       setScene({ ...base, dealing: true });
-      timers.push(setTimeout(() => playDeal(DAILY_DEMO_CARDS.length, { startMs: DEAL_MOVE_MS }), 0));
+      timers.push(setTimeout(() => playDeal(DAILY_DEMO_CARDS.length, { startMs: DEAL_LAND_MS, stepMs: DEAL_STAGGER_MS }), 0));
       at(DEAL_MOVE_MS + DEAL_STAGGER_MS * DAILY_DEMO_CARDS.length, { dealing: false });
     } else setScene(step === 2 ? { ...base, rule: null } : base);
     if (step === 1) {

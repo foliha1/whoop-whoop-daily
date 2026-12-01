@@ -840,37 +840,45 @@ export function playFlip(): void {
   run("flip", (b) => flipTexture(b.ctx, b.t0, CLIP_GAIN.flip));
 }
 
-/**
- * One cue for a whole batch of cards arriving. `count` and `stepMs` are kept
- * for call-site compatibility but ignored — the deal is now a single soft
- * landing sound rather than a click per card. Repeat calls inside
- * DEAL_DEDUPE_MS collapse into the first one.
- */
+/** Repeat calls inside this window collapse into the first (a re-render firing twice). */
 const DEAL_DEDUPE_MS = 250;
 let lastDealAt = 0;
+/** Per-card stagger of the deal-in, as in animationTiming.DEAL_STAGGER_MS. */
+const DEAL_STEP_DEFAULT_MS = 60;
+/** Most clicks in one deal: a full 4x3 board. */
+const DEAL_MAX_CARDS = 12;
+/**
+ * Each card's click is a little softer than a lone one, so nine landing in
+ * half a second read as a quick riffle, not a burst of noise.
+ */
+const DEAL_CARD_SCALE = 0.72;
 
 /**
- * The deal cue: a single card-landing click for the whole batch.
+ * The deal cue: one soft card-landing click per card, as each card touches
+ * the table (1 Dec 2026; before that, one click for the whole batch).
  *
- * `startMs` is the delay from now to when the batch lands — the daily passes
- * DEAL_MOVE_MS, because the deal-in animation ends (the cards "land") at the
- * end of the move, not at its start.
- *
- * The cue is scheduled inside a single Web Audio call, and a repeat call
- * inside DEAL_DEDUPE_MS (a re-render firing the same effect twice) collapses
- * into the first one.
+ * `startMs` is when the FIRST card touches down (callers pass DEAL_LAND_MS,
+ * plus any delay of their own); `stepMs` is the gap between cards, the
+ * deal-in stagger (default 60 ms). Every click is scheduled in one Web Audio
+ * call, so the riffle stays tight even if the page is busy, and each one
+ * varies a little in pitch and length so it never sounds like a loop.
  */
 export function playDeal(
-  _count: number = 1,
+  count: number = 1,
   opts: { startMs?: number; stepMs?: number } = {}
 ): void {
   const now = Date.now();
   if (now - lastDealAt < DEAL_DEDUPE_MS) return;
   lastDealAt = now;
   const start = Math.max(0, opts.startMs ?? 0) / 1000;
+  const step = Math.max(0, opts.stepMs ?? DEAL_STEP_DEFAULT_MS) / 1000;
+  const cards = Math.max(1, Math.min(DEAL_MAX_CARDS, Math.round(count) || 1));
   run("deal", (b) => {
-    flipTexture(b.ctx, b.t0, CLIP_GAIN.deal, start, 1);
-    thump(b.ctx, b.t0, CLIP_GAIN.deal, start + 0.012, 320, 0.07, 0.4);
+    for (let i = 0; i < cards; i++) {
+      const at = start + i * step;
+      flipTexture(b.ctx, b.t0, CLIP_GAIN.deal, at, DEAL_CARD_SCALE);
+      thump(b.ctx, b.t0, CLIP_GAIN.deal, at + 0.012, 320, 0.07, 0.4 * DEAL_CARD_SCALE);
+    }
   });
 }
 

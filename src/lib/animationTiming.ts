@@ -9,8 +9,14 @@
 export const GREAT_MATCH_DELAY_MS = 300;
 /** Per-card stagger of the deal-in animation (`--ww-deal-i * stagger`). */
 export const DEAL_STAGGER_MS = 60;
-/** Duration of the deal-in move — a card "lands" at the end of it. */
+/** Duration of the deal-in move (drop, touch down, small bounce, settle). */
 export const DEAL_MOVE_MS = 900;
+/**
+ * When a dealt card touches the table: 44.44% into the move, where
+ * `ww-deal-move` reaches translateY(0). Card i touches down at
+ * i * DEAL_STAGGER_MS + DEAL_LAND_MS, and that is when its click plays.
+ */
+export const DEAL_LAND_MS = Math.round(DEAL_MOVE_MS * 0.4444);
 
 // ---- card treatments shared by the board and How to Play -------------------
 // These mirror the values in index.css / GameCard so a sequence can be timed

@@ -42,7 +42,7 @@ import { DAILY_CONTENT_MAX_W } from "@/components/DailyFrame";
 import type { PublicState } from "@/lib/publicState";
 import type { IntentAction, RollAttribute, RollCommitPayload, TransientEvent } from "@/lib/multiplayer";
 import { ROLL_HERO_MS } from "@/lib/multiplayer";
-import { CARD_FLIP_MS } from "@/lib/animationTiming";
+import { CARD_FLIP_MS, DEAL_LAND_MS, DEAL_STAGGER_MS } from "@/lib/animationTiming";
 import { flipStartAngle } from "@/lib/flipStartAngle";
 import {
   GREAT_MATCH_DELAY_MS, DEAL_MOVE_MS, WRONG_ANIM_MS, SETTLE_REVEAL_HOLD_MS, DAILY_MATCH_REVEAL_MS,
@@ -1471,10 +1471,9 @@ const MultiplayerGameView: React.FC<Props> = ({
     prevOccupiedRef.current = occupiedCount;
     const count = occupiedCount - prev;
     if (count <= 0) return;
-    // playDeal() is now a single soft landing sound for the whole batch;
-    // fire it once as the first new card lands.
-    const delay = Math.max(0, Math.round(DEAL_MOVE_MS));
-    const t = setTimeout(() => playDeal(count), delay);
+    // One click per card as it touches the table: the first at DEAL_LAND_MS,
+    // then one per deal-in stagger (playDeal schedules them all at once).
+    const t = setTimeout(() => playDeal(count, { stepMs: DEAL_STAGGER_MS }), DEAL_LAND_MS);
     soundTimersRef.current.push(t);
     return () => { clearTimeout(t); };
   }, [occupiedCount]);

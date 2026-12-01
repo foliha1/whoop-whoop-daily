@@ -56,7 +56,7 @@ import {
   prewarmTheme,
   HOW_TO_PLAY_THEME_FILE,
 } from "@/lib/sounds";
-import {
+import { DEAL_LAND_MS,
   CARD_FLIP_MS,
   DAILY_MATCH_GREAT_MS,
   DEAL_MOVE_MS,
@@ -217,6 +217,10 @@ const dealAll = (): Scene["deal"] =>
 /* ------------------------------------------------------------------ *
  * THE SCRIPT — fifteen steps.
  * ------------------------------------------------------------------ */
+/** One click per card as it touches the table (see playDeal). */
+const dealNine = () => playDeal(9, { startMs: DEAL_LAND_MS, stepMs: DEAL_STAGGER_MS });
+const dealTwo = () => playDeal(2, { startMs: DEAL_LAND_MS, stepMs: DEAL_STAGGER_MS });
+
 const SCRIPT: Step[] = [
   // 1 — The table.
   {
@@ -224,7 +228,7 @@ const SCRIPT: Step[] = [
     copy: "You start with nine cards face down. You do not know what any of them are yet, neither do your opponents.",
     anchor: "grid",
     enter: { spot: ["grid"], lit: [], deal: dealAll() },
-    beats: [{ at: 0, patch: {}, sound: playDeal }],
+    beats: [{ at: 0, patch: {}, sound: dealNine }],
     settlesAt: 8 * DEAL_STAGGER_MS + DEAL_MOVE_MS,
   },
   // 2 — The die decides.
@@ -376,7 +380,7 @@ const SCRIPT: Step[] = [
             5: { key: "5-deal2", index: 1 },
           },
         },
-        sound: playDeal,
+        sound: dealTwo,
       },
     ],
     settlesAt: 2 * DEMO_BEAT_MS + DEMO_SCORE_TICK_MS + 8 * 60 + 900,
@@ -520,7 +524,7 @@ const SCRIPT: Step[] = [
       button: "WHOOP",
       deal: Object.fromEntries(POSITIONS.map((p) => [p, { key: `${p}-final`, index: p - 1 }])),
     },
-    beats: [{ at: 0, patch: {}, sound: playDeal }],
+    beats: [{ at: 0, patch: {}, sound: dealNine }],
     settlesAt: 8 * DEAL_STAGGER_MS + DEAL_MOVE_MS,
   },
 ];

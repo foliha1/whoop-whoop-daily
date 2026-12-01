@@ -82,20 +82,40 @@ describe("audio cues", () => {
     localStorage.clear();
   });
 
-  it("schedules a single deal cue for the whole batch, not one per card", async () => {
+  it("schedules one landing click per dealt card, one stagger apart", async () => {
     const s = await loadSounds();
     s.setSfxEnabled(true);
-    s.playDeal(9, { startMs: 900 });
+    s.playDeal(9, { startMs: 400, stepMs: 60 });
 
-    // The deal cue is now a single soft landing sound. It still uses two
-    // nodes (texture + body), but they land almost together, not staggered
-    // across the whole batch.
+    // Each card is a texture plus a body 12 ms later. The textures start 60 ms
+    // apart from the first landing (the audio clock adds a small fixed
+    // look-ahead, so times are compared to the first click).
     const starts = [...new Set(sources.flatMap((x) => x.started))]
       .map((t) => Math.round(t * 1000))
       .sort((a, b) => a - b);
-    expect(starts.length).toBeGreaterThanOrEqual(1);
-    expect(Math.max(...starts) - Math.min(...starts)).toBeLessThanOrEqual(20);
-    expect(starts.some((t) => t >= 900 && t <= 950)).toBe(true);
+    const first = Math.min(...starts);
+    expect(first).toBeGreaterThanOrEqual(400);
+    expect(first).toBeLessThan(450);
+    const rel = starts.map((t) => t - first);
+    for (let i = 0; i < 9; i++) {
+      expect(rel).toContain(i * 60);
+      expect(rel).toContain(i * 60 + 12);
+    }
+    expect(Math.max(...rel)).toBe(8 * 60 + 12);
+  });
+
+  it("a refill of two cards clicks twice, and a huge count is capped", async () => {
+    const s = await loadSounds();
+    s.setSfxEnabled(true);
+    s.playDeal(2, { stepMs: 60 });
+    const two = [...new Set(sources.flatMap((x) => x.started).map((t) => Math.round(t * 1000)))].sort((a, b) => a - b);
+    const rel = two.map((t) => t - two[0]);
+    expect(rel).toEqual([0, 12, 60, 72]);
+    sources.length = 0;
+    await new Promise((r) => setTimeout(r, 300));
+    s.playDeal(40, { stepMs: 10 });
+    const capped = new Set(sources.flatMap((x) => x.started).map((t) => Math.round(t * 1000)));
+    expect(capped.size).toBeLessThanOrEqual(12 * 2);
   });
 
   it("collapses a repeated deal cue inside the dedupe window", async () => {
