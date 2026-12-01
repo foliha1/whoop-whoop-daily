@@ -1471,7 +1471,7 @@ const MultiplayerGameView: React.FC<Props> = ({
     prevOccupiedRef.current = occupiedCount;
     const count = occupiedCount - prev;
     if (count <= 0) return;
-    // One click per card as it touches the table: the first at DEAL_LAND_MS,
+    // One click per row of new cards as it lands: the first at DEAL_LAND_MS,
     // then one per deal-in stagger (playDeal schedules them all at once).
     const t = setTimeout(() => playDeal(count, { stepMs: DEAL_STAGGER_MS }), DEAL_LAND_MS);
     soundTimersRef.current.push(t);

@@ -845,23 +845,25 @@ const DEAL_DEDUPE_MS = 250;
 let lastDealAt = 0;
 /** Per-card stagger of the deal-in, as in animationTiming.DEAL_STAGGER_MS. */
 const DEAL_STEP_DEFAULT_MS = 60;
-/** Most clicks in one deal: a full 4x3 board. */
+/** Most cards in one deal: a full 4x3 board. */
 const DEAL_MAX_CARDS = 12;
-/**
- * Each card's click is a little softer than a lone one, so nine landing in
- * half a second read as a quick riffle, not a burst of noise.
- */
-const DEAL_CARD_SCALE = 0.72;
+/** Cards per board row: the deal clicks once per row. */
+const DEAL_CARDS_PER_ROW = 3;
+/** Each row's click is a touch softer than a lone one, so three still feel light. */
+const DEAL_CARD_SCALE = 0.85;
 
 /**
- * The deal cue: one soft card-landing click per card, as each card touches
- * the table (1 Dec 2026; before that, one click for the whole batch).
+ * The deal cue: one soft card-landing click per ROW of cards, as the row's
+ * first card touches the table. Nine cards give three clicks.
+ * History: one click for the whole deal (to 1 Dec 2026), then one per card
+ * (too busy, Felix 1 Dec 2026), now one per row.
  *
- * `startMs` is when the FIRST card touches down (callers pass DEAL_LAND_MS,
- * plus any delay of their own); `stepMs` is the gap between cards, the
- * deal-in stagger (default 60 ms). Every click is scheduled in one Web Audio
- * call, so the riffle stays tight even if the page is busy, and each one
- * varies a little in pitch and length so it never sounds like a loop.
+ * `count` is how many cards are dealt; `startMs` is when the FIRST card
+ * touches down (callers pass DEAL_LAND_MS, plus any delay of their own);
+ * `stepMs` is the gap between cards, the deal-in stagger (default 60 ms), so
+ * rows land 3 x stepMs apart. A two-card refill is one click. Every click is
+ * scheduled in one Web Audio call, and each varies a little in pitch and
+ * length so it never sounds like a loop.
  */
 export function playDeal(
   count: number = 1,
@@ -873,9 +875,10 @@ export function playDeal(
   const start = Math.max(0, opts.startMs ?? 0) / 1000;
   const step = Math.max(0, opts.stepMs ?? DEAL_STEP_DEFAULT_MS) / 1000;
   const cards = Math.max(1, Math.min(DEAL_MAX_CARDS, Math.round(count) || 1));
+  const rows = Math.ceil(cards / DEAL_CARDS_PER_ROW);
   run("deal", (b) => {
-    for (let i = 0; i < cards; i++) {
-      const at = start + i * step;
+    for (let i = 0; i < rows; i++) {
+      const at = start + i * DEAL_CARDS_PER_ROW * step;
       flipTexture(b.ctx, b.t0, CLIP_GAIN.deal, at, DEAL_CARD_SCALE);
       thump(b.ctx, b.t0, CLIP_GAIN.deal, at + 0.012, 320, 0.07, 0.4 * DEAL_CARD_SCALE);
     }

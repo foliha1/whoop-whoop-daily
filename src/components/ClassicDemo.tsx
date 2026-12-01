@@ -217,7 +217,7 @@ const dealAll = (): Scene["deal"] =>
 /* ------------------------------------------------------------------ *
  * THE SCRIPT — fifteen steps.
  * ------------------------------------------------------------------ */
-/** One click per card as it touches the table (see playDeal). */
+/** One click per row of cards as it touches the table (see playDeal). */
 const dealNine = () => playDeal(9, { startMs: DEAL_LAND_MS, stepMs: DEAL_STAGGER_MS });
 const dealTwo = () => playDeal(2, { startMs: DEAL_LAND_MS, stepMs: DEAL_STAGGER_MS });
 

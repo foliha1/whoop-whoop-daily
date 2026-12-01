@@ -82,40 +82,34 @@ describe("audio cues", () => {
     localStorage.clear();
   });
 
-  it("schedules one landing click per dealt card, one stagger apart", async () => {
+  it("schedules one landing click per row of dealt cards", async () => {
     const s = await loadSounds();
     s.setSfxEnabled(true);
     s.playDeal(9, { startMs: 400, stepMs: 60 });
 
-    // Each card is a texture plus a body 12 ms later. The textures start 60 ms
-    // apart from the first landing (the audio clock adds a small fixed
-    // look-ahead, so times are compared to the first click).
+    // Nine cards are three rows: a texture plus a body 12 ms later for each,
+    // as each row's first card lands (0, 180, 360 ms after the first; the
+    // audio clock adds a small fixed look-ahead, so times are relative).
     const starts = [...new Set(sources.flatMap((x) => x.started))]
       .map((t) => Math.round(t * 1000))
       .sort((a, b) => a - b);
     const first = Math.min(...starts);
     expect(first).toBeGreaterThanOrEqual(400);
     expect(first).toBeLessThan(450);
-    const rel = starts.map((t) => t - first);
-    for (let i = 0; i < 9; i++) {
-      expect(rel).toContain(i * 60);
-      expect(rel).toContain(i * 60 + 12);
-    }
-    expect(Math.max(...rel)).toBe(8 * 60 + 12);
+    expect(starts.map((t) => t - first)).toEqual([0, 12, 180, 192, 360, 372]);
   });
 
-  it("a refill of two cards clicks twice, and a huge count is capped", async () => {
+  it("a refill of two cards clicks once, and a huge count is capped", async () => {
     const s = await loadSounds();
     s.setSfxEnabled(true);
     s.playDeal(2, { stepMs: 60 });
     const two = [...new Set(sources.flatMap((x) => x.started).map((t) => Math.round(t * 1000)))].sort((a, b) => a - b);
-    const rel = two.map((t) => t - two[0]);
-    expect(rel).toEqual([0, 12, 60, 72]);
+    expect(two.map((t) => t - two[0])).toEqual([0, 12]);
     sources.length = 0;
     await new Promise((r) => setTimeout(r, 300));
     s.playDeal(40, { stepMs: 10 });
     const capped = new Set(sources.flatMap((x) => x.started).map((t) => Math.round(t * 1000)));
-    expect(capped.size).toBeLessThanOrEqual(12 * 2);
+    expect(capped.size).toBeLessThanOrEqual(4 * 2);
   });
 
   it("collapses a repeated deal cue inside the dedupe window", async () => {
