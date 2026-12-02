@@ -2,7 +2,7 @@
 // preview, and that the skin keeps the brand palette while adding the snowy back.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { getSnowSkin, setSnowSkinEnabled, snowSeason, snowSeasonOpen } from "@/lib/snowSkin";
+import { getSnowSkin, setSnowSkinEnabled, snowDay, snowSeason, snowSeasonOpen } from "@/lib/snowSkin";
 
 describe("snowSeasonOpen", () => {
   it("opens on 1 Dec and runs through 1 Jan, local time", () => {
@@ -17,6 +17,17 @@ describe("snowSeasonOpen", () => {
     expect(snowSeason(new Date(2027, 11, 10))).toBe(2027);
     expect(snowSeason(new Date(2028, 0, 1))).toBe(2027);
     expect(snowSeason(new Date(2027, 6, 1))).toBeNull();
+  });
+});
+
+describe("snowDay", () => {
+  it("marks Christmas Eve, Christmas Day and New Year's Day, local time", () => {
+    expect(snowDay(new Date(2026, 11, 23, 23, 59))).toBeNull();
+    expect(snowDay(new Date(2026, 11, 24, 0, 0))).toBe("eve");
+    expect(snowDay(new Date(2026, 11, 25, 12))).toBe("xmas");
+    expect(snowDay(new Date(2026, 11, 31, 23, 59, 59))).toBeNull();
+    expect(snowDay(new Date(2027, 0, 1, 0, 0))).toBe("newyear");
+    expect(snowDay(new Date(2027, 0, 2, 0, 0))).toBeNull();
   });
 });
 

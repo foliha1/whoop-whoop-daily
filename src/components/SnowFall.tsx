@@ -1,23 +1,47 @@
 // ============================================================================
-// Holiday Snow: the falling snow. Purely decorative: a fixed full-viewport
-// canvas of small round dots that drift down with a gentle sway. Light mode
-// gives each dot a faint ink rim so white still reads on cream; night mode
-// uses soft cream dots.
+// Holiday Snow: the moving parts. Purely decorative, all pointer-events none.
 //
-// Like the Spook ghost it never renders with the skin off or under reduced
-// motion, stops while the tab is hidden, and fades out promptly while a Daily
-// run or a live Solo or Together game is in progress (the shared
+// - Falling snow: a fixed full-viewport canvas of small round dots that drift
+//   down with a gentle sway. Light mode gives each dot a faint ink rim so
+//   white still reads on cream; night mode uses soft cream dots.
+//   On Christmas Day a few dots fall as tiny stars, and on 1 Jan the snow
+//   turns to brand confetti (snowDay in src/lib/snowSkin.ts, checked as each
+//   flake is born, so midnight flips it without a reload).
+// - Drift: on Home, snow slowly piles up along the bottom edge.
+// - Sleigh: on Christmas Eve, Santa's sleigh crosses the sky now and then.
+// - Snow puff: tapping a capped button knocks a few flakes off its cap.
+//
+// Like the Spook ghost, none of it renders with the skin off or under reduced
+// motion, it stops while the tab is hidden, and it fades out promptly while a
+// Daily run or a live Solo or Together game is in progress (the shared
 // setSpookGhostPaused signal), so it never drifts over cards being memorised.
 // ============================================================================
 
 import React, { useEffect, useRef, useState } from "react";
-import { SNOW_AT_LOAD } from "@/lib/snowSkin";
+import { useLocation } from "react-router-dom";
+import { SNOW_AT_LOAD, snowDay } from "@/lib/snowSkin";
 import { isSpookGhostPaused, subscribeSpookGhostPaused } from "@/components/SpookGhost";
+import sleighSvg from "../assets/snow/sleigh.svg?raw";
 
-/** Keep in step with the opacity transition below. */
+/** Keep in step with the opacity transitions below. */
 const FADE_MS = 450;
 
-type Flake = { x: number; y: number; r: number; v: number; ph: number; amp: number; f: number };
+/** Brand confetti for New Year's Day: red, blue, orange (literal RAW hexes). */
+const CONFETTI = ["#d72229", "#0072B2", "#E79024"];
+const STAR = "#E79024";
+
+type Flake = {
+  x: number;
+  y: number;
+  r: number;
+  v: number;
+  ph: number;
+  amp: number;
+  f: number;
+  kind: "dot" | "star" | "confetti";
+  color: string;
+  spin: number;
+};
 
 const isReducedMotion = (): boolean => {
   try {
@@ -34,23 +58,27 @@ const flakeCount = (w: number, h: number): number =>
   Math.max(12, Math.min(90, Math.round((w * h) / 6000)));
 
 function makeFlake(w: number, h: number, anywhere: boolean): Flake {
+  const day = snowDay();
+  const kind: Flake["kind"] =
+    day === "newyear" ? "confetti" : day === "xmas" && Math.random() < 0.2 ? "star" : "dot";
   return {
     x: Math.random() * w,
-    y: anywhere ? Math.random() * h : -6,
-    r: 1.2 + Math.random() * 2.6,
-    v: 14 + Math.random() * 26, // px per second
+    y: anywhere ? Math.random() * h : -8,
+    r: kind === "star" ? 4.6 + Math.random() * 2.2 : 1.2 + Math.random() * 2.6,
+    v: (kind === "confetti" ? 30 : 14) + Math.random() * 26, // px per second
     ph: Math.random() * Math.PI * 2,
     amp: 6 + Math.random() * 14,
     f: 0.5 + Math.random() * 0.6,
+    kind,
+    color: kind === "confetti" ? CONFETTI[Math.floor(Math.random() * CONFETTI.length)] : STAR,
+    spin: Math.random() * Math.PI * 2,
   };
 }
 
-const SnowFallInner: React.FC = () => {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+/** Shared pause, faded: `paused` drives the fade, `shown` unmounts after it. */
+function usePausedFade(): { paused: boolean; shown: boolean } {
   const [paused, setPaused] = useState(isSpookGhostPaused);
   const [shown, setShown] = useState(!isSpookGhostPaused());
-
-  // Follow the shared pause: fade out, then stop drawing; fade back in on resume.
   useEffect(() => {
     let t: number | undefined;
     const sync = () => {
@@ -66,6 +94,27 @@ const SnowFallInner: React.FC = () => {
       unsub();
     };
   }, []);
+  return { paused, shown };
+}
+
+function drawStar(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, a: number) {
+  // Four-point sparkle, the same family as the brand's star shapes.
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(a);
+  ctx.beginPath();
+  for (let i = 0; i < 8; i++) {
+    const rad = i % 2 === 0 ? r : r * 0.38;
+    const t = (i * Math.PI) / 4;
+    ctx.lineTo(Math.cos(t) * rad, Math.sin(t) * rad);
+  }
+  ctx.closePath();
+  ctx.restore();
+}
+
+const Snowfall: React.FC = () => {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const { paused, shown } = usePausedFade();
 
   useEffect(() => {
     if (!shown) return;
@@ -96,17 +145,35 @@ const SnowFallInner: React.FC = () => {
       last = now;
       ctx.clearRect(0, 0, w, h);
       const night = isNight();
-      ctx.fillStyle = night ? "rgba(248, 242, 233, 0.85)" : "#FFFFFF";
       ctx.strokeStyle = "rgba(35, 31, 32, 0.22)";
       ctx.lineWidth = 1;
       for (const fl of flakes) {
         fl.y += fl.v * dt;
         fl.ph += dt * fl.f;
-        if (fl.y > h + 6) Object.assign(fl, makeFlake(w, h, false));
-        ctx.beginPath();
-        ctx.arc(fl.x + Math.sin(fl.ph) * fl.amp, fl.y, fl.r, 0, Math.PI * 2);
-        ctx.fill();
-        if (!night) ctx.stroke();
+        fl.spin += dt * (fl.kind === "confetti" ? 3 : 0.6);
+        if (fl.y > h + 8) Object.assign(fl, makeFlake(w, h, false));
+        const x = fl.x + Math.sin(fl.ph) * fl.amp;
+        if (fl.kind === "dot") {
+          ctx.beginPath();
+          ctx.arc(x, fl.y, fl.r, 0, Math.PI * 2);
+          ctx.fillStyle = night ? "rgba(248, 242, 233, 0.85)" : "#FFFFFF";
+          ctx.fill();
+          if (!night) ctx.stroke();
+        } else if (fl.kind === "star") {
+          drawStar(ctx, x, fl.y, fl.r, fl.spin);
+          ctx.fillStyle = fl.color;
+          ctx.fill();
+          if (!night) ctx.stroke();
+        } else {
+          // Confetti: a small tumbling strip; its width follows the spin.
+          ctx.save();
+          ctx.translate(x, fl.y);
+          ctx.rotate(fl.spin * 0.5);
+          ctx.fillStyle = fl.color;
+          const cw = 2 + Math.abs(Math.cos(fl.spin)) * fl.r * 1.6;
+          ctx.fillRect(-cw / 2, -fl.r * 1.4, cw, fl.r * 2.8);
+          ctx.restore();
+        }
       }
       raf = window.requestAnimationFrame(frame);
     };
@@ -147,6 +214,95 @@ const SnowFallInner: React.FC = () => {
   );
 };
 
+/** Home only: snow builds up along the bottom edge over about three minutes. */
+const Drift: React.FC = () => {
+  const { pathname } = useLocation();
+  const { paused, shown } = usePausedFade();
+  if (pathname !== "/" || !shown) return null;
+  return (
+    <div
+      aria-hidden="true"
+      data-testid="snow-drift"
+      className="ww-snow-drift"
+      style={{ opacity: paused ? 0 : 1, transition: `opacity ${FADE_MS}ms ease` }}
+    />
+  );
+};
+
+/** Christmas Eve: the sleigh crosses the upper sky every ~40s, faint. */
+const Sleigh: React.FC = () => {
+  const { paused, shown } = usePausedFade();
+  const [eve, setEve] = useState(() => snowDay() === "eve");
+  useEffect(() => {
+    // The day can turn while the app is open.
+    const id = window.setInterval(() => setEve(snowDay() === "eve"), 60_000);
+    return () => window.clearInterval(id);
+  }, []);
+  if (!eve || !shown) return null;
+  return (
+    <div
+      aria-hidden="true"
+      data-testid="snow-sleigh"
+      className="ww-snow-sleigh"
+      style={{ opacity: paused ? 0 : undefined, transition: `opacity ${FADE_MS}ms ease` }}
+    >
+      <div className="ww-snow-sleigh__fly" dangerouslySetInnerHTML={{ __html: sleighSvg }} />
+    </div>
+  );
+};
+
+/** Tapping a capped button knocks a few flakes off and the cap dips. */
+function usePuffs(): void {
+  useEffect(() => {
+    const onDown = (e: PointerEvent) => {
+      try {
+        if (isSpookGhostPaused()) return;
+        const btn = (e.target as Element | null)?.closest?.("button");
+        if (!btn) return;
+        if (getComputedStyle(btn, "::after").content === "none") return;
+        const box = btn.getBoundingClientRect();
+        btn.classList.remove("ww-snow-puffed");
+        // Restart the dip if it is tapped again mid-animation.
+        void btn.offsetWidth;
+        btn.classList.add("ww-snow-puffed");
+        window.setTimeout(() => btn.classList.remove("ww-snow-puffed"), 1400);
+        const layer = document.createElement("div");
+        layer.className = "ww-snow-puff";
+        layer.setAttribute("aria-hidden", "true");
+        const n = 5 + Math.floor(Math.random() * 3);
+        for (let i = 0; i < n; i++) {
+          const d = document.createElement("span");
+          const size = 3 + Math.random() * 4;
+          d.style.left = `${box.left + 8 + Math.random() * Math.max(0, box.width - 16)}px`;
+          d.style.top = `${box.top - 4 - Math.random() * 6}px`;
+          d.style.width = d.style.height = `${size}px`;
+          d.style.setProperty("--dx", `${(Math.random() - 0.5) * 36}px`);
+          d.style.setProperty("--dy", `${26 + Math.random() * 30}px`);
+          d.style.animationDelay = `${Math.random() * 90}ms`;
+          layer.appendChild(d);
+        }
+        document.body.appendChild(layer);
+        window.setTimeout(() => layer.remove(), 1000);
+      } catch {
+        /* decoration only: never get in the way of the tap */
+      }
+    };
+    document.addEventListener("pointerdown", onDown, { passive: true });
+    return () => document.removeEventListener("pointerdown", onDown);
+  }, []);
+}
+
+const SnowExtras: React.FC = () => {
+  usePuffs();
+  return (
+    <>
+      <Sleigh />
+      <Drift />
+      <Snowfall />
+    </>
+  );
+};
+
 const SnowFall: React.FC = () => {
   const [reduced, setReduced] = useState(isReducedMotion);
   useEffect(() => {
@@ -162,7 +318,7 @@ const SnowFall: React.FC = () => {
   }, []);
   // SNOW_AT_LOAD is frozen for the session, so this early return is stable.
   if (!SNOW_AT_LOAD || reduced) return null;
-  return <SnowFallInner />;
+  return <SnowExtras />;
 };
 
 export default SnowFall;

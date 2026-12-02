@@ -131,3 +131,97 @@ html[data-skin="snow"] button[data-testid="lobby-subscribe"] {
   overflow: visible !important;
   clip-path: inset(-12px -4px 0 -4px);
 }
+
+/* ── Snow puff: tapping a capped button knocks flakes off its cap ── */
+html[data-skin="snow"] button.ww-snow-puffed::after {
+  animation: ww-snow-dip 1.3s ease-out;
+  transform-origin: 50% 100%;
+}
+@keyframes ww-snow-dip {
+  0% { transform: scaleY(1); }
+  12% { transform: scaleY(0.55) translateY(1px); opacity: 0.75; }
+  60% { transform: scaleY(0.6) translateY(1px); opacity: 0.8; }
+  100% { transform: scaleY(1); opacity: 1; }
+}
+.ww-snow-puff {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 31;
+}
+.ww-snow-puff > span {
+  position: absolute;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(35, 31, 32, 0.22);
+  animation: ww-snow-puff 0.85s cubic-bezier(.3,.6,.5,1) both;
+}
+html[data-theme="night"] .ww-snow-puff > span {
+  background: #F8F2E9;
+  box-shadow: none;
+}
+@keyframes ww-snow-puff {
+  0% { transform: translate(0, 0); opacity: 1; }
+  65% { opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)); opacity: 0; }
+}
+
+/* ── Drift: on Home, snow piles up along the bottom over ~3 minutes ── */
+.ww-snow-drift {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 30px;
+  pointer-events: none;
+  z-index: 29;
+  background: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 40' preserveAspectRatio='none'%3E%3Cpath d='M0 18 C14 15 22 9 38 9 C52 9 58 15 72 15 C84 15 90 6 108 5 C124 4.5 132 13 148 14 C160 14.8 168 11 180 11 C196 11 202 17 216 17 C230 17 238 8 256 8 C272 8 284 15 300 18 L300 40 L0 40 Z' fill='white'/%3E%3Cpath d='M0 18 C14 15 22 9 38 9 C52 9 58 15 72 15 C84 15 90 6 108 5 C124 4.5 132 13 148 14 C160 14.8 168 11 180 11 C196 11 202 17 216 17 C230 17 238 8 256 8 C272 8 284 15 300 18' fill='none' stroke='%23231F20' stroke-width='1.6' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") left bottom / 300px 100% repeat-x;
+  transform: translateY(85%);
+  animation: ww-snow-drift 180s cubic-bezier(.2,.5,.4,1) 3s forwards;
+}
+html[data-theme="night"] .ww-snow-drift {
+  background-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 40' preserveAspectRatio='none'%3E%3Cpath d='M0 18 C14 15 22 9 38 9 C52 9 58 15 72 15 C84 15 90 6 108 5 C124 4.5 132 13 148 14 C160 14.8 168 11 180 11 C196 11 202 17 216 17 C230 17 238 8 256 8 C272 8 284 15 300 18 L300 40 L0 40 Z' fill='%23F8F2E9'/%3E%3Cpath d='M0 18 C14 15 22 9 38 9 C52 9 58 15 72 15 C84 15 90 6 108 5 C124 4.5 132 13 148 14 C160 14.8 168 11 180 11 C196 11 202 17 216 17 C230 17 238 8 256 8 C272 8 284 15 300 18' fill='none' stroke='%23F8F2E9' stroke-width='1.6' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+  opacity: 0.9;
+}
+@keyframes ww-snow-drift {
+  to { transform: translateY(0); }
+}
+
+/* ── Christmas Eve: Santa's sleigh, a faint silhouette crossing the sky ── */
+.ww-snow-sleigh {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 29;
+  color: #231F20;
+  opacity: 0.26;
+}
+html[data-theme="night"] .ww-snow-sleigh {
+  color: #F8F2E9;
+  opacity: 0.3;
+}
+.ww-snow-sleigh__fly {
+  position: absolute;
+  top: 9vh;
+  left: 0;
+  width: clamp(150px, 44vw, 280px);
+  transform: translateX(100vw);
+  animation: ww-snow-sleigh-fly 40s linear 4s infinite;
+  will-change: transform;
+}
+.ww-snow-sleigh__fly > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  animation: ww-snow-sleigh-bob 2.4s ease-in-out infinite;
+}
+@keyframes ww-snow-sleigh-fly {
+  0% { transform: translate(100vw, 0); }
+  35% { transform: translate(-110%, -4vh); }
+  100% { transform: translate(-110%, -4vh); }
+}
+@keyframes ww-snow-sleigh-bob {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(6px) rotate(-1deg); }
+}

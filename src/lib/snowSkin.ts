@@ -116,3 +116,41 @@ export function useSnowSkin(): boolean {
   }, []);
   return on;
 }
+
+// --- Special days -------------------------------------------------------------
+// Little extras inside the season, by the player's local date:
+//   "eve"     24 Dec  Santa's sleigh crosses the sky now and then
+//   "xmas"    25 Dec  a few of the falling dots are tiny stars
+//   "newyear" 1 Jan   confetti falls instead of snow (from local midnight)
+// Testing: ?snowday=eve | xmas | newyear forces one for the tab (with the
+// skin on, e.g. ?skin=snow&snowday=eve); ?snowday=off clears it.
+
+export type SnowDay = "eve" | "xmas" | "newyear";
+
+const DAY_PREVIEW_KEY = "ww-snowday-preview";
+
+function readDayPreview(): SnowDay | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const q = new URLSearchParams(window.location.search).get("snowday");
+    if (q === "eve" || q === "xmas" || q === "newyear") window.sessionStorage.setItem(DAY_PREVIEW_KEY, q);
+    if (q === "off") window.sessionStorage.removeItem(DAY_PREVIEW_KEY);
+    const v = window.sessionStorage.getItem(DAY_PREVIEW_KEY);
+    return v === "eve" || v === "xmas" || v === "newyear" ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+const DAY_PREVIEW = readDayPreview();
+
+/** The special day for a date, or null. Checked live, so midnight flips it. */
+export function snowDay(now: Date = new Date()): SnowDay | null {
+  if (DAY_PREVIEW) return DAY_PREVIEW;
+  const m = now.getMonth();
+  const d = now.getDate();
+  if (m === 11 && d === 24) return "eve";
+  if (m === 11 && d === 25) return "xmas";
+  if (m === 0 && d === 1) return "newyear";
+  return null;
+}
