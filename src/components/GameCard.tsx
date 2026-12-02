@@ -5,7 +5,6 @@ import { Card, CARD_BACK_PATH } from "@/cardData";
 import { COLORS, RADIUS } from "@/lib/tokens";
 import { CARD_FLIP_MS, SELECT_PULSE_MS } from "@/lib/animationTiming";
 import { SPOOK_AT_LOAD, colorWord, skinArt, useSkin } from "@/lib/skin";
-import { SNOW_AT_LOAD } from "@/lib/snowSkin";
 
 
 // Active-claim breathing: one SELECT_PULSE_MS loop, both halves eased with
@@ -208,7 +207,7 @@ const GameCard = ({
 
   const shapeLabel = card.shape === "tri" ? "triangle" : card.shape;
   const ariaLabel = faceUp
-    ? `${SPOOK_AT_LOAD || SNOW_AT_LOAD ? colorWord(card.color) : card.color} ${shapeLabel}, ${card.number}`
+    ? `${SPOOK_AT_LOAD ? colorWord(card.color) : card.color} ${shapeLabel}, ${card.number}`
     : `Card ${card.id}, face down`;
 
   // NOTE: matched intentionally gets NO `ww-great` here. The scale/slide is

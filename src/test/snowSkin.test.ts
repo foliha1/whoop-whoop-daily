@@ -1,5 +1,5 @@
 // Holiday Snow: the yearly local-time season, the switch, the ?skin=snow
-// preview, and the snow card art / palette when the skin is on at load.
+// preview, and that the skin keeps the brand palette while adding the snowy back.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getSnowSkin, setSnowSkinEnabled, snowSeason, snowSeasonOpen } from "@/lib/snowSkin";
@@ -70,30 +70,23 @@ describe("with the skin on at load", () => {
     expect(off.SNOW_AT_LOAD).toBe(false);
   });
 
-  it("shifts the brand palette and keeps text readable", async () => {
+  it("keeps the brand palette exactly as it is", async () => {
     const { RAW } = await import("@/lib/tokens");
-    expect(RAW.red).toBe("#C41E2A");
-    expect(RAW.blue).toBe("#0F5C3E");
-    expect(RAW.orange).toBe("#E5A92E");
-    expect(RAW.onBlue).toBe("#F8F2E9");
-    expect(RAW.onRed).toBe("#F8F2E9");
+    expect(RAW.red).toBe("#d72229");
+    expect(RAW.blue).toBe("#0072B2");
+    expect(RAW.orange).toBe("#E79024");
   });
 
-  it("recolours card faces and gives the back a snow cap", async () => {
+  it("leaves card faces alone and gives the back a snow cap", async () => {
     const { skinArt, colorWord } = await import("@/lib/skin");
     const { cardArt, CARD_BACK_URL } = await import("@/lib/assetUrls");
-    const face = skinArt(cardArt("2-circle-blue"));
-    expect(face.startsWith("data:image/svg+xml")).toBe(true);
-    const svg = decodeURIComponent(face.split(",").slice(1).join(","));
-    expect(svg).toContain("#3DB07F");
-    expect(svg.toLowerCase()).not.toContain("#0072b2");
+    const face = cardArt("2-circle-blue");
+    expect(skinArt(face)).toBe(face);
     const back = decodeURIComponent(skinArt(CARD_BACK_URL).split(",").slice(1).join(","));
-    expect(back).toContain("#E5A92E");
+    expect(back.toLowerCase()).toContain("#0072b2");
     expect(back).toContain('fill="#ffffff"');
     expect(back.trim().endsWith("</svg>")).toBe(true);
-    expect(colorWord("yellow")).toBe("gold");
-    expect(colorWord("blue", { capital: true })).toBe("Green");
-    expect(colorWord("red")).toBe("red");
+    expect(colorWord("yellow")).toBe("orange");
   });
 
   it("leaves unknown art alone", async () => {

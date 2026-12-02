@@ -1,14 +1,14 @@
 // ============================================================================
-// Holiday Snow: the Christmas skin. Red, pine and gold in place of red, blue
-// and orange, snow piled on the tiles and buttons, and soft dot snow falling
-// in the lobby and menus.
+// Holiday Snow: the Christmas skin. The brand colours stay exactly as they
+// are; it adds snow piled on the tiles and buttons, a snow cap on the card
+// back, and soft dot snow falling in the lobby and menus.
 //
 // How it fits the other skins (see src/lib/AGENTS.md):
 // - Frozen at page load (SNOW_AT_LOAD), like Spook Spook and Holo Day, so the
 //   look never changes under a player mid-game. A toggle flip applies the
 //   next time the app opens.
-// - The palette rides on RAW in tokens.ts; card faces are recoloured in memory
-//   by skinArt (src/lib/skin.ts). Card data and network payloads stay classic.
+// - The card back gets its snow cap in memory via skinArt (src/lib/skin.ts).
+//   Card data and network payloads stay classic.
 // - Snow caps live in src/styles/snow.css under html[data-skin="snow"];
 //   the falling snow is src/components/SnowFall.tsx.
 //
@@ -116,20 +116,3 @@ export function useSnowSkin(): boolean {
   }, []);
   return on;
 }
-
-/** The Christmas palette. UI fills use pine; card faces use a lighter holly
- *  green so red and green stay apart for colour-blind players. */
-export const SNOW_COLORS = {
-  red: "#C41E2A",
-  redHover: "#A31822",
-  pine: "#0F5C3E",
-  pineHover: "#0B4A32",
-  gold: "#E5A92E",
-  goldHover: "#C98F1C",
-  /** Gold as a large stat on cream (≥3:1). */
-  goldStat: "#A87810",
-  /** Card-face colours (classic red / blue / orange → these). */
-  cardRed: "#C41E2A",
-  cardGreen: "#3DB07F",
-  cardGold: "#E5A92E",
-} as const;
