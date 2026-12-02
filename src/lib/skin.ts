@@ -16,7 +16,7 @@ import { CARD_BACK_URL } from "@/lib/assetUrls";
 import spookCardBack from "../assets/spook/card-back.svg?url";
 import classicCardBackRaw from "../assets/cards/card-back.svg?raw";
 import snowCapRaw from "../assets/snow/card-back-cap.svg?raw";
-import { SNOW_AT_LOAD } from "@/lib/snowSkin";
+import { SNOW_AT_LOAD, snowDay } from "@/lib/snowSkin";
 
 const STORAGE_KEY = "ww-skin";
 
@@ -150,7 +150,8 @@ SPOOK_BY_CLASSIC_URL.set(CARD_BACK_URL, spookCardBack);
 export function skinArt(url: string): string {
   try {
     if (getSkin()) return SPOOK_BY_CLASSIC_URL.get(url) ?? url;
-    if (SNOW_AT_LOAD) return snowByClassicUrl().get(url) ?? url;
+    // New Year's Day is confetti only, so the back loses its snow cap.
+    if (SNOW_AT_LOAD && snowDay() !== "newyear") return snowByClassicUrl().get(url) ?? url;
     return url;
   } catch {
     return url;

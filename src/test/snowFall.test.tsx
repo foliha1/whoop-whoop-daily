@@ -63,3 +63,23 @@ describe("SnowFall", () => {
     }
   });
 });
+
+describe("New Year's Day", () => {
+  it("is confetti only: no drift and no snow cap on the card back", async () => {
+    window.sessionStorage.clear();
+    window.history.replaceState(null, "", "/?skin=snow&snowday=newyear");
+    vi.resetModules();
+    const { default: SnowFall } = await import("@/components/SnowFall");
+    const { skinArt } = await import("@/lib/skin");
+    const { CARD_BACK_URL } = await import("@/lib/assetUrls");
+    render(
+      <MemoryRouter initialEntries={["/"]}>
+        <SnowFall />
+      </MemoryRouter>,
+    );
+    expect(screen.getByTestId("snow-fall")).toBeInTheDocument();
+    expect(screen.queryByTestId("snow-drift")).toBeNull();
+    expect(document.documentElement.getAttribute("data-snow-day")).toBe("newyear");
+    expect(skinArt(CARD_BACK_URL)).toBe(CARD_BACK_URL);
+  });
+});

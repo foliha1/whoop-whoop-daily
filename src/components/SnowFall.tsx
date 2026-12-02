@@ -5,10 +5,11 @@
 //   down with a gentle sway. Light mode gives each dot a faint ink rim so
 //   white still reads on cream; night mode uses soft cream dots.
 //   On Christmas Day a few dots fall as tiny stars, and on 1 Jan the snow
-//   turns to brand confetti (snowDay in src/lib/snowSkin.ts, checked as each
-//   flake is born, so midnight flips it without a reload).
+//   turns to brand confetti and every other trace of snow goes (snowDay in
+//   src/lib/snowSkin.ts, checked live, so midnight flips it without a reload).
 // - Drift: on Home, snow slowly piles up along the bottom edge.
-// - Sleigh: on Christmas Eve, Santa's sleigh crosses the sky now and then.
+// - Sleigh: on Christmas Eve, Santa's sleigh crosses the sky behind the page
+//   now and then, from either side, angled along its path.
 // - Snow puff: tapping a capped button knocks a few flakes off its cap.
 //
 // Like the Spook ghost, none of it renders with the skin off or under reduced
@@ -140,9 +141,20 @@ const Snowfall: React.FC = () => {
 
     let raf = 0;
     let last = performance.now();
+    let checked = 0;
     const frame = (now: number) => {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
+      // Once a second: if New Year's Day has begun, any snow still falling
+      // turns to confetti on the spot.
+      if (now - checked > 1000) {
+        checked = now;
+        if (snowDay() === "newyear") {
+          for (const fl of flakes) {
+            if (fl.kind !== "confetti") Object.assign(fl, makeFlake(w, h, false), { x: fl.x, y: fl.y });
+          }
+        }
+      }
       ctx.clearRect(0, 0, w, h);
       const night = isNight();
       ctx.strokeStyle = "rgba(35, 31, 32, 0.22)";
@@ -229,16 +241,74 @@ const Drift: React.FC = () => {
   );
 };
 
-/** Christmas Eve: the sleigh crosses the upper sky every ~40s, faint. */
-const Sleigh: React.FC = () => {
+type Flight = { id: number; sx: number; sy: number; ex: number; ey: number; rot: number; flip: 1 | -1; ms: number };
+
+/** One crossing: a random side, height and climb, angled along its path. */
+function planFlight(id: number): Flight {
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  const size = Math.min(280, Math.max(150, w * 0.44));
+  const fromLeft = Math.random() < 0.5;
+  const sy = h * (0.08 + Math.random() * 0.3);
+  // Mostly climbing, sometimes level or gently descending.
+  const ey = sy - h * (Math.random() * 0.22 - 0.04);
+  const sx = fromLeft ? -size - 20 : w + 20;
+  const ex = fromLeft ? w + 20 : -size - 20;
+  const dx = ex - sx;
+  const dy = ey - sy;
+  // The art faces left. Heading right it is mirrored; either way the nose
+  // follows the path.
+  const deg = (Math.atan2(dy, Math.abs(dx)) * 180) / Math.PI;
+  return {
+    id,
+    sx,
+    sy,
+    ex,
+    ey,
+    rot: fromLeft ? deg : -deg,
+    flip: fromLeft ? -1 : 1,
+    // 55–80 px a second: about 10s across a phone, longer on a desktop.
+    ms: Math.round((Math.abs(dx) / (55 + Math.random() * 25)) * 1000),
+  };
+}
+
+/**
+ * Christmas Eve: the sleigh crosses the sky behind the page now and then,
+ * from either side, at a random height and climb. It sits under all content
+ * (z-index -1; the full-screen page surfaces turn transparent for the day in
+ * snow.css so it shows through).
+ */
+const Sleigh: React.FC<{ on: boolean }> = ({ on }) => {
   const { paused, shown } = usePausedFade();
-  const [eve, setEve] = useState(() => snowDay() === "eve");
+  const [flight, setFlight] = useState<Flight | null>(null);
+  const timer = useRef<number | undefined>(undefined);
+
   useEffect(() => {
-    // The day can turn while the app is open.
-    const id = window.setInterval(() => setEve(snowDay() === "eve"), 60_000);
-    return () => window.clearInterval(id);
-  }, []);
-  if (!eve || !shown) return null;
+    if (!on || !shown) return;
+    let n = 0;
+    timer.current = window.setTimeout(() => setFlight(planFlight(++n)), 4000);
+    return () => window.clearTimeout(timer.current);
+  }, [on, shown]);
+
+  const landed = () => {
+    setFlight(null);
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(
+      () => setFlight((f) => planFlight((f?.id ?? 0) + 1)),
+      18_000 + Math.random() * 22_000,
+    );
+  };
+
+  if (!on || !shown || !flight) return null;
+  const vars = {
+    "--sx": `${flight.sx}px`,
+    "--sy": `${flight.sy}px`,
+    "--ex": `${flight.ex}px`,
+    "--ey": `${flight.ey}px`,
+    "--rot": `${flight.rot}deg`,
+    "--flip": flight.flip,
+    animationDuration: `${flight.ms}ms`,
+  } as React.CSSProperties;
   return (
     <div
       aria-hidden="true"
@@ -246,17 +316,40 @@ const Sleigh: React.FC = () => {
       className="ww-snow-sleigh"
       style={{ opacity: paused ? 0 : undefined, transition: `opacity ${FADE_MS}ms ease` }}
     >
-      <div className="ww-snow-sleigh__fly" dangerouslySetInnerHTML={{ __html: sleighSvg }} />
+      <div key={flight.id} className="ww-snow-sleigh__fly" style={vars} onAnimationEnd={landed}>
+        <div className="ww-snow-sleigh__tilt" dangerouslySetInnerHTML={{ __html: sleighSvg }} />
+      </div>
     </div>
   );
 };
+
+/** Keeps html[data-snow-day] in step with the local date (checked each minute). */
+function useSnowDayAttr(): ReturnType<typeof snowDay> {
+  const [day, setDay] = useState(snowDay);
+  useEffect(() => {
+    const root = document.documentElement;
+    const sync = () => {
+      const d = snowDay();
+      setDay(d);
+      if (d) root.setAttribute("data-snow-day", d);
+      else root.removeAttribute("data-snow-day");
+    };
+    sync();
+    const id = window.setInterval(sync, 60_000);
+    return () => {
+      window.clearInterval(id);
+      root.removeAttribute("data-snow-day");
+    };
+  }, []);
+  return day;
+}
 
 /** Tapping a capped button knocks a few flakes off and the cap dips. */
 function usePuffs(): void {
   useEffect(() => {
     const onDown = (e: PointerEvent) => {
       try {
-        if (isSpookGhostPaused()) return;
+        if (isSpookGhostPaused() || snowDay() === "newyear") return;
         const btn = (e.target as Element | null)?.closest?.("button");
         if (!btn) return;
         if (getComputedStyle(btn, "::after").content === "none") return;
@@ -294,10 +387,12 @@ function usePuffs(): void {
 
 const SnowExtras: React.FC = () => {
   usePuffs();
+  const day = useSnowDayAttr();
   return (
     <>
-      <Sleigh />
-      <Drift />
+      <Sleigh on={day === "eve"} />
+      {/* New Year's Day is confetti only: no drift (caps go in snow.css). */}
+      {day !== "newyear" && <Drift />}
       <Snowfall />
     </>
   );
