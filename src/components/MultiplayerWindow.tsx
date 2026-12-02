@@ -1570,7 +1570,7 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
                   marginTop: -SPACE[2],
                 }}
               >
-                {SPOOK_AT_LOAD ? "A haunt by Oleeha & Co." : SNOW_AT_LOAD ? "A gift by Oleeha & Co." : "A game by Oleeha & Co."}
+                {SPOOK_AT_LOAD ? "A haunt by Oleeha & Co." : SNOW_AT_LOAD ? "A gift from Oleeha & Co." : "A game by Oleeha & Co."}
               </a>,
               { display: "flex", justifyContent: "center" },
             )}
