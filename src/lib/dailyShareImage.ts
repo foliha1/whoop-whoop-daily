@@ -12,6 +12,7 @@ import type { DailyResult } from "@/lib/daily";
 import { RAW, FONT_FAMILY } from "@/lib/tokens";
 import { DAILY_100_NUMBER } from "@/lib/daily100";
 import { SPOOK_AT_LOAD } from "@/lib/skin";
+import { SNOW_AT_LOAD } from "@/lib/snowSkin";
 import patternAsset from "@/assets/WhoopWhoop_Daily_Pattern_Seamless.svg.asset.json";
 import lockupAsset from "@/assets/WhoopWhoop_Daily_Lockup.svg.asset.json";
 import lockupCreamAsset from "@/assets/WhoopWhoop_Daily_Lockup_Cream.svg.asset.json";
@@ -48,7 +49,9 @@ const THEME = {
     lockup: SPOOK_AT_LOAD ? spookLogoLight : lockupAsset.url,
     pattern: SPOOK_AT_LOAD
       ? "/WhoopWhoop_Daily_Pattern_Seamless_Spook.svg"
-      : patternAsset.url,
+      : SNOW_AT_LOAD
+        ? "/WhoopWhoop_Daily_Pattern_Seamless_Snow.svg"
+        : patternAsset.url,
   },
   night: {
     surface: RAW.warmBlack,
@@ -60,7 +63,9 @@ const THEME = {
     lockup: SPOOK_AT_LOAD ? spookLogoNight : lockupCreamAsset.url,
     pattern: SPOOK_AT_LOAD
       ? "/WhoopWhoop_Daily_Pattern_Seamless_Night_Spook.svg"
-      : "/WhoopWhoop_Daily_Pattern_Seamless_Night.svg",
+      : SNOW_AT_LOAD
+        ? "/WhoopWhoop_Daily_Pattern_Seamless_Night_Snow.svg"
+        : "/WhoopWhoop_Daily_Pattern_Seamless_Night.svg",
   },
 } as const;
 

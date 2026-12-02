@@ -4,6 +4,7 @@ import { MOTION } from "@/lib/tokens";
 import { useUmbrella } from "@/lib/launch";
 import { useThemeMode } from "@/lib/nightMode";
 import { SPOOK_AT_LOAD } from "@/lib/skin";
+import { SNOW_AT_LOAD } from "@/lib/snowSkin";
 
 /** Natural tile geometry — 15 shapes on a 24px pitch, 19px tall. */
 const TILE_W = 360;
@@ -24,6 +25,10 @@ export const PATTERN_URL_NIGHT = "/WhoopWhoop_Daily_Pattern_Seamless_Night.svg";
 export const PATTERN_URL_SPOOK = "/WhoopWhoop_Daily_Pattern_Seamless_Spook.svg";
 export const PATTERN_URL_INK_SPOOK = "/WhoopWhoop_Daily_Pattern_Seamless_Ink_Spook.svg";
 export const PATTERN_URL_NIGHT_SPOOK = "/WhoopWhoop_Daily_Pattern_Seamless_Night_Spook.svg";
+// Holiday Snow (src/lib/snowSkin.ts): the classic strips in red / holly / gold.
+export const PATTERN_URL_SNOW = "/WhoopWhoop_Daily_Pattern_Seamless_Snow.svg";
+export const PATTERN_URL_INK_SNOW = "/WhoopWhoop_Daily_Pattern_Seamless_Ink_Snow.svg";
+export const PATTERN_URL_NIGHT_SNOW = "/WhoopWhoop_Daily_Pattern_Seamless_Night_Snow.svg";
 
 /**
  * Deterministic per-day shift, in shape cells. Keyed off the same LOCAL
@@ -52,7 +57,9 @@ const DailyShapeRule: React.FC<{ style?: React.CSSProperties; clearStart?: numbe
   const { theme } = useThemeMode();
   const patternUrl = SPOOK_AT_LOAD
     ? (umbrella ? (theme === "night" ? PATTERN_URL_NIGHT_SPOOK : PATTERN_URL_INK_SPOOK) : PATTERN_URL_SPOOK)
-    : (umbrella ? (theme === "night" ? PATTERN_URL_NIGHT : PATTERN_URL_INK) : PATTERN_URL);
+    : SNOW_AT_LOAD
+      ? (umbrella ? (theme === "night" ? PATTERN_URL_NIGHT_SNOW : PATTERN_URL_INK_SNOW) : PATTERN_URL_SNOW)
+      : (umbrella ? (theme === "night" ? PATTERN_URL_NIGHT : PATTERN_URL_INK) : PATTERN_URL);
   const [box, setBox] = useState({ width: 0, height: 0 });
 
   useEffect(() => {

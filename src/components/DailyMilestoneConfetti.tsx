@@ -13,9 +13,11 @@ import { useEffect } from "react";
 import confetti from "canvas-confetti";
 import { getBrandConfettiShapes } from "@/lib/confettiShapes";
 import { RAW } from "@/lib/tokens";
+import { SNOW_AT_LOAD } from "@/lib/snowSkin";
 
 /** Brand-only palette: blue, orange, red, warm black — follows RAW (Spook-aware). */
-const CONFETTI_COLORS = [RAW.blue, RAW.orange, RAW.red, RAW.warmBlack];
+/** Holiday Snow swaps warm black for snow white, so wins throw a little snow. */
+const CONFETTI_COLORS = [RAW.blue, RAW.orange, RAW.red, SNOW_AT_LOAD ? "#FFFFFF" : RAW.warmBlack];
 
 export const BURST_LIFETIME_MS = 3000;
 export const CONFETTI_Z_INDEX = 9999;

@@ -210,6 +210,23 @@ All colors MUST be HSL.
     --ww-red-text: #DB66FF;
   }
 
+  /* ── Holiday Snow palette shift (src/lib/snowSkin.ts) ──
+     Same contract as Spook: stamped once at load; RAW carries the fills. */
+  html[data-skin="snow"] {
+    --ww-blue-text: #0F5C3E;
+    --ww-red-text: #C41E2A;
+    --ww-anim-red: #C41E2A;
+    --ww-anim-red-hover: #A31822;
+    --ww-anim-blue: #0F5C3E;
+    --ww-anim-orange: #E5A92E;
+    --ww-anim-orange-glow-30: rgba(229, 169, 46, 0.3);
+    --ww-anim-orange-glow-60: rgba(229, 169, 46, 0.6);
+  }
+  html[data-skin="snow"][data-theme="night"] {
+    --ww-blue-text: #3DB07F;
+    --ww-red-text: #E8676E;
+  }
+
   body.ww-locked,
   html:has(body.ww-locked) {
     overflow: hidden;

@@ -14,6 +14,9 @@ import { useEffect, useState } from "react";
 import type { ColorName } from "@/cardData";
 import { CARD_BACK_URL } from "@/lib/assetUrls";
 import spookCardBack from "../assets/spook/card-back.svg?url";
+import classicCardBackRaw from "../assets/cards/card-back.svg?raw";
+import snowCapRaw from "../assets/snow/card-back-cap.svg?raw";
+import { SNOW_AT_LOAD, SNOW_COLORS } from "@/lib/snowSkin";
 
 const STORAGE_KEY = "ww-skin";
 
@@ -58,7 +61,9 @@ export const SPOOK_AT_LOAD = getSkin();
 export function colorWord(color: ColorName, opts?: { capital?: boolean }): string {
   const words: Record<ColorName, string> = SPOOK_AT_LOAD
     ? { red: "purple", blue: "green", yellow: "pumpkin" }
-    : { red: "red", blue: "blue", yellow: "orange" };
+    : SNOW_AT_LOAD
+      ? { red: "red", blue: "green", yellow: "gold" }
+      : { red: "red", blue: "blue", yellow: "orange" };
   const word = words[color];
   return opts?.capital ? word.charAt(0).toUpperCase() + word.slice(1) : word;
 }
@@ -146,9 +151,58 @@ SPOOK_BY_CLASSIC_URL.set(CARD_BACK_URL, spookCardBack);
  */
 export function skinArt(url: string): string {
   try {
-    if (!getSkin()) return url;
-    return SPOOK_BY_CLASSIC_URL.get(url) ?? url;
+    if (getSkin()) return SPOOK_BY_CLASSIC_URL.get(url) ?? url;
+    if (SNOW_AT_LOAD) return snowByClassicUrl().get(url) ?? url;
+    return url;
   } catch {
     return url;
   }
+}
+
+// --- Holiday Snow art ---------------------------------------------------------
+// Faces swap red / blue / orange for red / holly green / gold (holly, not the
+// darker UI pine, so red and green stay apart for colour-blind players). The
+// back takes the same colours plus a snow cap along its top edge. Built
+// lazily, and only when the skin was on at page load.
+
+const SNOW_RECOLOR: [RegExp, string][] = [
+  [/#e79024/gi, SNOW_COLORS.cardGold],
+  [/#0072b2/gi, SNOW_COLORS.cardGreen],
+  [/#d72229/gi, SNOW_COLORS.cardRed],
+];
+
+const svgDataUrl = (svg: string) => `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+
+function snowRecolor(svg: string): string {
+  let out = svg;
+  for (const [from, to] of SNOW_RECOLOR) out = out.replace(from, to);
+  return out;
+}
+
+/** The classic back, recoloured, with the snow cap drawn over its top edge. */
+export function snowCardBackSvg(): string {
+  const cap = snowCapRaw.replace(/^[\s\S]*?<svg[^>]*>/, "").replace(/<\/svg>\s*$/, "");
+  return snowRecolor(classicCardBackRaw).replace(/<\/svg>\s*$/, `${cap}</svg>`);
+}
+
+let SNOW_BY_CLASSIC_URL: Map<string, string> | null = null;
+
+function snowByClassicUrl(): Map<string, string> {
+  if (SNOW_BY_CLASSIC_URL) return SNOW_BY_CLASSIC_URL;
+  const map = new Map<string, string>();
+  for (const [path, raw] of Object.entries(RAW_FACES)) {
+    try {
+      const classicUrl = FACE_URLS[path];
+      if (classicUrl) map.set(classicUrl, svgDataUrl(snowRecolor(raw)));
+    } catch {
+      /* a face that fails to convert simply keeps its classic art */
+    }
+  }
+  try {
+    map.set(CARD_BACK_URL, svgDataUrl(snowCardBackSvg()));
+  } catch {
+    /* the back keeps its classic art */
+  }
+  SNOW_BY_CLASSIC_URL = map;
+  return map;
 }

@@ -26,6 +26,21 @@ export function setSpookGhostPaused(on: boolean): void {
   listeners.forEach((fn) => fn());
 }
 
+/**
+ * The same pause, read by other seasonal decorations (Holiday Snow's
+ * snowfall), so every skin ducks out during play from one signal.
+ */
+export function isSpookGhostPaused(): boolean {
+  return paused;
+}
+
+export function subscribeSpookGhostPaused(fn: () => void): () => void {
+  listeners.add(fn);
+  return () => {
+    listeners.delete(fn);
+  };
+}
+
 const isReducedMotion = (): boolean => {
   try {
     return window.matchMedia("(prefers-reduced-motion: reduce)").matches;

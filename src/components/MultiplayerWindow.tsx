@@ -75,6 +75,7 @@ import DailyLogoLockup, { lockupStills } from "@/components/DailyLogoLockup";
 import spookLightLogo from "@/assets/spook/spook-logo-light.svg?url";
 import spookNightLogo from "@/assets/spook/spook-logo-night.svg?url";
 import { SPOOK_AT_LOAD } from "@/lib/skin";
+import { SNOW_AT_LOAD } from "@/lib/snowSkin";
 import { useThemeMode } from "@/lib/nightMode";
 import EntryReveal from "@/components/EntryReveal";
 import { PATTERN_URL } from "@/components/DailyShapeRule";
@@ -1569,7 +1570,7 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
                   marginTop: -SPACE[2],
                 }}
               >
-                {SPOOK_AT_LOAD ? "A haunt by Oleeha & Co." : "A game by Oleeha & Co."}
+                {SPOOK_AT_LOAD ? "A haunt by Oleeha & Co." : SNOW_AT_LOAD ? "A gift by Oleeha & Co." : "A game by Oleeha & Co."}
               </a>,
               { display: "flex", justifyContent: "center" },
             )}

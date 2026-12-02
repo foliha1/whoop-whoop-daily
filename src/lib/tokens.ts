@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import { SPOOK_AT_LOAD } from "@/lib/skin";
+import { SNOW_AT_LOAD, SNOW_COLORS as SNOW } from "@/lib/snowSkin";
 
 /* ------------------------------------------------------------------ *
  * RAW — the frozen literal palette.
@@ -18,6 +19,9 @@ import { SPOOK_AT_LOAD } from "@/lib/skin";
  * the brand red/blue/orange shift to the Spook palette. Everything that reads
  * RAW — cards, buttons, animation colours, the canvas share image — follows
  * automatically. With the skin off every value is byte-identical to classic.
+ *
+ * Holiday Snow (SNOW_AT_LOAD, src/lib/snowSkin.ts) does the same with red,
+ * pine and gold. Cream text still passes on red and pine, and gold keeps ink.
  * ------------------------------------------------------------------ */
 export const RAW = {
   cream: "#F8F2E9",
@@ -27,18 +31,19 @@ export const RAW = {
   khakiMutedHover: "#bdb5a4",
   warmBlack: "#231f20",
   warmGrey: "#544c4a",
-  red: SPOOK_AT_LOAD ? "#C900FF" : "#d72229",
-  redHover: SPOOK_AT_LOAD ? "#DB66FF" : "#b81b20",
-  blue: SPOOK_AT_LOAD ? "#719803" : "#0072B2",
-  blueHover: SPOOK_AT_LOAD ? "#7FA70A" : "#005a8f",
-  orange: SPOOK_AT_LOAD ? "#F05123" : "#E79024",
-  orangeHover: SPOOK_AT_LOAD ? "#F4724B" : "#c47618",
+  red: SPOOK_AT_LOAD ? "#C900FF" : SNOW_AT_LOAD ? SNOW.red : "#d72229",
+  redHover: SPOOK_AT_LOAD ? "#DB66FF" : SNOW_AT_LOAD ? SNOW.redHover : "#b81b20",
+  blue: SPOOK_AT_LOAD ? "#719803" : SNOW_AT_LOAD ? SNOW.pine : "#0072B2",
+  blueHover: SPOOK_AT_LOAD ? "#7FA70A" : SNOW_AT_LOAD ? SNOW.pineHover : "#005a8f",
+  orange: SPOOK_AT_LOAD ? "#F05123" : SNOW_AT_LOAD ? SNOW.gold : "#E79024",
+  orangeHover: SPOOK_AT_LOAD ? "#F4724B" : SNOW_AT_LOAD ? SNOW.goldHover : "#c47618",
   /** Accessible large-stat companion to brand orange on cream (3.06:1). */
-  orangeStat: SPOOK_AT_LOAD ? "#F05123" : "#CC760C",
+  orangeStat: SPOOK_AT_LOAD ? "#F05123" : SNOW_AT_LOAD ? SNOW.goldStat : "#CC760C",
   success: "#59cd90",
   successHover: "#4ab87d",
   offWhite: "#fef9f0",
-  soloTint: "#97DAFF",
+  /** Holiday Snow: the Solo icon on pine turns gold. */
+  soloTint: SNOW_AT_LOAD ? SNOW.gold : "#97DAFF",
   /** FELIX says results panel: pale blue, light in both themes. */
   felixTint: "#BDECFF",
   peepsTint: "#FFC1C3",
@@ -47,7 +52,7 @@ export const RAW = {
   seat5: SPOOK_AT_LOAD ? "#F9B49C" : "#97DAFF",
   seat6: SPOOK_AT_LOAD ? "#DCEBA6" : "#FFC1C3",
   /** Blue 2 — the pale blue used for the winner's rank on the Classic result. */
-  blue2: SPOOK_AT_LOAD ? "#231F20" : "#97DAFF",
+  blue2: SPOOK_AT_LOAD ? "#231F20" : SNOW_AT_LOAD ? SNOW.gold : "#97DAFF",
   /** Mocha — the quiet rank ink inside the khaki standings panel. */
   mocha: "#544C4A",
   /** Text/icons sitting on a blue fill — the Spook green cannot carry cream. */
