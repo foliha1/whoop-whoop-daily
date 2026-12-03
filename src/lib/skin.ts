@@ -15,7 +15,12 @@ import type { ColorName } from "@/cardData";
 import { CARD_BACK_URL } from "@/lib/assetUrls";
 import spookCardBack from "../assets/spook/card-back.svg?url";
 import classicCardBackRaw from "../assets/cards/card-back.svg?raw";
-import snowCapRaw from "../assets/snow/card-back-cap.svg?raw";
+import snowCap1 from "../assets/snow/card-back-cap.svg?raw";
+import snowCap2 from "../assets/snow/card-back-cap-2.svg?raw";
+import snowCap3 from "../assets/snow/card-back-cap-3.svg?raw";
+import snowCap4 from "../assets/snow/card-back-cap-4.svg?raw";
+import snowCap5 from "../assets/snow/card-back-cap-5.svg?raw";
+import snowCap6 from "../assets/snow/card-back-cap-6.svg?raw";
 import { SNOW_AT_LOAD, snowDay } from "@/lib/snowSkin";
 
 const STORAGE_KEY = "ww-skin";
@@ -146,12 +151,16 @@ SPOOK_BY_CLASSIC_URL.set(CARD_BACK_URL, spookCardBack);
  * Map a classic card URL (a face from `cardArt`, or `CARD_BACK_URL`) to its
  * Spook Spook version. Returns the input unchanged when the skin is off, the
  * URL is unknown, or anything goes wrong — it never throws.
+ * `slot` is the card's board position: under Holiday Snow it picks which
+ * snow-cap shape the back wears (see SNOW_SLOT_ORDER).
  */
-export function skinArt(url: string): string {
+export function skinArt(url: string, slot?: number): string {
   try {
     if (getSkin()) return SPOOK_BY_CLASSIC_URL.get(url) ?? url;
     // New Year's Day is confetti only, so the back loses its snow cap.
-    if (SNOW_AT_LOAD && snowDay() !== "newyear") return snowByClassicUrl().get(url) ?? url;
+    if (SNOW_AT_LOAD && snowDay() !== "newyear") {
+      return url === CARD_BACK_URL ? snowCardBackUrl(slot) : url;
+    }
     return url;
   } catch {
     return url;
@@ -165,21 +174,41 @@ export function skinArt(url: string): string {
 
 const svgDataUrl = (svg: string) => `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
 
-/** The classic back with the snow cap drawn over its top edge. */
-export function snowCardBackSvg(): string {
-  const cap = snowCapRaw.replace(/^[\s\S]*?<svg[^>]*>/, "").replace(/<\/svg>\s*$/, "");
+/**
+ * Snow-cap shapes for the card back. Each is one whole piece drawn over the
+ * classic back (never tiled). 5 and 6 are 2 and 4 mirrored.
+ */
+const SNOW_CAPS = [snowCap1, snowCap2, snowCap3, snowCap4, snowCap5, snowCap6];
+
+/**
+ * Board position → cap shape, repeating every 12 slots. Chosen so that on 3-
+ * and 4-wide boards no card shares a shape with the card beside or above it,
+ * no row repeats a shape, and each shape shows up twice. The shape follows
+ * the slot, never the card underneath, so it can't hint at a face-down card.
+ */
+const SNOW_SLOT_ORDER = [0, 5, 1, 4, 3, 2, 5, 1, 4, 3, 2, 0];
+
+/** Which cap a slot gets. No slot (or a bad one) means the first cap. */
+export function snowCapIndex(slot?: number): number {
+  if (slot === undefined || !Number.isFinite(slot) || slot < 0) return 0;
+  return SNOW_SLOT_ORDER[Math.floor(slot) % SNOW_SLOT_ORDER.length];
+}
+
+/** The classic back with a snow cap drawn over its top edge. */
+export function snowCardBackSvg(variant = 0): string {
+  const raw = SNOW_CAPS[variant] ?? SNOW_CAPS[0];
+  const cap = raw.replace(/^[\s\S]*?<svg[^>]*>/, "").replace(/<\/svg>\s*$/, "");
   return classicCardBackRaw.replace(/<\/svg>\s*$/, `${cap}</svg>`);
 }
 
-let SNOW_BACK_URL: string | null = null;
+/** Built once per shape and reused, so a re-render never swaps the image. */
+const SNOW_BACK_URLS: (string | undefined)[] = [];
 
-function snowByClassicUrl(): Map<string, string> {
-  const map = new Map<string, string>();
+function snowCardBackUrl(slot?: number): string {
+  const variant = snowCapIndex(slot);
   try {
-    SNOW_BACK_URL ??= svgDataUrl(snowCardBackSvg());
-    map.set(CARD_BACK_URL, SNOW_BACK_URL);
+    return (SNOW_BACK_URLS[variant] ??= svgDataUrl(snowCardBackSvg(variant)));
   } catch {
-    /* the back keeps its classic art */
+    return CARD_BACK_URL; /* the back keeps its classic art */
   }
-  return map;
 }
