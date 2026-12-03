@@ -155,15 +155,15 @@ type ClipName =
 export const CLIP_GAIN: Record<ClipName, number> = {
   flip: 0.34,
   deal: 1.0,
-  dice: 0.49,
+  dice: 0.5,
   wrong: 0.78,
   whoop: 0.67,
-  correct: 1.5,
+  correct: 1.2,
   peek: 0.66,
   reveal: 0.47,
   start: 0.63,
   select: 0.36,
-  dieLand: 0.84,
+  dieLand: 0.5,
   tick: 0.43,
   deselect: 0.43,
   roundAdvance: 1.0,
@@ -858,6 +858,27 @@ function woodKnock(
   });
 }
 
+/** A die meeting a wooden table, muffled: a soft knock and a short low body. */
+function tableKnock(
+  ctx: AudioContext, t0: number, master: number, at: number, level: number, bright = 1100, body = 190,
+): void {
+  noise(ctx, t0, master, {
+    at, dur: 0.05 * jitter(0.15), level: 0.8 * level, filter: "lowpass", freq: bright * jitter(0.12), q: 1.6, attack: 0.003,
+  });
+  tone(ctx, t0, master, {
+    at, dur: 0.07 * jitter(0.1), level: 0.35 * level, freq: body * jitter(0.08), freqTo: body * 0.75, attack: 0.004,
+  });
+}
+
+/** A soft voice: a sine with a quiet octave below and a slightly detuned twin. */
+function softNote(
+  ctx: AudioContext, t0: number, master: number, at: number, freq: number, level: number, dur: number, attack = 0.035,
+): void {
+  tone(ctx, t0, master, { at, dur, level, freq, attack });
+  tone(ctx, t0, master, { at, dur: dur * 0.9, level: level * 0.35, freq: freq / 2, attack: attack * 1.2 });
+  tone(ctx, t0, master, { at, dur: dur * 0.8, level: level * 0.25, freq: freq * 1.004, attack });
+}
+
 // ---------------------------------------------------------------------------
 // Public effects — signatures unchanged
 // ---------------------------------------------------------------------------
@@ -937,24 +958,25 @@ export function playWhoopCall(): void {
   });
 }
 
-/** Two soft, warm tones over a breath of felt. Warm, not a chime. */
+/**
+ * Success, a warm rising "ta-da" (Felix's pick "A", 3 Dec 2026): three soft
+ * notes (G4, B4, D5) that overlap, timed to the great-match treatment it
+ * starts with (ww-great-*, 1 s):
+ *
+ * - 0 ms: the card's small squash. The first note.
+ * - 133 ms: the card starts to pop up to 1.1x. The second note.
+ * - 250 ms: the pop is nearly full. The top note, the longest.
+ * - 400-820 ms: the card drops and fades. The notes fade out with it.
+ *
+ * Soft sines with slow attacks and a quiet octave below: no ping.
+ */
 export function playCorrect(): void {
   run("correct", (b) => {
+    const g = CLIP_GAIN.correct;
     const base = 392 * jitter(0.02);
-    noise(b.ctx, b.t0, CLIP_GAIN.correct, {
-      dur: 0.18,
-      level: 0.16,
-      filter: "bandpass",
-      freq: base * 2,
-      q: 4,
-      attack: 0.02,
-    });
-    tone(b.ctx, b.t0, CLIP_GAIN.correct, {
-      dur: 0.22 * jitter(0.1), level: 0.2, freq: base, attack: 0.02,
-    });
-    tone(b.ctx, b.t0, CLIP_GAIN.correct, {
-      at: 0.14, dur: 0.3 * jitter(0.1), level: 0.17, freq: base * 1.5, attack: 0.025,
-    });
+    softNote(b.ctx, b.t0, g, 0, base, 0.16, 0.45);
+    softNote(b.ctx, b.t0, g, 0.133, base * 1.26, 0.15, 0.5);
+    softNote(b.ctx, b.t0, g, 0.25, base * 1.5, 0.16, 0.57, 0.05);
   });
 }
 
@@ -969,37 +991,28 @@ export function playWrong(): void {
 }
 
 /**
- * The die's spin, following its motion. Both tumbles run 800 ms on
- * cubic-bezier(0.16, 1, 0.3, 1): a fast whirl that glides to a stop. So the
- * cue is a soft swish that fades as the spin slows, with one felt pat each
- * time the die turns another half spin (180 deg of a ~900 deg tumble: 28,
- * 61, 107 and 185 ms in), each quieter and further apart. The landing is
- * its own cue (playDieLand, at DIE_SETTLE_MS). Call at the tumble's start.
+ * A die rolling along a wooden table (Felix's pick "B", 3 Dec 2026): muffled
+ * knocks that spread out as the spin slows, over a low rumble that fades
+ * with it. The stop is its own cue (playDieLand, at DIE_SETTLE_MS = 500 ms).
+ * Call at the tumble's start; both tumbles run 800 ms on
+ * cubic-bezier(0.16, 1, 0.3, 1), so the knocks bunch up early and thin out.
  */
-const DIE_TURN_AT = [0.028, 0.061, 0.107, 0.185];
+const DIE_KNOCK_AT = [0.03, 0.09, 0.16, 0.25, 0.36];
 export function playDiceRoll(): void {
   run("dice", (b) => {
-    noise(b.ctx, b.t0, CLIP_GAIN.dice, {
-      dur: 0.3 * jitter(0.08),
-      level: 0.35,
-      filter: "lowpass",
-      freq: 1500 * jitter(0.1),
-      freqTo: 400,
-      q: 0.8,
-      attack: 0.012,
+    const g = CLIP_GAIN.dice;
+    noise(b.ctx, b.t0, g, {
+      dur: 0.5, level: 0.2, filter: "lowpass", freq: 650, freqTo: 325, q: 0.9, attack: 0.04,
     });
-    DIE_TURN_AT.forEach((at, i) =>
-      pat(b.ctx, b.t0, CLIP_GAIN.dice, { at, level: 0.6 - i * 0.1, freq: 1000 - i * 80, dur: 0.04 }),
+    DIE_KNOCK_AT.forEach((at, i) =>
+      tableKnock(b.ctx, b.t0, g, at + rand(-0.006, 0.006), 0.85 - i * 0.12, 1000, 200),
     );
   });
 }
 
-/** The die landing: one firm but muffled pat with a little body. */
+/** The die coming to rest on the table: one soft, low knock. */
 export function playDieLand(): void {
-  run("dieLand", (b) => {
-    pat(b.ctx, b.t0, CLIP_GAIN.dieLand, { level: 0.9, freq: 900, dur: 0.06 });
-    thump(b.ctx, b.t0, CLIP_GAIN.dieLand, 0.008, 260, 0.1, 0.55);
-  });
+  run("dieLand", (b) => tableKnock(b.ctx, b.t0, CLIP_GAIN.dieLand, 0, 0.6, 800, 170));
 }
 
 /** A soft rising filtered sweep: an intake of breath, kept low and warm. */
