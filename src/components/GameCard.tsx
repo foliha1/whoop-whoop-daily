@@ -77,6 +77,9 @@ interface GameCardProps {
   opening?: boolean;
   /** Fires on pointerdown, before click, so the acknowledgment is immediate. */
   onPressStart?: () => void;
+  /** Board position. Under Holiday Snow it picks the back's snow-cap shape,
+   *  so neighbouring cards differ and a card keeps its shape on re-render. */
+  slot?: number;
 }
 
 
@@ -104,6 +107,7 @@ const GameCard = ({
   radius = RADIUS.md,
   opening = false,
   onPressStart,
+  slot,
 }: GameCardProps) => {
 
 
@@ -363,7 +367,7 @@ const GameCard = ({
               handled by backface-visibility. The delayed fade is kept only for
               clearing (post flip-down), where timing no longer matters. */}
           <img
-            src={skinArt(frontFace || CARD_BACK_PATH)}
+            src={frontFace ? skinArt(frontFace) : skinArt(CARD_BACK_PATH, slot)}
             alt={frontFace ? card.id : ""}
             aria-hidden={frontFace ? undefined : true}
             style={{
@@ -392,7 +396,7 @@ const GameCard = ({
           }}
         >
           <img
-            src={skinArt(CARD_BACK_PATH)}
+            src={skinArt(CARD_BACK_PATH, slot)}
             alt="card back"
             style={{ width: "100%", height: "100%", display: "block" }}
             draggable={false}

@@ -100,6 +100,31 @@ describe("with the skin on at load", () => {
     expect(colorWord("yellow")).toBe("orange");
   });
 
+  it("varies the back's snow cap by board position, steady across renders", async () => {
+    const { skinArt, snowCapIndex } = await import("@/lib/skin");
+    const { CARD_BACK_URL } = await import("@/lib/assetUrls");
+    const backs = Array.from({ length: 12 }, (_, slot) => skinArt(CARD_BACK_URL, slot));
+    // Six shapes, each used twice in a 12-card board.
+    expect(new Set(backs).size).toBe(6);
+    // Same slot, same picture, every time.
+    expect(skinArt(CARD_BACK_URL, 7)).toBe(backs[7]);
+    expect(skinArt(CARD_BACK_URL, 19)).toBe(backs[7]);
+    // No slot keeps the original cap.
+    expect(skinArt(CARD_BACK_URL)).toBe(backs[0]);
+    // Beside or above never match on 3- or 4-wide boards, and no row repeats.
+    for (const cols of [3, 4]) {
+      for (let i = 0; i < 24; i++) {
+        const near = [i + cols];
+        if (i % cols < cols - 1) near.push(i + 1);
+        for (const j of near) expect(snowCapIndex(j), `${cols} wide, ${i}/${j}`).not.toBe(snowCapIndex(i));
+      }
+      for (let row = 0; row < 24; row += cols) {
+        const shapes = Array.from({ length: cols }, (_, c) => snowCapIndex(row + c));
+        expect(new Set(shapes).size).toBe(cols);
+      }
+    }
+  });
+
   it("leaves unknown art alone", async () => {
     const { skinArt } = await import("@/lib/skin");
     expect(skinArt("/not-a-card.svg")).toBe("/not-a-card.svg");

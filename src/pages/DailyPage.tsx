@@ -2167,6 +2167,7 @@ const DailyPage: React.FC = () => {
                         wrong={state.wrongPair.includes(idx)}
                         interactive={cardsTappable}
                         dealIndex={idx}
+                        slot={idx}
                         dealKey={daily.seed}
                         onClick={() => {
                           // Paint the selection first; haptics and sound are

@@ -857,6 +857,7 @@ const ClassicDemo: React.FC<ClassicDemoProps> = ({
                     <GameCard
                       card={card(scene.cards[pos])}
                       faceUp={scene.faceUp.includes(pos) || scene.burned.includes(pos)}
+                      slot={pos}
                       fill
                       shadow
                       interactive={false}
