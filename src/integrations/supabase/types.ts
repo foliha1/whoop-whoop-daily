@@ -407,6 +407,7 @@ export type Database = {
           puzzle_number: number
           round_events: Json
           rounds_solved: number
+          run_id: string | null
           study_level: string
           total_misses: number
           user_id: string | null
@@ -422,6 +423,7 @@ export type Database = {
           puzzle_number: number
           round_events?: Json
           rounds_solved?: number
+          run_id?: string | null
           study_level?: string
           total_misses?: number
           user_id?: string | null
@@ -437,6 +439,7 @@ export type Database = {
           puzzle_number?: number
           round_events?: Json
           rounds_solved?: number
+          run_id?: string | null
           study_level?: string
           total_misses?: number
           user_id?: string | null
@@ -1567,6 +1570,7 @@ export type Database = {
           p_puzzle_number: number
           p_round_events: Json
           p_rounds_solved: number
+          p_run_id?: string
           p_study_level?: string
           p_total_misses: number
           p_visitor_id: string
@@ -1599,6 +1603,10 @@ export type Database = {
       set_reminder_consent: {
         Args: { p_consented: boolean; p_source?: string }
         Returns: boolean
+      }
+      start_daily_run: {
+        Args: { p_puzzle_number: number; p_visitor_id: string }
+        Returns: string
       }
       start_solo_game: {
         Args: { p_visitor_id: string }

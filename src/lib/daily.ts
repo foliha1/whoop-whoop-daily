@@ -7,6 +7,7 @@
 import { normalizeStudyLevel, studyLevelLabel } from "@/lib/studyLevels";
 import { STUDY_LEVELS_ENABLED } from "@/lib/featureFlags";
 import { umbrellaOn } from "@/lib/launch";
+import { debugAllowedHost } from "@/lib/previewHost";
 import { DAILY_ROUNDS, type DailyMark } from "@/lib/dailyEngine";
 
 /** Fixed launch day. Puzzle #1 is the local calendar date 2026-08-11. */
@@ -64,7 +65,9 @@ export function isPreLaunch(date: Date = new Date()): boolean {
 
 // ---------------------------------------------------------------------------
 // Beta-testing overrides — the ONE place query-string overrides are resolved.
-// Both are gated behind ?debug=1 and have no effect without it.
+// Both are gated behind ?debug=1 and have no effect without it. ?debug=1
+// itself only works on Lovable previews and local development
+// (debugAllowedHost in src/lib/previewHost.ts), never on the public game.
 //
 //   ?debug=1&day=N          shift the effective date by N whole days
 //   ?debug=1&seed=whatever  replace the seed outright (wins over `day`)
@@ -112,7 +115,9 @@ export function resolveDailyContext(
   const raw =
     search ?? (typeof window === "undefined" ? "" : window.location.search);
   const params = new URLSearchParams(raw);
-  const debug = params.get("debug") === "1";
+  // Previews and local development only: on the public game ?debug=1 is
+  // ignored, so nobody can open tomorrow's board with ?debug=1&day=1.
+  const debug = params.get("debug") === "1" && debugAllowedHost();
 
   const base: DailyContext = {
     debug,

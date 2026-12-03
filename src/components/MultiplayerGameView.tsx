@@ -78,6 +78,7 @@ import { useUmbrella } from "@/lib/launch";
 import { screenMusic } from "@/lib/screenMusic";
 import { setSpookGhostPaused } from "@/components/SpookGhost";
 import { useTogetherStatsRecorder } from "@/hooks/useTogetherStatsRecorder";
+import { debugQueryOn } from "@/lib/previewHost";
 
 const prefersReducedMotion = (): boolean => {
   try {
@@ -906,8 +907,7 @@ export const ActionButton: React.FC<{
 // intercepts pointer events.
 const useDebugFlag = (): boolean => {
   const read = () =>
-    typeof window !== "undefined" &&
-    new URLSearchParams(window.location.search).get("debug") === "1";
+    typeof window !== "undefined" && debugQueryOn();
   const [on, setOn] = React.useState<boolean>(read);
   React.useEffect(() => {
     if (typeof window === "undefined") return;

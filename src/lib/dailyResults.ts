@@ -41,11 +41,68 @@ function puzzleDateFromSeed(seed: string): string {
  */
 export type DailySaveOutcome = "stored" | "refused" | "retryable";
 
+// ---- run ticket: the server's record that this browser pressed Start ----
+// Start asks the server for a ticket (start_daily_run) and the result names
+// it, so a score can only come from a run that really started, on this
+// browser, for this puzzle, long enough ago. Kept in localStorage so a retry
+// after sign-in or on the next visit still carries it.
+const RUN_PREFIX = "ww_daily_run_";
+const RUN_KEEP_DAYS = 3;
+
+export function dailyRunId(puzzleNumber: number): string | null {
+  try { return localStorage.getItem(`${RUN_PREFIX}${puzzleNumber}`); } catch { return null; }
+}
+
+function storeDailyRunId(puzzleNumber: number, id: string): void {
+  try {
+    localStorage.setItem(`${RUN_PREFIX}${puzzleNumber}`, id);
+    // Old tickets are useless after a day or two: drop them.
+    for (let i = localStorage.length - 1; i >= 0; i--) {
+      const k = localStorage.key(i);
+      if (!k || !k.startsWith(RUN_PREFIX)) continue;
+      const n = Number(k.slice(RUN_PREFIX.length));
+      if (Number.isFinite(n) && n < puzzleNumber - RUN_KEEP_DAYS) localStorage.removeItem(k);
+    }
+  } catch { /* ignore */ }
+}
+
+/**
+ * Ask for today's run ticket. Fire-and-forget from Start: it never delays the
+ * deal, and a run whose ticket never arrived still saves while the server
+ * does not require one. Asking twice returns the same ticket.
+ */
+export async function startDailyRunTicket(
+  puzzleNumber: number,
+  visitorId: string = getVisitorId()
+): Promise<string | null> {
+  const known = dailyRunId(puzzleNumber);
+  if (known) return known;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const { data, error } = await (await getSupabase()).rpc("start_daily_run", {
+        p_visitor_id: visitorId,
+        p_puzzle_number: puzzleNumber,
+      });
+      // The server answered: a null ticket (limit, linked browser) is final.
+      if (!error) {
+        if (typeof data === "string" && data) {
+          storeDailyRunId(puzzleNumber, data);
+          return data;
+        }
+        return null;
+      }
+    } catch { /* network: try again */ }
+    await new Promise((r) => setTimeout(r, 1500 * (attempt + 1)));
+  }
+  return null;
+}
+
 export async function saveDailyResultOutcome(
   result: DailyResult,
   visitorId: string = getVisitorId()
 ): Promise<DailySaveOutcome> {
   try {
+    const runId = dailyRunId(result.puzzleNumber);
     const { data, error } = await (await getSupabase()).rpc("save_daily_result", {
       p_visitor_id: visitorId,
       p_puzzle_number: result.puzzleNumber,
@@ -56,6 +113,9 @@ export async function saveDailyResultOutcome(
       p_round_events: result.roundEvents ?? [],
       p_elapsed_ms: Math.round(result.elapsedMs ?? 0),
       p_study_level: normalizeStudyLevel(result.studyLevel),
+      // Sent only when Start got a ticket, so a build that reaches a database
+      // without start_daily_run never names an argument it doesn't know.
+      ...(runId ? { p_run_id: runId } : {}),
     });
     if (error) return "retryable";
     return data === true ? "stored" : "refused";
