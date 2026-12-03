@@ -132,40 +132,6 @@ html[data-skin="snow"] button[data-testid="lobby-subscribe"] {
   clip-path: inset(-12px -4px 0 -4px);
 }
 
-/* ── Snow puff: tapping a capped button knocks flakes off its cap ── */
-html[data-skin="snow"] button.ww-snow-puffed::after {
-  animation: ww-snow-dip 1.3s ease-out;
-  transform-origin: 50% 100%;
-}
-@keyframes ww-snow-dip {
-  0% { transform: scaleY(1); }
-  12% { transform: scaleY(0.55) translateY(1px); opacity: 0.75; }
-  60% { transform: scaleY(0.6) translateY(1px); opacity: 0.8; }
-  100% { transform: scaleY(1); opacity: 1; }
-}
-.ww-snow-puff {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 31;
-}
-.ww-snow-puff > span {
-  position: absolute;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 0 0 1px rgba(35, 31, 32, 0.22);
-  animation: ww-snow-puff 0.85s cubic-bezier(.3,.6,.5,1) both;
-}
-html[data-theme="night"] .ww-snow-puff > span {
-  background: #F8F2E9;
-  box-shadow: none;
-}
-@keyframes ww-snow-puff {
-  0% { transform: translate(0, 0); opacity: 1; }
-  65% { opacity: 1; }
-  100% { transform: translate(var(--dx), var(--dy)); opacity: 0; }
-}
-
 /* ── Drift: on Home, snow piles up along the bottom over ~3 minutes ── */
 .ww-snow-drift {
   position: fixed;

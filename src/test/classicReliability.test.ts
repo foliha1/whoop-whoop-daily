@@ -227,6 +227,9 @@ describe("4. table kept in the URL (reload, incl. typed-code joiner)", () => {
     expect(tableUrl("", "ABC123")).toBe("/classic.html?r=ABC123");
     expect(tableUrl("?mode=multiplayer", "ABC123")).toBe("/classic.html?mode=multiplayer&r=ABC123");
     expect(tableUrl("?r=ABC123", null)).toBe("/classic.html");
+    // Leaving a table goes back where the player came from (Home stays Home).
+    expect(tableUrl("?r=ABC123", null, "/")).toBe("/");
+    expect(tableUrl("?mode=multiplayer&r=ABC123", null, "/")).toBe("/?mode=multiplayer");
   });
   it("both creating and joining (link or typed code) record the table; a remembered reload rejoins directly", () => {
     const src = readFileSync("src/components/MultiplayerWindow.tsx", "utf8");
