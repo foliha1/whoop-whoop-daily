@@ -153,20 +153,20 @@ type ClipName =
  * near-subliminal.
  */
 export const CLIP_GAIN: Record<ClipName, number> = {
-  flip: 0.95,
+  flip: 0.34,
   deal: 1.0,
-  dice: 0.55,
-  wrong: 1.8,
-  whoop: 0.72,
-  correct: 1.7,
-  peek: 1.5,
-  reveal: 0.9,
-  start: 0.95,
-  select: 0.6,
-  dieLand: 2.2,
-  tick: 1.3,
-  deselect: 0.66,
-  roundAdvance: 1.2,
+  dice: 0.49,
+  wrong: 0.78,
+  whoop: 0.67,
+  correct: 1.5,
+  peek: 0.66,
+  reveal: 0.47,
+  start: 0.63,
+  select: 0.36,
+  dieLand: 0.84,
+  tick: 0.43,
+  deselect: 0.43,
+  roundAdvance: 1.0,
   subscribed: 1.1,
 };
 
@@ -766,6 +766,11 @@ function tone(ctx: AudioContext, t0: number, master: number, o: ToneOpts): void 
 // The card textures, shared by flip / deal / select / reveal
 // ---------------------------------------------------------------------------
 
+/**
+ * A card turning over: a soft, low brush with no sharp front. Softened on
+ * 3 Dec 2026 (Felix) to match the felt deal pats; it used to be a bright
+ * 3 kHz click with a 1 ms attack.
+ */
 function flipTexture(
   ctx: AudioContext,
   t0: number,
@@ -775,12 +780,12 @@ function flipTexture(
 ): void {
   noise(ctx, t0, master, {
     at,
-    dur: 0.06 * jitter(0.15),
+    dur: 0.075 * jitter(0.15),
     level: 0.9 * scale,
-    filter: "bandpass",
-    freq: 3000 * jitter(0.18),
-    q: 1.1 * jitter(0.2),
-    attack: 0.001,
+    filter: "lowpass",
+    freq: 1600 * jitter(0.15),
+    q: 0.7 * jitter(0.2),
+    attack: 0.005,
   });
 }
 
@@ -800,12 +805,33 @@ function thump(
     level,
     filter: "lowpass",
     freq: freq * jitter(0.15),
-    q: 0.8,
-    attack: 0.002,
+    q: 0.7,
+    attack: 0.005,
   });
 }
 
-/** A wood knock: resonant lowpassed noise plus a fast-dying low sine. */
+/**
+ * A felt pat: muffled, rounded, no click on the front. The house texture
+ * since 3 Dec 2026, shared with the deal (see playDeal).
+ */
+function pat(
+  ctx: AudioContext,
+  t0: number,
+  master: number,
+  o: { at?: number; level: number; freq?: number; dur?: number }
+): void {
+  noise(ctx, t0, master, {
+    at: o.at ?? 0,
+    dur: (o.dur ?? 0.05) * jitter(0.15),
+    level: o.level,
+    filter: "lowpass",
+    freq: (o.freq ?? 700) * jitter(0.15),
+    q: 0.7,
+    attack: 0.006,
+  });
+}
+
+/** A wood knock, muffled: lowpassed noise plus a short, low, soft sine. */
 function woodKnock(
   ctx: AudioContext,
   t0: number,
@@ -815,20 +841,20 @@ function woodKnock(
 ): void {
   noise(ctx, t0, master, {
     at,
-    dur: 0.085 * jitter(0.12),
+    dur: 0.09 * jitter(0.12),
     level: 0.85 * level,
     filter: "lowpass",
-    freq: 1100 * jitter(0.14),
-    q: 6 * jitter(0.2),
-    attack: 0.001,
+    freq: 750 * jitter(0.14),
+    q: 2 * jitter(0.2),
+    attack: 0.005,
   });
   tone(ctx, t0, master, {
     at,
-    dur: 0.08 * jitter(0.12),
-    level: 0.45 * level,
-    freq: 190 * jitter(0.1),
+    dur: 0.09 * jitter(0.12),
+    level: 0.35 * level,
+    freq: 170 * jitter(0.1),
     freqTo: 120,
-    attack: 0.002,
+    attack: 0.006,
   });
 }
 
@@ -893,142 +919,89 @@ export function playDeal(
   });
 }
 
-/**
- * Card-select cue: a very short, bright tick — quieter than flip.
- */
+/** Card-select cue: one small felt pat, a touch brighter than the deal. */
 export function playSelect(): void {
-  run("select", (b) => {
-    noise(b.ctx, b.t0, CLIP_GAIN.select, {
-      dur: 0.03 * jitter(0.15),
-      level: 0.9,
-      filter: "highpass",
-      freq: 5200 * jitter(0.15),
-      q: 0.9,
-      attack: 0.0008,
-    });
-  });
+  run("select", (b) => pat(b.ctx, b.t0, CLIP_GAIN.select, { level: 0.9, freq: 1100, dur: 0.045 }));
 }
 
-/** Deselect: the same tick, lower and softer. */
+/** Deselect: the same pat, lower and softer. */
 export function playDeselect(): void {
-  run("deselect", (b) => {
-    noise(b.ctx, b.t0, CLIP_GAIN.deselect, {
-      dur: 0.045 * jitter(0.15),
-      level: 0.85,
-      filter: "bandpass",
-      freq: 1500 * jitter(0.18),
-      q: 1.2,
-      attack: 0.001,
-    });
-  });
+  run("deselect", (b) => pat(b.ctx, b.t0, CLIP_GAIN.deselect, { level: 0.8, freq: 650, dur: 0.045 }));
 }
 
-/** A palm on a table: broadband slap with a short low body under it. */
+/** A palm on a felt table: a rounded slap with a low body under it. */
 export function playWhoopCall(): void {
   run("whoop", (b) => {
-    noise(b.ctx, b.t0, CLIP_GAIN.whoop, {
-      dur: 0.075 * jitter(0.12),
-      level: 1,
-      filter: "highpass",
-      freq: 900 * jitter(0.2),
-      q: 0.7,
-      attack: 0.0006,
-    });
-    thump(b.ctx, b.t0, CLIP_GAIN.whoop, 0.004, 240, 0.13, 0.8);
+    pat(b.ctx, b.t0, CLIP_GAIN.whoop, { level: 1, freq: 1400, dur: 0.07 });
+    thump(b.ctx, b.t0, CLIP_GAIN.whoop, 0.004, 220, 0.14, 0.8);
   });
 }
 
-/** Wood knock, then two soft filtered tones. Warm, not a chime. */
+/** Two soft, warm tones over a breath of felt. Warm, not a chime. */
 export function playCorrect(): void {
   run("correct", (b) => {
-    // No knock in front: the thud read as a mis-hit just before the payoff.
     const base = 392 * jitter(0.02);
     noise(b.ctx, b.t0, CLIP_GAIN.correct, {
-      dur: 0.16,
-      level: 0.22,
+      dur: 0.18,
+      level: 0.16,
       filter: "bandpass",
       freq: base * 2,
-      q: 9,
-      attack: 0.01,
+      q: 4,
+      attack: 0.02,
     });
     tone(b.ctx, b.t0, CLIP_GAIN.correct, {
-      dur: 0.2 * jitter(0.1), level: 0.2, freq: base, attack: 0.012,
+      dur: 0.22 * jitter(0.1), level: 0.2, freq: base, attack: 0.02,
     });
     tone(b.ctx, b.t0, CLIP_GAIN.correct, {
-      at: 0.14, dur: 0.28 * jitter(0.1), level: 0.18, freq: base * 1.5, attack: 0.014,
+      at: 0.14, dur: 0.3 * jitter(0.1), level: 0.17, freq: base * 1.5, attack: 0.025,
     });
   });
 }
 
-/** A dull, short lowpassed thud. No buzz. */
+/** A dull, soft, low thud. No buzz. */
 export function playWrong(): void {
   run("wrong", (b) => {
-    thump(b.ctx, b.t0, CLIP_GAIN.wrong, 0, 320, 0.16, 1);
+    thump(b.ctx, b.t0, CLIP_GAIN.wrong, 0, 300, 0.16, 1);
     tone(b.ctx, b.t0, CLIP_GAIN.wrong, {
-      dur: 0.14 * jitter(0.12), level: 0.3, freq: 130 * jitter(0.08), freqTo: 80,
+      dur: 0.14 * jitter(0.12), level: 0.25, freq: 120 * jitter(0.08), freqTo: 80, attack: 0.008,
     });
   });
 }
 
-/** Two soft tumbles into a settle — the simplest read of a die rolling. */
+/** Two soft tumbles into a settle, all on felt. */
 export function playDiceRoll(): void {
   run("dice", (b) => {
-    const click = (at: number, level: number) =>
-      noise(b.ctx, b.t0, CLIP_GAIN.dice, {
-        at,
-        dur: 0.03,
-        level,
-        filter: "bandpass",
-        freq: 1500 * jitter(0.15),
-        q: 1.6,
-        attack: 0.0015,
-      });
-    click(0.02, 0.55);
-    click(0.14 * jitter(0.1), 0.5);
+    pat(b.ctx, b.t0, CLIP_GAIN.dice, { at: 0.02, level: 0.55, freq: 1000, dur: 0.04 });
+    pat(b.ctx, b.t0, CLIP_GAIN.dice, { at: 0.14 * jitter(0.1), level: 0.5, freq: 950, dur: 0.04 });
     // The settle, on the beat the tumble ends.
-    noise(b.ctx, b.t0, CLIP_GAIN.dice, {
-      at: 0.32 * jitter(0.08),
-      dur: 0.055,
-      level: 0.5,
-      filter: "lowpass",
-      freq: 1000 * jitter(0.12),
-      q: 2,
-      attack: 0.0015,
-    });
+    pat(b.ctx, b.t0, CLIP_GAIN.dice, { at: 0.32 * jitter(0.08), level: 0.6, freq: 700, dur: 0.06 });
   });
 }
 
-/** The die landing: one firm knock with a little body. */
+/** The die landing: one firm but muffled pat with a little body. */
 export function playDieLand(): void {
   run("dieLand", (b) => {
-    noise(b.ctx, b.t0, CLIP_GAIN.dieLand, {
-      dur: 0.055 * jitter(0.15),
-      level: 0.95,
-      filter: "lowpass",
-      freq: 1800 * jitter(0.18),
-      q: 4 * jitter(0.2),
-      attack: 0.0008,
-    });
-    thump(b.ctx, b.t0, CLIP_GAIN.dieLand, 0.008, 280, 0.1, 0.55);
+    pat(b.ctx, b.t0, CLIP_GAIN.dieLand, { level: 0.9, freq: 900, dur: 0.06 });
+    thump(b.ctx, b.t0, CLIP_GAIN.dieLand, 0.008, 260, 0.1, 0.55);
   });
 }
 
-/** A soft rising filtered sweep — an intake of breath. */
+/** A soft rising filtered sweep: an intake of breath, kept low and warm. */
 export function playPeek(): void {
   run("peek", (b) => {
     noise(b.ctx, b.t0, CLIP_GAIN.peek, {
       dur: 0.34 * jitter(0.12),
       level: 0.9,
-      filter: "bandpass",
-      freq: 500 * jitter(0.15),
-      freqTo: 4200 * jitter(0.15),
-      q: 1.6,
-      attack: 0.07,
+      filter: "lowpass",
+      freq: 350 * jitter(0.15),
+      freqTo: 1800 * jitter(0.15),
+      q: 1.4,
+      attack: 0.09,
     });
   });
 }
 
-/** One flip texture with a little body — a single cue for the whole board. */
+/** One soft card turn with a little body: a single cue for the whole board. */
 let lastRevealAt = 0;
 export function playReveal(): void {
   const now = Date.now();
@@ -1036,7 +1009,7 @@ export function playReveal(): void {
   lastRevealAt = now;
   run("reveal", (b) => {
     flipTexture(b.ctx, b.t0, CLIP_GAIN.reveal, 0, 1);
-    thump(b.ctx, b.t0, CLIP_GAIN.reveal, 0.012, 320, 0.08, 0.4);
+    thump(b.ctx, b.t0, CLIP_GAIN.reveal, 0.012, 300, 0.09, 0.4);
   });
 }
 
@@ -1056,36 +1029,27 @@ export function playStart(): void {
   });
 }
 
-/** A brief marker between rounds. */
+/** A brief, soft marker between rounds. */
 export function playRoundAdvance(): void {
   run("roundAdvance", (b) => {
     noise(b.ctx, b.t0, CLIP_GAIN.roundAdvance, {
-      dur: 0.12 * jitter(0.15),
-      level: 0.7,
-      filter: "bandpass",
-      freq: 1600 * jitter(0.2),
-      freqTo: 3000,
-      q: 2,
-      attack: 0.006,
+      dur: 0.14 * jitter(0.15),
+      level: 0.6,
+      filter: "lowpass",
+      freq: 700 * jitter(0.2),
+      freqTo: 1500,
+      q: 1.4,
+      attack: 0.015,
     });
     tone(b.ctx, b.t0, CLIP_GAIN.roundAdvance, {
-      at: 0.02, dur: 0.16 * jitter(0.12), level: 0.16, freq: 300 * jitter(0.06), freqTo: 440,
+      at: 0.02, dur: 0.18 * jitter(0.12), level: 0.16, freq: 300 * jitter(0.06), freqTo: 440, attack: 0.015,
     });
   });
 }
 
-/** A soft tick for the closing seconds of the study countdown. */
+/** A soft tap for the closing seconds of the study countdown. */
 export function playTick(): void {
-  run("tick", (b) => {
-    noise(b.ctx, b.t0, CLIP_GAIN.tick, {
-      dur: 0.025 * jitter(0.2),
-      level: 0.9,
-      filter: "bandpass",
-      freq: 2600 * jitter(0.2),
-      q: 3,
-      attack: 0.0008,
-    });
-  });
+  run("tick", (b) => pat(b.ctx, b.t0, CLIP_GAIN.tick, { level: 0.9, freq: 1200, dur: 0.03 }));
 }
 
 /** One small confirm when the email signup lands. */
