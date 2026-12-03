@@ -21,6 +21,21 @@ export const DEAL_MOVE_MS = 900;
  * The landing pat plays here, not at 800, so it lands with what you see.
  */
 export const DIE_SETTLE_MS = 500;
+
+// ---- music between screens (Solo and Together) -----------------------------
+// The story of a game; see MultiplayerGameView's music effect.
+/** Curtain up: the lobby theme fades out over this. */
+export const MUSIC_LOBBY_OUT_MS = 600;
+/** The play loop starts once the opening deal has settled (8 x 60 + 900 ms)... */
+export const MUSIC_PLAY_IN_MS = 1400;
+/** ...and fades in over two bars. */
+export const MUSIC_PLAY_FADE_MS = 2000;
+/** Game over: the play loop fades out under the closing chord. */
+export const MUSIC_PLAY_OUT_MS = 1000;
+/** The results theme comes in as the closing chord opens out... */
+export const MUSIC_RESULTS_IN_MS = 1400;
+/** ...and fades in over this. */
+export const MUSIC_RESULTS_FADE_MS = 1000;
 /**
  * When a dealt card touches the table: 44.44% into the move, where
  * `ww-deal-move` reaches translateY(0). Card i touches down at

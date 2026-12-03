@@ -30,6 +30,8 @@ import howToMp3 from "@/assets/sounds/how-to-play.mp3?url";
 import dailyOgg from "@/assets/sounds/Whoop_Whoop_Daily_Theme.ogg?url";
 import classicOgg from "@/assets/sounds/Whoop_Whoop_Classic_Theme.ogg?url";
 import howToOgg from "@/assets/sounds/Whoop_Whoop_How_to_Play.ogg?url";
+import gameplayMp3 from "@/assets/sounds/game-loop.mp3?url";
+import gameplayOgg from "@/assets/sounds/Whoop_Whoop_Game_Loop.ogg?url";
 
 const FACES = import.meta.glob<string>("../assets/cards/[1-4]-*.svg", {
   eager: true,
@@ -71,5 +73,5 @@ export const BADGE_URLS = {
   "perfect-day": badgePerfectDay,
   "no-peek": badgeNoPeek,
 } as const;
-export const THEME_MP3 = { daily: dailyMp3, classic: classicMp3, howTo: howToMp3 } as const;
-export const THEME_OGG = { daily: dailyOgg, classic: classicOgg, howTo: howToOgg } as const;
+export const THEME_MP3 = { daily: dailyMp3, classic: classicMp3, howTo: howToMp3, gameplay: gameplayMp3 } as const;
+export const THEME_OGG = { daily: dailyOgg, classic: classicOgg, howTo: howToOgg, gameplay: gameplayOgg } as const;

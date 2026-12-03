@@ -291,7 +291,9 @@ if (typeof window !== "undefined" && typeof window.addEventListener === "functio
 // AudioBufferSourceNode — the browser wraps it sample-accurately, so the loop
 // is seamless. Leading/trailing encoder padding (MP3 fallback) is trimmed via
 // loopStart/loopEnd. A plain <audio> element remains only as the fallback when
-// Web Audio or decoding is unavailable. No fades: start and stop are hard.
+// Web Audio or decoding is unavailable. Start and stop are hard cuts unless a
+// caller passes a fade (startTheme/stopTheme ThemeFade); the element fallback
+// always cuts.
 // ---------------------------------------------------------------------------
 
 /** The Daily's theme. `startTheme()` with no argument always means this one. */
@@ -300,6 +302,14 @@ export const DAILY_THEME_FILE = DEFAULT_THEME_FILE;
 /** Classic's own tracks, build-hashed from src/assets. */
 export const CLASSIC_THEME_FILE = THEME_MP3.classic;
 export const HOW_TO_PLAY_THEME_FILE = THEME_MP3.howTo;
+/**
+ * The loop under live Solo and Together play (3 Dec 2026): the lobby's
+ * marimba stripped down, same key and tempo (A minor, 120 BPM, 8 bars).
+ */
+export const GAMEPLAY_THEME_FILE = THEME_MP3.gameplay;
+/** Per-track level under THEME_GAIN: the play loop sits under the lobby. */
+const TRACK_GAIN: Record<string, number> = { [GAMEPLAY_THEME_FILE]: 0.8 };
+const trackGain = (url: string | null): number => (url ? TRACK_GAIN[url] ?? 1 : 1);
 const THEME_GAIN = 0.15;
 
 /** OGG masters, keyed by the MP3 path each screen asks for. */
@@ -307,6 +317,7 @@ const OGG_FOR_MP3: Record<string, string> = {
   [DEFAULT_THEME_FILE]: THEME_OGG.daily,
   [CLASSIC_THEME_FILE]: THEME_OGG.classic,
   [HOW_TO_PLAY_THEME_FILE]: THEME_OGG.howTo,
+  [GAMEPLAY_THEME_FILE]: THEME_OGG.gameplay,
 };
 
 let oggSupport: boolean | null = null;
@@ -361,6 +372,8 @@ interface LoopBuffer { buffer: AudioBuffer; loopStart: number; loopEnd: number }
 const loopBuffers = new Map<string, Promise<LoopBuffer | null>>();
 let themeBus: GainNode | null = null;
 let themeSrc: AudioBufferSourceNode | null = null;
+/** The running source's own level, so it can fade without touching the bus. */
+let themeSrcGain: GainNode | null = null;
 let themeSrcUrl: string | null = null;
 let themeStartedAt = 0;
 let themeLoop: LoopBuffer | null = null;
@@ -433,14 +446,24 @@ function getThemeBus(ctx: AudioContext): GainNode {
   return themeBus;
 }
 
-function startBufferLoop(ctx: AudioContext, loop: LoopBuffer): void {
+function startBufferLoop(ctx: AudioContext, loop: LoopBuffer, fadeSec = 0): void {
   if (themeSrc) return;
   const src = ctx.createBufferSource();
   src.buffer = loop.buffer;
   src.loop = true;
   src.loopStart = loop.loopStart;
   src.loopEnd = loop.loopEnd;
-  src.connect(getThemeBus(ctx));
+  const g = ctx.createGain();
+  const level = trackGain(themeUrl);
+  if (fadeSec > 0) {
+    g.gain.setValueAtTime(0, ctx.currentTime);
+    g.gain.linearRampToValueAtTime(level, ctx.currentTime + fadeSec);
+  } else {
+    g.gain.value = level;
+  }
+  src.connect(g);
+  g.connect(getThemeBus(ctx));
+  themeSrcGain = g;
   const span = loop.loopEnd - loop.loopStart;
   const offset = loop.loopStart + (span > 0 ? themeOffset % span : 0);
   src.start(0, offset);
@@ -450,9 +473,15 @@ function startBufferLoop(ctx: AudioContext, loop: LoopBuffer): void {
   themeStartedAt = ctx.currentTime - (offset - loop.loopStart);
 }
 
-/** Stop the buffer loop, remembering where it was (keepPosition) or not. */
-function stopBufferLoop(keepPosition: boolean): void {
+/**
+ * Stop the buffer loop, remembering where it was (keepPosition) or not.
+ * With fadeSec the old source fades out on its own while a new one may
+ * already be starting, so a track change can crossfade.
+ */
+function stopBufferLoop(keepPosition: boolean, fadeSec = 0): void {
   if (!themeSrc) { if (!keepPosition) themeOffset = 0; return; }
+  const src = themeSrc;
+  const g = themeSrcGain;
   try {
     if (keepPosition && audioCtx && themeLoop) {
       const span = themeLoop.loopEnd - themeLoop.loopStart;
@@ -460,10 +489,21 @@ function stopBufferLoop(keepPosition: boolean): void {
     } else {
       themeOffset = 0;
     }
-    themeSrc.stop();
-    themeSrc.disconnect();
+    if (fadeSec > 0 && audioCtx && g) {
+      const now = audioCtx.currentTime;
+      g.gain.cancelScheduledValues(now);
+      g.gain.setValueAtTime(g.gain.value, now);
+      g.gain.linearRampToValueAtTime(0, now + fadeSec);
+      src.stop(now + fadeSec + 0.05);
+      src.onended = () => { try { src.disconnect(); g.disconnect(); } catch { /* ignore */ } };
+    } else {
+      src.stop();
+      src.disconnect();
+      g?.disconnect();
+    }
   } catch { /* ignore */ }
   themeSrc = null;
+  themeSrcGain = null;
   themeSrcUrl = null;
 }
 
@@ -498,11 +538,16 @@ export function prewarmTheme(trackUrl?: string): void {
   void musicFetchAllowed().then(() => loadLoop(url));
 }
 
+/** Optional fades for the theme, in ms. Web Audio path only; the element fallback cuts. */
+export interface ThemeFade { fadeInMs?: number; fadeOutMs?: number }
+
 /**
  * Start the looping theme at full level. Playback waits for a gesture to have
  * unlocked audio; unlockAudio() retries it. Never restarts a running loop.
+ * `fadeInMs` fades the new track in; on a track change `fadeOutMs` fades the
+ * old one out at the same time (a crossfade). Both default to a hard cut.
  */
-export function startTheme(trackUrl?: string): void {
+export function startTheme(trackUrl?: string, fade: ThemeFade = {}): void {
   if (themeZoneRelease !== null) {
     window.clearTimeout(themeZoneRelease);
     themeZoneRelease = null;
@@ -511,7 +556,7 @@ export function startTheme(trackUrl?: string): void {
   themeDesired = true;
   if (next !== themeUrl) {
     themeUrl = next;
-    killTheme();
+    killTheme((fade.fadeOutMs ?? 0) / 1000);
   }
   if (!musicEnabled) return;
   if (themeSrc && themeSrcUrl === themeUrl) return;
@@ -532,26 +577,26 @@ export function startTheme(trackUrl?: string): void {
     whenRunning(c, () => {
       if (c.state !== "running") return; // no gesture yet: retried on the next one
       if (!themeDesired || !musicEnabled || themeUrl !== wanted) return;
-      try { startBufferLoop(c, loop); } catch { /* never throw from audio */ }
+      try { startBufferLoop(c, loop, (fade.fadeInMs ?? 0) / 1000); } catch { /* never throw from audio */ }
     });
   });
 }
 
 /** Stop and drop the running loop right now (used when switching tracks). */
-function killTheme(): void {
-  stopBufferLoop(false);
+function killTheme(fadeSec = 0): void {
+  stopBufferLoop(false, fadeSec);
   try { themeEl?.pause(); } catch { /* ignore */ }
   themeEl = null;
 }
 
-/** Stop the theme immediately — no fade. Resumes from the same spot later. */
-export function stopTheme(): void {
+/** Stop the theme (a hard cut unless `fadeOutMs`). Resumes from the same spot later. */
+export function stopTheme(fade: ThemeFade = {}): void {
   if (themeZoneRelease !== null) {
     window.clearTimeout(themeZoneRelease);
     themeZoneRelease = null;
   }
   themeDesired = false;
-  stopBufferLoop(true);
+  stopBufferLoop(true, (fade.fadeOutMs ?? 0) / 1000);
   try { themeEl?.pause(); } catch { /* ignore */ }
 }
 
@@ -1035,6 +1080,21 @@ export function playRoundAdvance(): void {
 export function playTick(): void {
   if (FELT) { feltTick(); return; }
   run("tick", (b) => bar(b.ctx, b.t0, CLIP_GAIN.tick, A5, { level: 0.6, muted: true, hard: 0.2 }));
+}
+
+/**
+ * The end of a Solo or Together game: a quick run up (A3 C4 E4) that opens
+ * into a held C major marimba roll. C is the dominant of the results theme's
+ * F, so the chord leans into the results music instead of closing the door.
+ */
+export function playFinale(): void {
+  if (FELT) { feltRoundAdvance(); return; }
+  run("roundAdvance", (b) => {
+    const g = CLIP_GAIN.correct;
+    [A3, C4, E4].forEach((f, i) => bar(b.ctx, b.t0, g, f, { at: i * 0.11, level: 0.45, ring: 0.35 }));
+    roll(b.ctx, b.t0, g, [C4, G4, E4, C5], { at: 0.33, dur: 1.1, from: 0.45, to: 0.12, step: 0.055 });
+    bar(b.ctx, b.t0, g, C3, { at: 0.33, level: 0.5, ring: 1.6, hard: 0.1 });
+  });
 }
 
 /** One small confirm when the email signup lands: C up to G. */

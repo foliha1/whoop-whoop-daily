@@ -830,7 +830,8 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
   useEffect(() => {
     if (howTo || dailyHowTo) return; // the demo owns music while it is open
     if (gameOnScreen) return; // the game view owns music while it is mounted
-    startTheme(CLASSIC_THEME_FILE);
+    // Back from a game: crossfade from the results (or play) music.
+    startTheme(CLASSIC_THEME_FILE, { fadeInMs: 600, fadeOutMs: 600 });
   }, [howTo, dailyHowTo, gameOnScreen]);
   // Route change or window close: nothing on the next screen wants this loop.
   useEffect(() => () => { if (umbrella) leaveThemeZone(); else stopTheme(); }, [umbrella]);
