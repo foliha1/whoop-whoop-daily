@@ -25,7 +25,7 @@
 
 import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { animate, motion, useReducedMotion } from "motion/react";
+import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "motion/react";
 import { House, Settings as SettingsIcon, X } from "lucide-react";
 import { usePortalHost } from "@/hooks/usePortalHost";
 import { useMotionExit } from "@/hooks/useMotionExit";
@@ -798,6 +798,17 @@ export const DieBox: React.FC<{
   </div>
 );
 
+// Same press/hover numbers as GameCard, so the call button and the cards
+// feel like one set of things on the table.
+const BTN_PRESS_SCALE = 0.04;
+const BTN_HOVER_SCALE = 0.02;
+const BTN_PRESS_DOWN = { duration: 0.08, ease: [0.33, 0, 0.2, 1] as const };
+const BTN_PRESS_UP = { type: "spring", stiffness: 520, damping: 22, mass: 0.6 } as const;
+const BTN_HOVER_EASE = { duration: 0.18, ease: [0.33, 0, 0.2, 1] as const };
+const btnCanHover = () =>
+  typeof window !== "undefined" &&
+  window.matchMedia?.("(hover: hover) and (pointer: fine)").matches === true;
+
 export const ActionButton: React.FC<{
   kind: ButtonKind; disabled?: boolean; onClick?: () => void; label?: string;
 }> = ({ kind, disabled, onClick, label }) => {
@@ -816,14 +827,50 @@ export const ActionButton: React.FC<{
   // amount of scale. Its explicit flexible width leaves room for italic glyph
   // overhang, so every state fits without making Whoop! Whoop! timid.
   const text = label ?? s.label;
+  // Press and hover, the same feel as a card (GameCard): a press sinks the
+  // button (smaller, a touch darker) and springs back on release; a mouse
+  // hover lifts it (a little bigger, soft shadow under it).
+  const reduceMotion = useReducedMotion();
+  const press = useMotionValue(0);
+  const hover = useMotionValue(0);
+  const btnScale = useTransform(() => (1 - BTN_PRESS_SCALE * press.get()) * (1 + BTN_HOVER_SCALE * hover.get()));
+  const btnFilter = useTransform(press, (p) => (p > 0.001 ? `brightness(${1 - 0.08 * p})` : "none"));
+  // The hover shadow drops away as the button is pressed down onto the table.
+  const lift = useTransform(() => hover.get() * (1 - press.get()));
+  const btnShadow = useTransform(lift, (l) =>
+    l > 0.001 ? `0px ${10 * l}px ${14 * l}px rgba(0,0,0,${0.16 * l})` : "none");
+  const pressTo = (v: number) => {
+    if (reduceMotion) return;
+    animate(press, v, v ? BTN_PRESS_DOWN : BTN_PRESS_UP);
+  };
+  const hoverTo = (v: number) => {
+    if (reduceMotion) return;
+    animate(hover, v, BTN_HOVER_EASE);
+  };
+  // A button that turns off mid-press or mid-hover settles back.
+  useEffect(() => {
+    if (!isDisabled) return;
+    if (press.get() !== 0) animate(press, 0, BTN_PRESS_UP);
+    if (hover.get() !== 0) animate(hover, 0, BTN_HOVER_EASE);
+  }, [isDisabled, press, hover]);
   return (
-    <button
+    <motion.button
       type="button"
-      className={isDisabled ? undefined : "ww-press"}
+      className="ww-no-press"
       onClick={isDisabled ? undefined : () => { hapticImpact(); onClick?.(); }}
       disabled={isDisabled}
+      onPointerDown={isDisabled ? undefined : () => pressTo(1)}
+      onPointerUp={() => pressTo(0)}
+      onPointerCancel={() => pressTo(0)}
+      onPointerEnter={isDisabled ? undefined : (e) => { if (e.pointerType === "mouse" && btnCanHover()) hoverTo(1); }}
+      onPointerLeave={() => { pressTo(0); hoverTo(0); }}
       style={{
         all: "unset", cursor: isDisabled ? "not-allowed" : "pointer",
+        scale: btnScale,
+        filter: btnFilter,
+        boxShadow: btnShadow,
+        WebkitTapHighlightColor: "transparent",
+        touchAction: "manipulation",
         flex: "1 1 0", minWidth: 0, alignSelf: "stretch", background: s.bg, color: s.text,
         border: BORDER_HEAVY, borderRadius: R_BOX, boxSizing: "border-box",
         display: "flex", alignItems: "center", justifyContent: "center",
@@ -840,7 +887,7 @@ export const ActionButton: React.FC<{
 
       <span aria-hidden="true" className="ww-shine-thin" style={shineStyle} />
       <span aria-hidden="true" className="ww-shine-wide" style={shineStyle} />
-    </button>
+    </motion.button>
   );
 };
 

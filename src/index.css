@@ -147,6 +147,10 @@ All colors MUST be HSL.
   html, body {
     width: 100%;
     min-height: 100%;
+    /* iOS enlarges text in landscape; turning back to portrait could then
+       leave the page wider than the screen and zoomed (src/lib/rotationReset.ts). */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
     overscroll-behavior: none;
     /* Page cross-fades reveal this; follow the theme so night never flashes white. */
     background-color: var(--ww-surface);
