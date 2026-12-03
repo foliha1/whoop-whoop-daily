@@ -17,6 +17,8 @@ vi.mock("@/lib/sounds", async (orig) => ({
   stopTheme: (...a: Parameters<typeof stopTheme>) => stopTheme(...a),
   playStart: () => playStart(),
   playFinale: () => playFinale(),
+  playWin: () => calls.push("playWin"),
+  playLose: () => calls.push("playLose"),
   playDeal: () => {},
 }));
 
@@ -37,7 +39,7 @@ if (typeof globalThis.DOMRect === "undefined") {
 afterEach(() => { vi.useRealTimers(); calls.length = 0; vi.clearAllMocks(); });
 
 describe("Together music story", () => {
-  it("lobby fades, start cue with the deal, play loop fades in, finale, results fade in", () => {
+  it("lobby fades, start cue with the deal, play loop fades in, end cue, results fade in", () => {
     vi.useFakeTimers();
     const seatMap = [
       { seat: 0, pid: "host", display_name: "HOST" },
@@ -58,8 +60,10 @@ describe("Together music story", () => {
     expect(startTheme).toHaveBeenCalledWith(GAMEPLAY_THEME_FILE, { fadeInMs: 2000 });
 
     calls.length = 0;
-    rerender(view({ ...idle, phase: "GAME_OVER" } as never));
-    expect(calls).toContain("playFinale");
+    rerender(view({ ...idle, phase: "GAME_OVER", scores: [3, 1] } as never));
+    // Seat 1 finished below the top score: the kind lose, not the win.
+    expect(calls).toContain("playLose");
+    expect(calls).not.toContain("playWin");
     expect(calls).toContain('stop {"fadeOutMs":1000}');
     act(() => { vi.advanceTimersByTime(MUSIC_RESULTS_IN_MS); });
     expect(calls.some((c) => c.startsWith("start ") && c.endsWith('{"fadeInMs":1000}'))).toBe(true);
