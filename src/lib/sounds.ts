@@ -1057,14 +1057,15 @@ export function playReveal(): void {
   });
 }
 
-/** Run start: a marimba roll that swells, then a low A struck as it lands (0.42 s). */
+/**
+ * Run start: one soft, low open A, landing at 0.42 s. Solo and Together play
+ * it on the opening deal so it lands with the first card, so it stays a
+ * single note under the deal's taps (Felix, 3 Dec 2026: the swell before it
+ * made the start too busy).
+ */
 export function playStart(): void {
   if (FELT) { feltStart(); return; }
-  run("start", (b) => {
-    roll(b.ctx, b.t0, CLIP_GAIN.start, [A3, E4], { dur: 0.4, from: 0.08, to: 0.4 });
-    bar(b.ctx, b.t0, CLIP_GAIN.start, A2, { at: 0.42, level: 0.8, hard: 0.5 });
-    bar(b.ctx, b.t0, CLIP_GAIN.start, A3, { at: 0.42, level: 0.45, hard: 0.5 });
-  });
+  run("start", (b) => bar(b.ctx, b.t0, CLIP_GAIN.start, A2, { at: 0.42, level: 0.8, ring: 1.4, hard: 0.15 }));
 }
 
 /** A brief marker between rounds: two bars, a fourth up. */

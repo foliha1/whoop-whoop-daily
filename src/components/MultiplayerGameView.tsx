@@ -1009,7 +1009,7 @@ const MultiplayerGameView: React.FC<Props> = ({
 
   // ---- Music: the story of a game (Felix, 3 Dec 2026) --------------------
   // 1. Gather: the lobby theme (MultiplayerWindow).
-  // 2. Curtain up: the lobby fades out; playStart's swell lands its knock
+  // 2. Curtain up: the lobby fades out; playStart's single low A lands
   //    with the first dealt card (see the deal effect).
   // 3. Focus: the play loop (the lobby's marimba, stripped down) fades in
   //    once the opening deal has settled.
@@ -1491,7 +1491,7 @@ const MultiplayerGameView: React.FC<Props> = ({
   const openedRef = React.useRef(false);
   React.useEffect(() => {
     if (dealtCount <= 0) return;
-    // Curtain up: on the opening deal, the start swell plays now so its knock
+    // Curtain up: on the opening deal, the start note plays now so it
     // (420 ms in) lands with the first card (DEAL_LAND_MS = 400).
     if (!openedRef.current && dealtCount > 2 && !isGameOver) {
       openedRef.current = true;
