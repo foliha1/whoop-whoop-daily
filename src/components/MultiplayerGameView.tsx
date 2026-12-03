@@ -42,7 +42,7 @@ import { DAILY_CONTENT_MAX_W } from "@/components/DailyFrame";
 import type { PublicState } from "@/lib/publicState";
 import type { IntentAction, RollAttribute, RollCommitPayload, TransientEvent } from "@/lib/multiplayer";
 import { ROLL_HERO_MS } from "@/lib/multiplayer";
-import { CARD_FLIP_MS } from "@/lib/animationTiming";
+import { CARD_FLIP_MS, DEAL_LAND_MS, DEAL_STAGGER_MS } from "@/lib/animationTiming";
 import { flipStartAngle } from "@/lib/flipStartAngle";
 import {
   GREAT_MATCH_DELAY_MS, DEAL_MOVE_MS, WRONG_ANIM_MS, SETTLE_REVEAL_HOLD_MS, DAILY_MATCH_REVEAL_MS,
@@ -65,7 +65,7 @@ import { MATCH_ART_SRC } from "@/components/MatchDie";
 import type { Card } from "@/cardData";
 import { callClaimLock, type ClaimLockResult } from "@/lib/claimLock";
 import {
-  playFlip, playDiceRoll, playWhoopCall, playCorrect, playWrong,
+  playFlip, playDiceRoll, playWhoopCall, playCorrect, playWrong, playDeal,
   playSelect, playDeselect, playDieLand, playRoundAdvance,
   unlockAudio, startTheme, stopTheme, CLASSIC_THEME_FILE,
 } from "@/lib/sounds";
@@ -1431,8 +1431,8 @@ const MultiplayerGameView: React.FC<Props> = ({
   // Deal-in bookkeeping. A slot that newly becomes occupied gets a fresh
   // remount key (so the deal animation replays) and a stagger index: reading
   // order on the initial deal, 0/1 on a refill regardless of grid position.
-  const dealRef = React.useRef<{ occ: boolean[]; matched: number[]; keys: number[]; idx: number[]; seq: number }>({
-    occ: [], matched: [], keys: [], idx: [], seq: 0,
+  const dealRef = React.useRef<{ occ: boolean[]; matched: number[]; keys: number[]; idx: number[]; seq: number; dealt: number }>({
+    occ: [], matched: [], keys: [], idx: [], seq: 0, dealt: 0,
   });
   const dealInfo = React.useMemo(() => {
     const st = dealRef.current;
@@ -1453,10 +1453,30 @@ const MultiplayerGameView: React.FC<Props> = ({
       st.keys[slot] = st.seq;
       st.idx[slot] = initial ? slot : n;
     });
+    // Size of the latest batch, kept on the ref so a repeat run of this memo
+    // (nothing new) still reports the batch the animation is playing.
+    if (newly.length > 0) st.dealt = newly.length;
     st.occ = occ;
     st.matched = [...s.matchedCards];
-    return { keys: [...st.keys], idx: [...st.idx] };
+    return { keys: [...st.keys], idx: [...st.idx], dealt: st.dealt, batch: st.seq };
   }, [s.grid, s.matchedCards]);
+
+  // Deal sound for every batch of cards the deal-in animation plays: the
+  // opening deal and each refill after a claim. Driven by the same detection
+  // as the animation (dealInfo), not by the occupied count: a match keeps its
+  // slots occupied while the flying copies leave, so a refill after a match
+  // never raised the count and dealt in silence.
+  const dealtCount = dealInfo.dealt;
+  React.useEffect(() => {
+    if (dealtCount <= 0) return;
+    // Each new card touches the table DEAL_LAND_MS into its move, one
+    // deal-in stagger after the one before (see playDeal).
+    const t = setTimeout(() => playDeal(dealtCount, { stepMs: DEAL_STAGGER_MS }), DEAL_LAND_MS);
+    soundTimersRef.current.push(t);
+    return () => { clearTimeout(t); };
+    // A new batch bumps dealInfo.batch; re-renders without one keep it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dealInfo.batch]);
 
 
   // Wash elements keyed by grid index, so the resolve effect can address the

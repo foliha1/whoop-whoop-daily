@@ -82,10 +82,48 @@ describe("audio cues", () => {
     localStorage.clear();
   });
 
+  it("the deal is soft felt pats: one per card as it lands, over a faint bed", async () => {
+    const s = await loadSounds();
+    s.setSfxEnabled(true);
+    s.playDeal(9, { startMs: 400, stepMs: 60 });
+
+    // 1 bed + 9 pats. No settle thump and no bright ticks.
+    expect(sources.length).toBe(10);
+    const starts = sources.map((x) => Math.round(x.started[0] * 1000)).sort((a, b) => a - b);
+    const lead = 30; // the audio clock's fixed look-ahead
+    // The bed starts 30 ms before the first card lands...
+    expect(starts[0]).toBe(400 - 30 + lead);
+    // ...and each pat sits on its card's landing (give or take 10 ms), the
+    // last one 8 x 60 ms after the first.
+    expect(Math.min(...starts.slice(1))).toBeGreaterThanOrEqual(400 + lead - 10);
+    expect(Math.max(...starts)).toBeLessThanOrEqual(400 + 480 + 10 + lead);
+    expect(Math.max(...starts)).toBeGreaterThanOrEqual(400 + 480 - 10 + lead);
+  });
+
+  it("a two-card refill is two pats, and a huge count is capped", async () => {
+    const s = await loadSounds();
+    s.setSfxEnabled(true);
+    s.playDeal(2, { stepMs: 60 });
+    expect(sources.length).toBe(1 + 2);
+    sources.length = 0;
+    await new Promise((r) => setTimeout(r, 300));
+    s.playDeal(40, { stepMs: 10 });
+    expect(sources.length).toBe(1 + 12);
+  });
+
+  it("collapses a repeated deal cue inside the dedupe window", async () => {
+    const s = await loadSounds();
+    s.setSfxEnabled(true);
+    s.playDeal(9, { startMs: 900 });
+    const first = sources.length;
+    s.playDeal(9, { startMs: 900 });
+    expect(sources.length).toBe(first);
+  });
+
   it("silences already-scheduled audio when SFX are turned off mid-run", async () => {
     const s = await loadSounds();
     s.setSfxEnabled(true);
-    s.playFlip();
+    s.playDeal(9, { startMs: 900 });
     s.playDiceRoll();
     expect(sources.length).toBeGreaterThan(0);
     const scheduled = sources.length;

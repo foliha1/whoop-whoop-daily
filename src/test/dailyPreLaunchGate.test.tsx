@@ -108,6 +108,7 @@ vi.mock("@/lib/sounds", () => {
     leaveThemeZone: noop,
     prewarmTheme: noop,
     playFlip: noop,
+    playDeal: noop,
     playSelect: noop,
     playDeselect: noop,
     playWhoopCall: noop,
