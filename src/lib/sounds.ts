@@ -968,13 +968,29 @@ export function playWrong(): void {
   });
 }
 
-/** Two soft tumbles into a settle, all on felt. */
+/**
+ * The die's spin, following its motion. Both tumbles run 800 ms on
+ * cubic-bezier(0.16, 1, 0.3, 1): a fast whirl that glides to a stop. So the
+ * cue is a soft swish that fades as the spin slows, with one felt pat each
+ * time the die turns another half spin (180 deg of a ~900 deg tumble: 28,
+ * 61, 107 and 185 ms in), each quieter and further apart. The landing is
+ * its own cue (playDieLand, at DIE_SETTLE_MS). Call at the tumble's start.
+ */
+const DIE_TURN_AT = [0.028, 0.061, 0.107, 0.185];
 export function playDiceRoll(): void {
   run("dice", (b) => {
-    pat(b.ctx, b.t0, CLIP_GAIN.dice, { at: 0.02, level: 0.55, freq: 1000, dur: 0.04 });
-    pat(b.ctx, b.t0, CLIP_GAIN.dice, { at: 0.14 * jitter(0.1), level: 0.5, freq: 950, dur: 0.04 });
-    // The settle, on the beat the tumble ends.
-    pat(b.ctx, b.t0, CLIP_GAIN.dice, { at: 0.32 * jitter(0.08), level: 0.6, freq: 700, dur: 0.06 });
+    noise(b.ctx, b.t0, CLIP_GAIN.dice, {
+      dur: 0.3 * jitter(0.08),
+      level: 0.35,
+      filter: "lowpass",
+      freq: 1500 * jitter(0.1),
+      freqTo: 400,
+      q: 0.8,
+      attack: 0.012,
+    });
+    DIE_TURN_AT.forEach((at, i) =>
+      pat(b.ctx, b.t0, CLIP_GAIN.dice, { at, level: 0.6 - i * 0.1, freq: 1000 - i * 80, dur: 0.04 }),
+    );
   });
 }
 
