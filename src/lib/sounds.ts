@@ -1109,12 +1109,13 @@ export function playWin(): void {
   if (FELT) { feltRoundAdvance(); return; }
   run("roundAdvance", (b) => {
     const g = CLIP_GAIN.correct;
-    [A3, C4, E4, G4].forEach((f, i) => bar(b.ctx, b.t0, g, f, { at: i * 0.09, level: 0.42, ring: 0.3 }));
-    const at = 0.36;
-    bar(b.ctx, b.t0, g, C3, { at, level: 0.5, ring: 1.8, hard: 0.1 });
-    roll(b.ctx, b.t0, g, [C4, G4, E4, C5], { at, dur: 1.3, from: 0.42, to: 0.1, step: 0.055 });
-    bar(b.ctx, b.t0, g, C5, { at, level: 0.42, ring: 1.1, hard: 0.25 });
-    bar(b.ctx, b.t0, g, E5, { at: at + 0.12, level: 0.32, ring: 1.0, hard: 0.25 });
+    // Kept short (Felix, 3 Dec 2026): about 1.2 s from first note to silence.
+    [A3, C4, E4, G4].forEach((f, i) => bar(b.ctx, b.t0, g, f, { at: i * 0.08, level: 0.42, ring: 0.25 }));
+    const at = 0.32;
+    bar(b.ctx, b.t0, g, C3, { at, level: 0.5, ring: 0.9, hard: 0.1 });
+    roll(b.ctx, b.t0, g, [C4, G4, E4, C5], { at, dur: 0.5, from: 0.42, to: 0.12, step: 0.055 });
+    bar(b.ctx, b.t0, g, C5, { at, level: 0.42, ring: 0.7, hard: 0.25 });
+    bar(b.ctx, b.t0, g, E5, { at: at + 0.1, level: 0.32, ring: 0.6, hard: 0.25 });
   });
 }
 
