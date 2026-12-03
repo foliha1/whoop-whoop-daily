@@ -6,7 +6,7 @@ import DailyDemo, { DAILY_DEMO_CARDS } from "@/components/DailyDemo";
 import { LAUNCHED, setUmbrellaPreviewForTests } from "@/lib/launch";
 import { hasSeenHowTo } from "@/lib/dailyHowTo";
 
-vi.mock("@/lib/sounds", () => ({ playDeal: vi.fn(), playFlip: vi.fn(), playDiceRoll: vi.fn(), playDieLand: vi.fn(), playSelect: vi.fn(), playDeselect: vi.fn(), playWhoopCall: vi.fn(), playPeek: vi.fn(), playTick: vi.fn(), playCorrect: vi.fn(), playWrong: vi.fn(), startTheme: vi.fn(), leaveThemeZone: vi.fn(), prewarmTheme: vi.fn(), HOW_TO_PLAY_THEME_FILE: "howto.mp3" }));
+vi.mock("@/lib/sounds", () => ({ playFlip: vi.fn(), playDiceRoll: vi.fn(), playDieLand: vi.fn(), playSelect: vi.fn(), playDeselect: vi.fn(), playWhoopCall: vi.fn(), playPeek: vi.fn(), playTick: vi.fn(), playCorrect: vi.fn(), playWrong: vi.fn(), startTheme: vi.fn(), leaveThemeZone: vi.fn(), prewarmTheme: vi.fn(), HOW_TO_PLAY_THEME_FILE: "howto.mp3" }));
 vi.mock("@/lib/dailyEvents", () => ({ trackDaily: vi.fn() }));
 
 beforeEach(() => { localStorage.clear(); vi.useFakeTimers(); });
