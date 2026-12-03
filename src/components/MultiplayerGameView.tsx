@@ -42,7 +42,10 @@ import { DAILY_CONTENT_MAX_W } from "@/components/DailyFrame";
 import type { PublicState } from "@/lib/publicState";
 import type { IntentAction, RollAttribute, RollCommitPayload, TransientEvent } from "@/lib/multiplayer";
 import { ROLL_HERO_MS } from "@/lib/multiplayer";
-import { CARD_FLIP_MS, DEAL_LAND_MS, DEAL_STAGGER_MS, DIE_SETTLE_MS } from "@/lib/animationTiming";
+import {
+  CARD_FLIP_MS, DEAL_LAND_MS, DEAL_STAGGER_MS, DIE_SETTLE_MS,
+  MUSIC_LOBBY_OUT_MS, MUSIC_PLAY_IN_MS, MUSIC_PLAY_FADE_MS, MUSIC_PLAY_OUT_MS, MUSIC_RESULTS_IN_MS, MUSIC_RESULTS_FADE_MS,
+} from "@/lib/animationTiming";
 import { flipStartAngle } from "@/lib/flipStartAngle";
 import {
   GREAT_MATCH_DELAY_MS, DEAL_MOVE_MS, WRONG_ANIM_MS, SETTLE_REVEAL_HOLD_MS, DAILY_MATCH_REVEAL_MS,
@@ -66,8 +69,8 @@ import type { Card } from "@/cardData";
 import { callClaimLock, type ClaimLockResult } from "@/lib/claimLock";
 import {
   playFlip, playDiceRoll, playWhoopCall, playCorrect, playWrong, playDeal,
-  playSelect, playDeselect, playDieLand, playRoundAdvance,
-  unlockAudio, startTheme, stopTheme, CLASSIC_THEME_FILE,
+  playSelect, playDeselect, playDieLand, playFinale, playStart,
+  unlockAudio, startTheme, stopTheme, CLASSIC_THEME_FILE, GAMEPLAY_THEME_FILE,
 } from "@/lib/sounds";
 import AutoFitText from "@/components/AutoFitText";
 import { hapticTap, hapticImpact, hapticSuccess, hapticError } from "@/lib/haptics";
@@ -1047,19 +1050,36 @@ const MultiplayerGameView: React.FC<Props> = ({
   useEffect(() => {
     const was = wasGameOverRef.current;
     wasGameOverRef.current = isGameOver;
-    if (!was && isGameOver) playRoundAdvance();
+    // The closing chord: it leans into the results theme (see the music story below).
+    if (!was && isGameOver) playFinale();
   }, [isGameOver]);
 
-  // ---- Music -------------------------------------------------------------
-  // Live play is sound-effects only: the theme is silent while the board is in
-  // play and comes back on the result screen. While the How to Play demo is
-  // open it owns the music; this effect re-runs when the demo closes and
-  // restores the right state. The Daily behaves the same way: theme on its
-  // ready/results screens, effects only during the run.
+  // ---- Music: the story of a game (Felix, 3 Dec 2026) --------------------
+  // 1. Gather: the lobby theme (MultiplayerWindow).
+  // 2. Curtain up: the lobby fades out; playStart's single low A lands
+  //    with the first dealt card (see the deal effect).
+  // 3. Focus: the play loop (the lobby's marimba, stripped down) fades in
+  //    once the opening deal has settled.
+  // 4. Reveal: at game over the loop fades and playFinale's chord rings.
+  // 5. Celebrate: the results theme fades in as the chord opens out.
+  // While the How to Play demo is open it owns the music; this effect re-runs
+  // when the demo closes and restores the right state. A table that was
+  // already over when this view mounted goes straight to the results theme.
+  const mountedOverRef = React.useRef(isGameOver);
   useEffect(() => {
     if (showHowTo) return;
-    if (isGameOver) startTheme(screenMusic("results", umbrella, CLASSIC_THEME_FILE) ?? undefined);
-    else stopTheme();
+    const results = screenMusic("results", umbrella, CLASSIC_THEME_FILE) ?? undefined;
+    let t: ReturnType<typeof setTimeout> | undefined;
+    if (isGameOver && mountedOverRef.current) {
+      startTheme(results);
+    } else if (isGameOver) {
+      stopTheme({ fadeOutMs: MUSIC_PLAY_OUT_MS });
+      t = setTimeout(() => startTheme(results, { fadeInMs: MUSIC_RESULTS_FADE_MS }), MUSIC_RESULTS_IN_MS);
+    } else {
+      stopTheme({ fadeOutMs: MUSIC_LOBBY_OUT_MS });
+      t = setTimeout(() => startTheme(GAMEPLAY_THEME_FILE, { fadeInMs: MUSIC_PLAY_FADE_MS }), MUSIC_PLAY_IN_MS);
+    }
+    return () => { if (t) clearTimeout(t); };
   }, [isGameOver, showHowTo, umbrella]);
 
   // The Spook ghost stays out of live play (Solo and Together alike); it only
@@ -1515,8 +1535,15 @@ const MultiplayerGameView: React.FC<Props> = ({
   // slots occupied while the flying copies leave, so a refill after a match
   // never raised the count and dealt in silence.
   const dealtCount = dealInfo.dealt;
+  const openedRef = React.useRef(false);
   React.useEffect(() => {
     if (dealtCount <= 0) return;
+    // Curtain up: on the opening deal, the start note plays now so it
+    // (420 ms in) lands with the first card (DEAL_LAND_MS = 400).
+    if (!openedRef.current && dealtCount > 2 && !isGameOver) {
+      openedRef.current = true;
+      playStart();
+    }
     // Each new card touches the table DEAL_LAND_MS into its move, one
     // deal-in stagger after the one before (see playDeal).
     const t = setTimeout(() => playDeal(dealtCount, { stepMs: DEAL_STAGGER_MS }), DEAL_LAND_MS);
