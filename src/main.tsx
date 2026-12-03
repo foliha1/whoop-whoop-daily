@@ -10,6 +10,7 @@ import { initHoloSkin } from "./lib/holoSkin";
 import { initSnowSkin } from "./lib/snowSkin";
 import "./lib/installPrompt";
 import { installModalExitFade } from "./lib/modalExitFade";
+import { installRotationReset } from "./lib/rotationReset";
 
 // Resolve light/night before the first paint so there is never a flash.
 initTheme();
@@ -18,6 +19,8 @@ initSkin();
 initHoloSkin();
 initSnowSkin();
 installModalExitFade();
+// Landscape and back must not leave taps out of line with the screen.
+installRotationReset();
 
 createRoot(document.getElementById("root")!).render(
   <HelmetProvider>
