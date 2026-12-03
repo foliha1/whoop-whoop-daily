@@ -82,20 +82,19 @@ describe("audio cues", () => {
     localStorage.clear();
   });
 
-  it("the deal is soft felt pats: one per card as it lands, over a faint bed", async () => {
+  it("the deal is soft felt pats: one per card as it lands, nothing else", async () => {
     const s = await loadSounds();
     s.setSfxEnabled(true);
     s.playDeal(9, { startMs: 400, stepMs: 60 });
 
-    // 1 bed + 9 pats. No settle thump and no bright ticks.
-    expect(sources.length).toBe(10);
+    // 9 pats. No bed, no settle thump, no bright ticks.
+    expect(sources.length).toBe(9);
     const starts = sources.map((x) => Math.round(x.started[0] * 1000)).sort((a, b) => a - b);
     const lead = 30; // the audio clock's fixed look-ahead
-    // The bed starts 30 ms before the first card lands...
-    expect(starts[0]).toBe(400 - 30 + lead);
-    // ...and each pat sits on its card's landing (give or take 10 ms), the
-    // last one 8 x 60 ms after the first.
-    expect(Math.min(...starts.slice(1))).toBeGreaterThanOrEqual(400 + lead - 10);
+    // Each pat sits on its card's landing (give or take 10 ms), the last one
+    // 8 x 60 ms after the first.
+    expect(Math.min(...starts)).toBeGreaterThanOrEqual(400 + lead - 10);
+    expect(Math.min(...starts)).toBeLessThanOrEqual(400 + lead + 10);
     expect(Math.max(...starts)).toBeLessThanOrEqual(400 + 480 + 10 + lead);
     expect(Math.max(...starts)).toBeGreaterThanOrEqual(400 + 480 - 10 + lead);
   });
@@ -104,11 +103,11 @@ describe("audio cues", () => {
     const s = await loadSounds();
     s.setSfxEnabled(true);
     s.playDeal(2, { stepMs: 60 });
-    expect(sources.length).toBe(1 + 2);
+    expect(sources.length).toBe(2);
     sources.length = 0;
     await new Promise((r) => setTimeout(r, 300));
     s.playDeal(40, { stepMs: 10 });
-    expect(sources.length).toBe(1 + 12);
+    expect(sources.length).toBe(12);
   });
 
   it("collapses a repeated deal cue inside the dedupe window", async () => {

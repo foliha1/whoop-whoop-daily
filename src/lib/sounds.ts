@@ -852,11 +852,10 @@ const DEAL_MAX_CARDS = 12;
  * The deal cue: soft felt pats (Felix's pick "B", 3 Dec 2026, chosen by ear
  * from rendered samples).
  *
- * - Pats: one muffled, low, rounded pat per card, like a card set down on
- *   cloth, each landing as that card touches the table. Slightly uneven and
- *   getting a little quieter down the deal.
- * - A bed: a very faint airy layer under the whole deal, so the pats read as
- *   one gesture.
+ * One muffled, low, rounded pat per card, like a card set down on cloth,
+ * each landing as that card touches the table. Slightly uneven and getting a
+ * little quieter down the deal. Nothing else: the faint airy bed under the
+ * deal was dropped and the pats turned down ~4 dB the same night (Felix).
  *
  * No bright ticks and no settle thump: the riffle before this (1 Dec) was
  * too sharp. Earlier trials: one click per card, one per row, one per deal.
@@ -879,24 +878,12 @@ export function playDeal(
   const span = (cards - 1) * step;
   run("deal", (b) => {
     const g = CLIP_GAIN.deal;
-    // The bed. It starts 30 ms early; t0 already carries a 30 ms look-ahead,
-    // so it never lands in the past.
-    noise(b.ctx, b.t0, g, {
-      at: start - 0.03,
-      dur: span + 0.15,
-      level: 0.05,
-      filter: "bandpass",
-      freq: 1100,
-      freqTo: 700,
-      q: 0.6,
-      attack: 0.08,
-    });
     // The pats.
     for (let i = 0; i < cards; i++) {
       noise(b.ctx, b.t0, g, {
         at: Math.max(0, start + i * step + rand(-0.01, 0.01)),
         dur: 0.05 * jitter(0.15),
-        level: 0.46 * Math.max(0.5, 1 - i * 0.05),
+        level: 0.3 * Math.max(0.5, 1 - i * 0.05),
         filter: "lowpass",
         freq: 700 * jitter(0.15),
         q: 0.7,
