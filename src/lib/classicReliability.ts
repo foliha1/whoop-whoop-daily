@@ -127,13 +127,26 @@ export function hostLiveness(opts: {
   return new Set(presentKeys).has(hostKey) ? "here" : "waiting";
 }
 
-/** The table URL a reload returns to. Keeps other params, replaces `r`. */
-export function tableUrl(currentSearch: string, code: string | null): string {
+/**
+ * The URL a reload returns to. Keeps other params, replaces `r`. At a table
+ * that is the Classic page; leaving one goes back to `leavePath` (the page
+ * the player was on before the table, e.g. Home), so a reload after "Back"
+ * never lands on /classic.html when the player was never there.
+ */
+export function tableUrl(currentSearch: string, code: string | null, leavePath = "/classic.html"): string {
   const params = new URLSearchParams(currentSearch);
   if (code) params.set("r", code);
   else params.delete("r");
   const qs = params.toString();
-  return `/classic.html${qs ? `?${qs}` : ""}`;
+  return `${code ? "/classic.html" : leavePath}${qs ? `?${qs}` : ""}`;
 }
+
+/** Paths that are the Classic page itself. */
+export function isClassicPath(pathname: string): boolean {
+  return pathname === "/classic" || pathname === "/classic.html" || pathname.startsWith("/classic/");
+}
+
+/** Where the tab was before it joined a table (sessionStorage). */
+export const TABLE_RETURN_PATH_KEY = "ww_classic_return_path";
 
 export const ACTIVE_TABLE_KEY = "ww_classic_active_table";

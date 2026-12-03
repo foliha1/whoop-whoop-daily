@@ -10,7 +10,6 @@
 // - Drift: on Home, snow slowly piles up along the bottom edge.
 // - Sleigh: on Christmas Eve, Santa's sleigh crosses the sky behind the page
 //   now and then, from either side, angled along its path.
-// - Snow puff: tapping a capped button knocks a few flakes off its cap.
 //
 // Like the Spook ghost, none of it renders with the skin off or under reduced
 // motion, it stops while the tab is hidden, and it fades out promptly while a
@@ -344,49 +343,7 @@ function useSnowDayAttr(): ReturnType<typeof snowDay> {
   return day;
 }
 
-/** Tapping a capped button knocks a few flakes off and the cap dips. */
-function usePuffs(): void {
-  useEffect(() => {
-    const onDown = (e: PointerEvent) => {
-      try {
-        if (isSpookGhostPaused() || snowDay() === "newyear") return;
-        const btn = (e.target as Element | null)?.closest?.("button");
-        if (!btn) return;
-        if (getComputedStyle(btn, "::after").content === "none") return;
-        const box = btn.getBoundingClientRect();
-        btn.classList.remove("ww-snow-puffed");
-        // Restart the dip if it is tapped again mid-animation.
-        void btn.offsetWidth;
-        btn.classList.add("ww-snow-puffed");
-        window.setTimeout(() => btn.classList.remove("ww-snow-puffed"), 1400);
-        const layer = document.createElement("div");
-        layer.className = "ww-snow-puff";
-        layer.setAttribute("aria-hidden", "true");
-        const n = 5 + Math.floor(Math.random() * 3);
-        for (let i = 0; i < n; i++) {
-          const d = document.createElement("span");
-          const size = 3 + Math.random() * 4;
-          d.style.left = `${box.left + 8 + Math.random() * Math.max(0, box.width - 16)}px`;
-          d.style.top = `${box.top - 4 - Math.random() * 6}px`;
-          d.style.width = d.style.height = `${size}px`;
-          d.style.setProperty("--dx", `${(Math.random() - 0.5) * 36}px`);
-          d.style.setProperty("--dy", `${26 + Math.random() * 30}px`);
-          d.style.animationDelay = `${Math.random() * 90}ms`;
-          layer.appendChild(d);
-        }
-        document.body.appendChild(layer);
-        window.setTimeout(() => layer.remove(), 1000);
-      } catch {
-        /* decoration only: never get in the way of the tap */
-      }
-    };
-    document.addEventListener("pointerdown", onDown, { passive: true });
-    return () => document.removeEventListener("pointerdown", onDown);
-  }, []);
-}
-
 const SnowExtras: React.FC = () => {
-  usePuffs();
   const day = useSnowDayAttr();
   return (
     <>
