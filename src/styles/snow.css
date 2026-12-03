@@ -1,0 +1,244 @@
+/* ============================================================================
+   Holiday Snow · snow caps. Gate + switch: src/lib/snowSkin.ts.
+   A pile of snow on each top corner of a button or tile, with a thin crust
+   between, drawn as one ::after layer above the button. Ink outline to match
+   the brand's illustrated look. Decorative only: pointer-events none, no
+   layout change, and nothing renders unless html[data-skin="snow"].
+   Four corner-pile shapes and two crusts are mixed per button (see the
+   variants below), so neighbouring caps never repeat.
+   The falling snow is src/components/SnowFall.tsx.
+   Generated shapes: edit the paths, keep each pile's inner edge at
+   (46, 10.6) top / (46, 19) underneath so it meets the crust.
+   ============================================================================ */
+html[data-skin="snow"] {
+  --sn-pile-l1: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 24'%3E%3Cpath d='M4 17 C1.5 15.5 1.5 11.5 4.5 10 C5 5.5 10 3 14 5 C17 1.5 24 1.5 27 5.5 C31 4.5 35 7 37 9.5 C40 10.2 43 10.4 46 10.6 L46 19 C42 19.6 38 18.6 34 19.4 C30 20.2 27 19 24 19.6 C21 20.2 19 19.2 16 19.8 C14 23.6 10.5 24 10 20.2 C8 20.6 6 20 4 17 Z' fill='white'/%3E%3Cpath d='M4 17 C1.5 15.5 1.5 11.5 4.5 10 C5 5.5 10 3 14 5 C17 1.5 24 1.5 27 5.5 C31 4.5 35 7 37 9.5 C40 10.2 43 10.4 46 10.6' fill='none' stroke='%23231F20' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M46 19 C42 19.6 38 18.6 34 19.4 C30 20.2 27 19 24 19.6 C21 20.2 19 19.2 16 19.8 C14 23.6 10.5 24 10 20.2 C8 20.6 6 20 4 17' fill='none' stroke='%23231F20' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --sn-pile-l2: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 24'%3E%3Cpath d='M4 17 C2 15.5 2.5 12.5 5.5 11.5 C7 8 12 6.5 16 8 C19 5.5 25 6 28 8.5 C32 8 36 9.4 39 10 C41.5 10.4 44 10.5 46 10.6 L46 19 C41 19.8 36 18.8 31 19.6 C26 20.2 21 19 16 19.6 C12 20.2 8 19.6 4 17 Z' fill='white'/%3E%3Cpath d='M4 17 C2 15.5 2.5 12.5 5.5 11.5 C7 8 12 6.5 16 8 C19 5.5 25 6 28 8.5 C32 8 36 9.4 39 10 C41.5 10.4 44 10.5 46 10.6' fill='none' stroke='%23231F20' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M46 19 C41 19.8 36 18.8 31 19.6 C26 20.2 21 19 16 19.6 C12 20.2 8 19.6 4 17' fill='none' stroke='%23231F20' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --sn-pile-l3: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 24'%3E%3Cpath d='M4 17 C1 15 1.5 10 5 9 C5 3.5 11 1.5 15 4 C17 0.5 22 0.5 24 3.5 C27 1.8 31 3 32 6 C36 5.8 39 8 41 9.6 C43 10.2 44.5 10.5 46 10.6 L46 19 C43 19.5 40 18.8 37 19.4 C35.5 23.8 31.5 24 31 20 C26 20.6 21 19 16 19.6 C11 20.2 7 19.8 4 17 Z' fill='white'/%3E%3Cpath d='M4 17 C1 15 1.5 10 5 9 C5 3.5 11 1.5 15 4 C17 0.5 22 0.5 24 3.5 C27 1.8 31 3 32 6 C36 5.8 39 8 41 9.6 C43 10.2 44.5 10.5 46 10.6' fill='none' stroke='%23231F20' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M46 19 C43 19.5 40 18.8 37 19.4 C35.5 23.8 31.5 24 31 20 C26 20.6 21 19 16 19.6 C11 20.2 7 19.8 4 17' fill='none' stroke='%23231F20' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --sn-pile-l4: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 24'%3E%3Cpath d='M4 17 C2.5 15.8 3 13.5 5.5 12.8 C6.5 9.5 10 8 13 9 C15 4.5 21 2.5 25 4.5 C28.5 2 34 3.5 35.5 7.5 C39 8 42.5 9.8 46 10.6 L46 19 C43 19.6 40 18.6 36 19.4 C32 20 29 19.2 26 19.8 C25 22.6 22 22.8 21.5 20 C17 20.6 13 19.4 9.5 19.6 C9 22 6.2 22 6 19.2 C5 18.6 4.4 17.8 4 17 Z' fill='white'/%3E%3Cpath d='M4 17 C2.5 15.8 3 13.5 5.5 12.8 C6.5 9.5 10 8 13 9 C15 4.5 21 2.5 25 4.5 C28.5 2 34 3.5 35.5 7.5 C39 8 42.5 9.8 46 10.6' fill='none' stroke='%23231F20' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M46 19 C43 19.6 40 18.6 36 19.4 C32 20 29 19.2 26 19.8 C25 22.6 22 22.8 21.5 20 C17 20.6 13 19.4 9.5 19.6 C9 22 6.2 22 6 19.2 C5 18.6 4.4 17.8 4 17' fill='none' stroke='%23231F20' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --sn-pile-r1: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 24'%3E%3Cg transform='translate%2846 0%29 scale%28-1 1%29'%3E%3Cpath d='M4 17 C1.5 15.5 1.5 11.5 4.5 10 C5 5.5 10 3 14 5 C17 1.5 24 1.5 27 5.5 C31 4.5 35 7 37 9.5 C40 10.2 43 10.4 46 10.6 L46 19 C42 19.6 38 18.6 34 19.4 C30 20.2 27 19 24 19.6 C21 20.2 19 19.2 16 19.8 C14 23.6 10.5 24 10 20.2 C8 20.6 6 20 4 17 Z' fill='white'/%3E%3Cpath d='M4 17 C1.5 15.5 1.5 11.5 4.5 10 C5 5.5 10 3 14 5 C17 1.5 24 1.5 27 5.5 C31 4.5 35 7 37 9.5 C40 10.2 43 10.4 46 10.6' fill='none' stroke='%23231F20' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M46 19 C42 19.6 38 18.6 34 19.4 C30 20.2 27 19 24 19.6 C21 20.2 19 19.2 16 19.8 C14 23.6 10.5 24 10 20.2 C8 20.6 6 20 4 17' fill='none' stroke='%23231F20' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/g%3E%3C/svg%3E");
+  --sn-pile-r2: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 24'%3E%3Cg transform='translate%2846 0%29 scale%28-1 1%29'%3E%3Cpath d='M4 17 C2 15.5 2.5 12.5 5.5 11.5 C7 8 12 6.5 16 8 C19 5.5 25 6 28 8.5 C32 8 36 9.4 39 10 C41.5 10.4 44 10.5 46 10.6 L46 19 C41 19.8 36 18.8 31 19.6 C26 20.2 21 19 16 19.6 C12 20.2 8 19.6 4 17 Z' fill='white'/%3E%3Cpath d='M4 17 C2 15.5 2.5 12.5 5.5 11.5 C7 8 12 6.5 16 8 C19 5.5 25 6 28 8.5 C32 8 36 9.4 39 10 C41.5 10.4 44 10.5 46 10.6' fill='none' stroke='%23231F20' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M46 19 C41 19.8 36 18.8 31 19.6 C26 20.2 21 19 16 19.6 C12 20.2 8 19.6 4 17' fill='none' stroke='%23231F20' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/g%3E%3C/svg%3E");
+  --sn-pile-r3: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 24'%3E%3Cg transform='translate%2846 0%29 scale%28-1 1%29'%3E%3Cpath d='M4 17 C1 15 1.5 10 5 9 C5 3.5 11 1.5 15 4 C17 0.5 22 0.5 24 3.5 C27 1.8 31 3 32 6 C36 5.8 39 8 41 9.6 C43 10.2 44.5 10.5 46 10.6 L46 19 C43 19.5 40 18.8 37 19.4 C35.5 23.8 31.5 24 31 20 C26 20.6 21 19 16 19.6 C11 20.2 7 19.8 4 17 Z' fill='white'/%3E%3Cpath d='M4 17 C1 15 1.5 10 5 9 C5 3.5 11 1.5 15 4 C17 0.5 22 0.5 24 3.5 C27 1.8 31 3 32 6 C36 5.8 39 8 41 9.6 C43 10.2 44.5 10.5 46 10.6' fill='none' stroke='%23231F20' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M46 19 C43 19.5 40 18.8 37 19.4 C35.5 23.8 31.5 24 31 20 C26 20.6 21 19 16 19.6 C11 20.2 7 19.8 4 17' fill='none' stroke='%23231F20' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/g%3E%3C/svg%3E");
+  --sn-pile-r4: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 24'%3E%3Cg transform='translate%2846 0%29 scale%28-1 1%29'%3E%3Cpath d='M4 17 C2.5 15.8 3 13.5 5.5 12.8 C6.5 9.5 10 8 13 9 C15 4.5 21 2.5 25 4.5 C28.5 2 34 3.5 35.5 7.5 C39 8 42.5 9.8 46 10.6 L46 19 C43 19.6 40 18.6 36 19.4 C32 20 29 19.2 26 19.8 C25 22.6 22 22.8 21.5 20 C17 20.6 13 19.4 9.5 19.6 C9 22 6.2 22 6 19.2 C5 18.6 4.4 17.8 4 17 Z' fill='white'/%3E%3Cpath d='M4 17 C2.5 15.8 3 13.5 5.5 12.8 C6.5 9.5 10 8 13 9 C15 4.5 21 2.5 25 4.5 C28.5 2 34 3.5 35.5 7.5 C39 8 42.5 9.8 46 10.6' fill='none' stroke='%23231F20' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M46 19 C43 19.6 40 18.6 36 19.4 C32 20 29 19.2 26 19.8 C25 22.6 22 22.8 21.5 20 C17 20.6 13 19.4 9.5 19.6 C9 22 6.2 22 6 19.2 C5 18.6 4.4 17.8 4 17' fill='none' stroke='%23231F20' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/g%3E%3C/svg%3E");
+  --sn-crust1: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 24'%3E%3Cpath d='M0 10.6 C6 9.6 12 9.4 18 10.2 C24 11 30 9.8 36 10.6 L36 19 C32 19.6 28 18.8 24 19.4 C20 20 16 18.8 12 19.4 C8 20 4 18.6 0 19 Z' fill='white'/%3E%3Cpath d='M0 10.6 C6 9.6 12 9.4 18 10.2 C24 11 30 9.8 36 10.6' fill='none' stroke='%23231F20' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M36 19 C32 19.6 28 18.8 24 19.4 C20 20 16 18.8 12 19.4 C8 20 4 18.6 0 19' fill='none' stroke='%23231F20' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --sn-crust2: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 24'%3E%3Cpath d='M0 10.6 C5 10.2 9 11.4 14 11 C20 10.4 25 9.2 30 9.8 C33 10.2 35 10.5 36 10.6 L36 19 C30 19.8 25 18.6 18 19.2 C12 19.8 6 18.6 0 19 Z' fill='white'/%3E%3Cpath d='M0 10.6 C5 10.2 9 11.4 14 11 C20 10.4 25 9.2 30 9.8 C33 10.2 35 10.5 36 10.6' fill='none' stroke='%23231F20' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M36 19 C30 19.8 25 18.6 18 19.2 C12 19.8 6 18.6 0 19' fill='none' stroke='%23231F20' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+/* Who gets a cap: the Home / Together tiles, the Home chip row (not the
+   Settings cog, which clips its own corner art), and filled brand buttons in
+   any state (hover swaps the inline fill, so both shades are listed).
+   :where() keeps this at zero specificity, so any position a button already
+   has (inline or from a class) wins; static buttons become the cap's anchor. */
+:where(html[data-skin="snow"]) :where(
+  button[style*="min-height: 96px"]:not([style*="overflow: hidden"]),
+  .daily-btn-howto:not([aria-label="Settings"]):not([style*="overflow: hidden"]),
+  button[style*="background: rgb(215, 34, 41)"]:not([style*="overflow: hidden"]),
+  button[style*="background: rgb(184, 27, 32)"]:not([style*="overflow: hidden"]),
+  button[style*="background: rgb(0, 114, 178)"]:not([style*="overflow: hidden"]),
+  button[style*="background: rgb(0, 90, 143)"]:not([style*="overflow: hidden"]),
+  button[style*="background: rgb(231, 144, 36)"]:not([style*="overflow: hidden"]),
+  button[style*="background: rgb(196, 118, 24)"]:not([style*="overflow: hidden"])
+) {
+  position: relative;
+}
+
+/* Cap variants. Variant 1 is the default; the rest follow sibling order of
+   the button and of its wrapper, so tiles in a row each get their own cap. */
+html[data-skin="snow"] button {
+  --sn-l: var(--sn-pile-l1);
+  --sn-r: var(--sn-pile-r2);
+  --sn-c: var(--sn-crust1);
+  --sn-cx: 0px;
+}
+html[data-skin="snow"] :is(button:nth-child(3n+2), :nth-child(3n+2) > button) {
+  --sn-l: var(--sn-pile-l2);
+  --sn-r: var(--sn-pile-r3);
+  --sn-c: var(--sn-crust2);
+  --sn-cx: 11px;
+}
+html[data-skin="snow"] :is(button:nth-child(3n+3), :nth-child(3n+3) > button) {
+  --sn-l: var(--sn-pile-l3);
+  --sn-r: var(--sn-pile-r4);
+  --sn-c: var(--sn-crust1);
+  --sn-cx: 23px;
+}
+html[data-skin="snow"] :nth-child(2n) > :is(div, span) > button:first-child {
+  --sn-l: var(--sn-pile-l4);
+  --sn-r: var(--sn-pile-r1);
+  --sn-c: var(--sn-crust2);
+  --sn-cx: 6px;
+}
+html[data-skin="snow"] :is(button:nth-child(5n), :nth-child(5n) > button) {
+  --sn-l: var(--sn-pile-l3);
+  --sn-r: var(--sn-pile-r2);
+  --sn-c: var(--sn-crust2);
+  --sn-cx: 17px;
+}
+/* Small cap: 17px tall, resting on the top edge (for buttons with no or a
+   thin border). */
+html[data-skin="snow"] :is(
+  button[style*="min-height: 96px"]:not([style*="overflow: hidden"]),
+  .daily-btn-howto:not([aria-label="Settings"]):not([style*="overflow: hidden"]),
+  button[style*="background: rgb(215, 34, 41)"]:not([style*="overflow: hidden"]),
+  button[style*="background: rgb(184, 27, 32)"]:not([style*="overflow: hidden"]),
+  button[style*="background: rgb(0, 114, 178)"]:not([style*="overflow: hidden"]),
+  button[style*="background: rgb(0, 90, 143)"]:not([style*="overflow: hidden"]),
+  button[style*="background: rgb(231, 144, 36)"]:not([style*="overflow: hidden"]),
+  button[style*="background: rgb(196, 118, 24)"]:not([style*="overflow: hidden"]),
+  button[data-testid="lobby-subscribe"]
+)::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  top: -11px;
+  left: -3.5px;
+  right: -3.5px;
+  height: 17px;
+  padding: 0 21px;
+  background:
+    var(--sn-l) left top / 32.5px 17px no-repeat,
+    var(--sn-r) right top / 32.5px 17px no-repeat,
+    var(--sn-c) var(--sn-cx) top / 25.5px 17px repeat-x;
+  background-origin: border-box, border-box, content-box;
+  background-clip: border-box, border-box, content-box;
+  filter: drop-shadow(0 1px 0 rgba(35, 31, 32, 0.1));
+}
+
+/* Big cap for the 96px tiles (2px ink border). */
+html[data-skin="snow"] button[style*="min-height: 96px"]::after {
+  top: -18px;
+  left: -5px;
+  right: -5px;
+  height: 24px;
+  padding: 0 30px;
+  background-size: 46px 24px, 46px 24px, 36px 24px;
+  filter: drop-shadow(0 1.5px 0 rgba(35, 31, 32, 0.1));
+}
+
+/* The tilted NEW tag on the IRL tile sits on top of the snow. */
+html[data-skin="snow"] .ww-home-irl > span[aria-hidden="true"] {
+  z-index: 2;
+}
+
+/* A disabled button keeps its cap but fades with it. */
+html[data-skin="snow"] button:disabled::after {
+  opacity: 0.6;
+}
+
+/* Score Keeper clips its own shine sweep with overflow: hidden, which would
+   clip the cap too. Under the skin it clips with clip-path instead, leaving
+   room above for the snow. */
+html[data-skin="snow"] button[data-testid="lobby-subscribe"] {
+  overflow: visible !important;
+  clip-path: inset(-12px -4px 0 -4px);
+}
+
+/* ── Snow puff: tapping a capped button knocks flakes off its cap ── */
+html[data-skin="snow"] button.ww-snow-puffed::after {
+  animation: ww-snow-dip 1.3s ease-out;
+  transform-origin: 50% 100%;
+}
+@keyframes ww-snow-dip {
+  0% { transform: scaleY(1); }
+  12% { transform: scaleY(0.55) translateY(1px); opacity: 0.75; }
+  60% { transform: scaleY(0.6) translateY(1px); opacity: 0.8; }
+  100% { transform: scaleY(1); opacity: 1; }
+}
+.ww-snow-puff {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 31;
+}
+.ww-snow-puff > span {
+  position: absolute;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(35, 31, 32, 0.22);
+  animation: ww-snow-puff 0.85s cubic-bezier(.3,.6,.5,1) both;
+}
+html[data-theme="night"] .ww-snow-puff > span {
+  background: #F8F2E9;
+  box-shadow: none;
+}
+@keyframes ww-snow-puff {
+  0% { transform: translate(0, 0); opacity: 1; }
+  65% { opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)); opacity: 0; }
+}
+
+/* ── Drift: on Home, snow piles up along the bottom over ~3 minutes ── */
+.ww-snow-drift {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 30px;
+  pointer-events: none;
+  z-index: 29;
+  background: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 40' preserveAspectRatio='none'%3E%3Cpath d='M0 18 C14 15 22 9 38 9 C52 9 58 15 72 15 C84 15 90 6 108 5 C124 4.5 132 13 148 14 C160 14.8 168 11 180 11 C196 11 202 17 216 17 C230 17 238 8 256 8 C272 8 284 15 300 18 L300 40 L0 40 Z' fill='white'/%3E%3Cpath d='M0 18 C14 15 22 9 38 9 C52 9 58 15 72 15 C84 15 90 6 108 5 C124 4.5 132 13 148 14 C160 14.8 168 11 180 11 C196 11 202 17 216 17 C230 17 238 8 256 8 C272 8 284 15 300 18' fill='none' stroke='%23231F20' stroke-width='1.6' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") left bottom / 300px 100% repeat-x;
+  transform: translateY(85%);
+  animation: ww-snow-drift 180s cubic-bezier(.2,.5,.4,1) 3s forwards;
+}
+html[data-theme="night"] .ww-snow-drift {
+  background-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 40' preserveAspectRatio='none'%3E%3Cpath d='M0 18 C14 15 22 9 38 9 C52 9 58 15 72 15 C84 15 90 6 108 5 C124 4.5 132 13 148 14 C160 14.8 168 11 180 11 C196 11 202 17 216 17 C230 17 238 8 256 8 C272 8 284 15 300 18 L300 40 L0 40 Z' fill='%23F8F2E9'/%3E%3Cpath d='M0 18 C14 15 22 9 38 9 C52 9 58 15 72 15 C84 15 90 6 108 5 C124 4.5 132 13 148 14 C160 14.8 168 11 180 11 C196 11 202 17 216 17 C230 17 238 8 256 8 C272 8 284 15 300 18' fill='none' stroke='%23F8F2E9' stroke-width='1.6' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+  opacity: 0.9;
+}
+@keyframes ww-snow-drift {
+  to { transform: translateY(0); }
+}
+
+/* ── Christmas Eve: Santa's sleigh, a faint silhouette behind the page ──
+   SnowFall plans each crossing (side, height, climb, angle) and passes it in
+   as --sx/--sy → --ex/--ey, --rot and --flip. The layer sits at z-index -1,
+   under every bit of content; for the day the full-screen page surfaces go
+   transparent so the sky (body, same surface colour) shows through them. */
+html[data-snow-day="eve"] :is(
+  .ww-spook-frame, .mp-page-root, #root,
+  [style*="background: var(--ww-surface)"][style*="min-height: var(--ww-vh)"]
+) {
+  background-color: transparent !important;
+}
+.ww-snow-sleigh {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: -1;
+  color: #231F20;
+  opacity: 0.2;
+}
+html[data-theme="night"] .ww-snow-sleigh {
+  color: #F8F2E9;
+  opacity: 0.24;
+}
+.ww-snow-sleigh__fly {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: clamp(150px, 44vw, 280px);
+  transform: translate(var(--sx), var(--sy));
+  animation: ww-snow-sleigh-fly 12s linear forwards;
+  will-change: transform;
+}
+.ww-snow-sleigh__tilt {
+  transform: rotate(var(--rot)) scaleX(var(--flip));
+}
+.ww-snow-sleigh__tilt > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  animation: ww-snow-sleigh-bob 2.4s ease-in-out infinite;
+}
+@keyframes ww-snow-sleigh-fly {
+  from { transform: translate(var(--sx), var(--sy)); }
+  to { transform: translate(var(--ex), var(--ey)); }
+}
+@keyframes ww-snow-sleigh-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(5px); }
+}
+
+/* ── New Year's Day: confetti only, so the snow caps and drift go too ── */
+html[data-snow-day="newyear"] button::after {
+  content: none !important;
+}

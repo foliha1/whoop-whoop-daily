@@ -14,6 +14,9 @@ import { useEffect, useState } from "react";
 import type { ColorName } from "@/cardData";
 import { CARD_BACK_URL } from "@/lib/assetUrls";
 import spookCardBack from "../assets/spook/card-back.svg?url";
+import classicCardBackRaw from "../assets/cards/card-back.svg?raw";
+import snowCapRaw from "../assets/snow/card-back-cap.svg?raw";
+import { SNOW_AT_LOAD, snowDay } from "@/lib/snowSkin";
 
 const STORAGE_KEY = "ww-skin";
 
@@ -146,9 +149,37 @@ SPOOK_BY_CLASSIC_URL.set(CARD_BACK_URL, spookCardBack);
  */
 export function skinArt(url: string): string {
   try {
-    if (!getSkin()) return url;
-    return SPOOK_BY_CLASSIC_URL.get(url) ?? url;
+    if (getSkin()) return SPOOK_BY_CLASSIC_URL.get(url) ?? url;
+    // New Year's Day is confetti only, so the back loses its snow cap.
+    if (SNOW_AT_LOAD && snowDay() !== "newyear") return snowByClassicUrl().get(url) ?? url;
+    return url;
   } catch {
     return url;
   }
+}
+
+// --- Holiday Snow art ---------------------------------------------------------
+// Brand colours stay as they are; only the back changes, with a snow cap drawn
+// along its top edge. Faces are untouched. Built lazily, and only when the
+// skin was on at page load.
+
+const svgDataUrl = (svg: string) => `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+
+/** The classic back with the snow cap drawn over its top edge. */
+export function snowCardBackSvg(): string {
+  const cap = snowCapRaw.replace(/^[\s\S]*?<svg[^>]*>/, "").replace(/<\/svg>\s*$/, "");
+  return classicCardBackRaw.replace(/<\/svg>\s*$/, `${cap}</svg>`);
+}
+
+let SNOW_BACK_URL: string | null = null;
+
+function snowByClassicUrl(): Map<string, string> {
+  const map = new Map<string, string>();
+  try {
+    SNOW_BACK_URL ??= svgDataUrl(snowCardBackSvg());
+    map.set(CARD_BACK_URL, SNOW_BACK_URL);
+  } catch {
+    /* the back keeps its classic art */
+  }
+  return map;
 }

@@ -18,6 +18,7 @@ import { BORDER, COLORS, FONT_FAMILY, MOTION, RADIUS, buttonStyle, textStyle } f
 import { useThemeMode, type ThemeMode } from "@/lib/nightMode";
 import { setSkinEnabled, skinSeasonOpen, useSkin } from "@/lib/skin";
 import { holoDayOpen, setHoloSkinEnabled, useHoloSkin } from "@/lib/holoSkin";
+import { snowSeasonOpen, setSnowSkinEnabled, useSnowSkin } from "@/lib/snowSkin";
 import {
   getSfxEnabled,
   setSfxEnabled,
@@ -159,6 +160,7 @@ const SettingsSheet: React.FC<SettingsSheetProps> = ({ onClose, product, onHowTo
   const { mode, setMode } = useThemeMode();
   const skin = useSkin();
   const holo = useHoloSkin();
+  const snow = useSnowSkin();
   const portalHost = usePortalHost("settings-sheet");
   const [sfx, setSfx] = useState(() => getSfxEnabled());
   const [music, setMusic] = useState(() => getMusicEnabled());
@@ -302,6 +304,20 @@ const SettingsSheet: React.FC<SettingsSheetProps> = ({ onClose, product, onHowTo
               label="Holo Day"
               checked={holo}
               onChange={(next) => setHoloSkinEnabled(next)}
+            />
+            <p style={{ ...textStyle("caption"), color: COLORS.inkMuted, margin: 0 }}>
+              Look updates next time you open Whoop! Whoop!
+            </p>
+          </div>
+        )}
+
+        {/* Holiday Snow: the Christmas skin, 1 Dec – 1 Jan (player's local day) */}
+        {snowSeasonOpen() && (
+          <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+            <Toggle
+              label="Holiday Snow"
+              checked={snow}
+              onChange={(next) => setSnowSkinEnabled(next)}
             />
             <p style={{ ...textStyle("caption"), color: COLORS.inkMuted, margin: 0 }}>
               Look updates next time you open Whoop! Whoop!

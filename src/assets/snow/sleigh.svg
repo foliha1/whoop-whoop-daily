@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 72" fill="currentColor" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Reins from the sleigh to the lead deer -->
+  <path d="M168 40 C140 34 110 30 30 30" fill="none" stroke-width="1.6"/>
+  <!-- Three reindeer, mid-leap, heading left -->
+  <g id="deer">
+    <ellipse cx="38" cy="34" rx="13" ry="6" stroke="none"/>
+    <path d="M27 31 C24 26 22 22 22 18 L26 17 C27 21 29 25 32 29 Z" stroke="none"/>
+    <ellipse cx="21" cy="17" rx="5.2" ry="3.6" stroke="none" transform="rotate(-18 21 17)"/>
+    <path d="M16.5 18.5 L13 19.5" stroke-width="2.2"/>
+    <path d="M23 14 L25 7 M24.5 10 L28.5 8.5 M25 7 L23 3.5 M21 14 L19 8 M19.5 10.5 L16 9" fill="none" stroke-width="1.5"/>
+    <path d="M28 37 L20 42 L15 41 M33 39 L28 46 M45 38 L52 44 L56 43 M49 36 L57 39" fill="none" stroke-width="2.2"/>
+    <path d="M51 32 L55 29" stroke-width="2.4"/>
+  </g>
+  <use href="#deer" x="40" y="5"/>
+  <use href="#deer" x="80" y="10"/>
+  <!-- Sleigh with a curled runner -->
+  <path d="M158 38 L200 38 C204 38 206 36 207 33 L210 24 C211 21 214 21 214 24 L212 44 C211 50 207 52 201 52 L166 52 C160 52 157 48 157 43 Z" stroke="none"/>
+  <path d="M150 58 L208 58 C214 58 218 55 218 51 M158 52 L156 58 M200 52 L202 58 M150 58 C145 58 143 54 146 51 C148 49 151 50 151 53" fill="none" stroke-width="2.2"/>
+  <!-- Santa: body, head, hat with a bobble, waving arm -->
+  <path d="M176 38 C175 30 179 25 186 25 C193 25 196 30 195 38 Z" stroke="none"/>
+  <circle cx="186" cy="21" r="5" stroke="none"/>
+  <path d="M181 19 C182 13 188 10 195 9 C193 12 192 15 191 19 Z" stroke="none"/>
+  <circle cx="196" cy="9" r="2.4" stroke="none"/>
+  <path d="M180 30 L170 36" fill="none" stroke-width="3"/>
+  <!-- Toy sack -->
+  <path d="M196 36 C194 28 198 22 204 22 C209 23 210 30 208 36 Z" stroke="none"/>
+  <path d="M201 22 L203 18 L206 20" fill="none" stroke-width="1.6"/>
+</svg>
