@@ -36,6 +36,7 @@ import {
   markDailyOutbox,
   clearDailyOutbox,
   hasDailyOutbox,
+  startDailyRunTicket,
   type FirstAttempt,
 } from "@/lib/dailyResults";
 import { buildForfeitResult, runInProgress } from "@/lib/dailyForfeit";
@@ -503,6 +504,8 @@ export function useDailyGame(): UseDailyGameResult {
   // board is never dealt when their first attempt already exists.
   const start = useCallback((level?: StudyLevel) => {
     if (ctx.preLaunch) return;
+    // The server's run ticket (never under debug, which saves nothing).
+    if (!debugBypass && state.phase === "READY") void startDailyRunTicket(puzzleNumber);
     // Locked here: the level cannot change once the run is dealt.
     if (state.phase === "READY") setStudyLevel(normalizeStudyLevel(level ?? DEFAULT_STUDY_LEVEL));
     const pending = checkRef.current;
@@ -514,7 +517,7 @@ export function useDailyGame(): UseDailyGameResult {
     void Promise.race([pending, timeout]).then(() => {
       if (!adoptedRef.current) dispatch({ type: "START" });
     });
-  }, [ctx.preLaunch, state.phase]);
+  }, [ctx.preLaunch, state.phase, debugBypass, puzzleNumber]);
   const recheckEmail = useCallback(
     (email: string) => {
       // This browser's own saved run is fine to keep; anything else wins.

@@ -10,7 +10,7 @@
 // ============================================================================
 
 import { getSupabase } from "@/lib/db";
-import { isPreviewHost } from "@/lib/previewHost";
+import { debugQueryOn, isPreviewHost } from "@/lib/previewHost";
 import { getVisitorId } from "@/lib/visitor";
 
 export type DailyEventName =
@@ -144,7 +144,7 @@ function trackingEnabled(): boolean {
   if (enabled !== null) return enabled;
   try {
     const search = typeof window === "undefined" ? "" : window.location.search;
-    enabled = new URLSearchParams(search).get("debug") !== "1";
+    enabled = !debugQueryOn(search);
   } catch {
     enabled = true;
   }

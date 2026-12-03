@@ -25,9 +25,13 @@ const json = (body: unknown, status = 200) =>
 // on the caller's IP. A real person signs up once; the cap only stops stuffing.
 const MAX_PER_IP_PER_DAY = 20;
 
+// The LAST x-forwarded-for entry: the first is whatever the caller sends (a
+// test on 3 Dec 2026 showed a made-up first entry becoming the key), while
+// the hosting edge appends the real address at the end.
 function clientIp(req: Request): string {
-  const fwd = req.headers.get("x-forwarded-for");
-  if (fwd) return fwd.split(",")[0].trim();
+  const parts = (req.headers.get("x-forwarded-for") ?? "")
+    .split(",").map((p) => p.trim()).filter(Boolean);
+  if (parts.length > 0) return parts[parts.length - 1];
   return req.headers.get("cf-connecting-ip") ?? "unknown";
 }
 

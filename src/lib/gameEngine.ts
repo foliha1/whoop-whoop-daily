@@ -11,6 +11,7 @@ import {
   WRONG_SETTLE_TOTAL_MS,
 } from "@/lib/animationTiming";
 import { createRng, type Rng } from "@/lib/rng";
+import { debugQueryOn } from "@/lib/previewHost";
 export type MessageType = "info" | "success" | "error" | "warning";
 
 export const OPPONENT_TUNING = {
@@ -277,10 +278,11 @@ export type Action =
   | { type: "DEBUG_FORCE_END_GAME" }
   | { type: "SET_MESSAGE"; message: string; messageType: MessageType };
 
-// Debug URL flag (?debug=1). Read live so it cannot be stale.
+// Debug URL flag (?debug=1), previews and local development only. Read live
+// so it cannot be stale.
 export function debugFlagOn(): boolean {
   try {
-    return new URLSearchParams(window.location.search).get("debug") === "1";
+    return debugQueryOn(window.location.search, window.location.hostname);
   } catch {
     return false;
   }
