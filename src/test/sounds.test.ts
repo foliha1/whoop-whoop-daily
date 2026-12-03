@@ -110,6 +110,16 @@ describe("audio cues", () => {
     expect(sources.length).toBe(12 * 4);
   });
 
+  it("keeps the felt set: ww_sound_set = felt plays the old felt pats", async () => {
+    localStorage.setItem("ww_sound_set", "felt");
+    const s = await loadSounds();
+    expect(s.SOUND_SET).toBe("felt");
+    s.setSfxEnabled(true);
+    s.playDeal(9, { startMs: 400, stepMs: 60 });
+    // The felt deal: one noise pat per card.
+    expect(sources.length).toBe(9);
+  });
+
   it("collapses a repeated deal cue inside the dedupe window", async () => {
     const s = await loadSounds();
     s.setSfxEnabled(true);
