@@ -12,11 +12,21 @@ export function useViewportHeight(): number {
 
   useEffect(() => {
     const onResize = () => setH(window.innerHeight);
+    // iOS can report the old height while a rotation is still settling, so
+    // read it again a little later or the layout keeps its landscape size.
+    let timers: number[] = [];
+    const onRotate = () => {
+      timers.forEach((t) => window.clearTimeout(t));
+      timers = [100, 350, 700].map((ms) => window.setTimeout(onResize, ms));
+    };
     onResize();
     window.addEventListener("resize", onResize);
+    window.addEventListener("orientationchange", onRotate);
     window.visualViewport?.addEventListener("resize", onResize);
     return () => {
+      timers.forEach((t) => window.clearTimeout(t));
       window.removeEventListener("resize", onResize);
+      window.removeEventListener("orientationchange", onRotate);
       window.visualViewport?.removeEventListener("resize", onResize);
     };
   }, []);
