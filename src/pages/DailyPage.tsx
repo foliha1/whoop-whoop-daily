@@ -1354,8 +1354,8 @@ const DailyPage: React.FC = () => {
       new Promise<void>((resolve) => setTimeout(resolve, PLAY_ART_WAIT_CEILING_MS)),
     ]).then(() => {
       setPlayWaiting(false);
-      // 600ms cue; the deal lands at 700ms, so it clears cleanly.
-      playStart();
+      // No start cue here: the start note and the deal play when the board
+      // deals in (see the deal-cue effect). Start only turns the cards up.
       trackDaily("run_started", { puzzleNumber: daily.puzzleNumber, props: { study_level: level } });
       daily.start(level);
     });
@@ -1565,12 +1565,9 @@ const DailyPage: React.FC = () => {
 
   useEffect(() => {
     let diceTimer: ReturnType<typeof setTimeout> | undefined;
-    // The deal-in animation mounts with the board on DEAL. The cards land at
-    // the END of the move, so the single batch cue is scheduled to land with
-    // the first card.
-    if (phase === "DEAL") {
-      playDeal(state.grid.length, { startMs: DEAL_LAND_MS, stepMs: DEAL_STAGGER_MS });
-    }
+    // The deal itself is cued where the board deals in (see the deal-cue
+    // effect below). STUDY is the whole board turning face up.
+    if (phase === "STUDY") playReveal();
     if (phase === "ROLL") {
       // The intro fades up first and only then starts the tumble, so the dice
       // cue waits for the tumble's first frame instead of the phase edge.
@@ -1657,6 +1654,22 @@ const DailyPage: React.FC = () => {
   // READY board, start dialog, or first-time tutorial while the check resolves.
   const awaitingRequestedResult = directStart && openResultRequested && daily.checkingResult && daily.result === null;
   const startDialogOpen = directStart && phase === "READY" && !playedToday && !awaitingRequestedResult && onboardingComplete && howTo === null;
+
+  // Deal cue (Felix, 3 Dec 2026): the start note and the deal's taps play
+  // when the cards actually deal in, which is when the board first shows.
+  // With direct start that is the Daily button press (the board deals in
+  // behind the start dialog); with a ready screen it is Start. Once per
+  // puzzle, and never for a board restored mid-run.
+  const boardShown = !finished && !ready && !awaitingRequestedResult;
+  const dealCuedRef = React.useRef<string | number | null>(null);
+  useEffect(() => {
+    if (!boardShown || (phase !== "READY" && phase !== "DEAL")) return;
+    if (dealCuedRef.current === daily.seed || state.grid.length === 0) return;
+    dealCuedRef.current = daily.seed;
+    // playStart's low note lands ~420 ms in, with the first card.
+    playStart();
+    playDeal(state.grid.length, { startMs: DEAL_LAND_MS, stepMs: DEAL_STAGGER_MS });
+  }, [boardShown, phase, daily.seed, state.grid.length]);
 
   // ON-only Daily entry has no ready screen. First-time players see the
   // existing onboarding first; everyone else lands on the untouched READY

@@ -851,7 +851,8 @@ const FELT = SOUND_SET === "felt";
 // ---------------------------------------------------------------------------
 
 /** Notes, Hz. */
-const A2 = 110, C3 = 130.81, E3 = 164.81, G3 = 196, A3 = 220, C4 = 261.63, E4 = 329.63,
+const A2 = 110, C3 = 130.81, D3 = 146.83, E3 = 164.81, F3 = 174.61, G3 = 196, A3 = 220,
+  C4 = 261.63, D4 = 293.66, E4 = 329.63,
   G4 = 392, A4 = 440, C5 = 523.25, E5 = 659.26, G5 = 783.99, A5 = 880;
 
 interface BarOpts {
@@ -1058,8 +1059,8 @@ export function playReveal(): void {
 }
 
 /**
- * Run start: one soft, low open A, landing at 0.42 s. Solo and Together play
- * it on the opening deal so it lands with the first card, so it stays a
+ * Run start: one soft, low open A, landing at 0.42 s. Solo, Together and the
+ * Daily play it on the opening deal so it lands with the first card, so it stays a
  * single note under the deal's taps (Felix, 3 Dec 2026: the swell before it
  * made the start too busy).
  */
@@ -1095,6 +1096,42 @@ export function playFinale(): void {
     [A3, C4, E4].forEach((f, i) => bar(b.ctx, b.t0, g, f, { at: i * 0.11, level: 0.45, ring: 0.35 }));
     roll(b.ctx, b.t0, g, [C4, G4, E4, C5], { at: 0.33, dur: 1.1, from: 0.45, to: 0.12, step: 0.055 });
     bar(b.ctx, b.t0, g, C3, { at: 0.33, level: 0.5, ring: 1.6, hard: 0.1 });
+  });
+}
+
+/**
+ * You won (Solo or Together; a shared top score counts): the finale's run
+ * climbs one note higher, the C major roll opens out, and a high C and E
+ * ring on top like a small cheer. Still C major, so it leans into the
+ * results theme the same way the plain finale does.
+ */
+export function playWin(): void {
+  if (FELT) { feltRoundAdvance(); return; }
+  run("roundAdvance", (b) => {
+    const g = CLIP_GAIN.correct;
+    [A3, C4, E4, G4].forEach((f, i) => bar(b.ctx, b.t0, g, f, { at: i * 0.09, level: 0.42, ring: 0.3 }));
+    const at = 0.36;
+    bar(b.ctx, b.t0, g, C3, { at, level: 0.5, ring: 1.8, hard: 0.1 });
+    roll(b.ctx, b.t0, g, [C4, G4, E4, C5], { at, dur: 1.3, from: 0.42, to: 0.1, step: 0.055 });
+    bar(b.ctx, b.t0, g, C5, { at, level: 0.42, ring: 1.1, hard: 0.25 });
+    bar(b.ctx, b.t0, g, E5, { at: at + 0.12, level: 0.32, ring: 1.0, hard: 0.25 });
+  });
+}
+
+/**
+ * You lost: a kind "aww", not a buzzer. Three soft bars step down (E, D, C)
+ * and settle on a quiet D minor. D minor sits inside the results theme's F,
+ * so the results music still arrives as a friendly next step.
+ */
+export function playLose(): void {
+  if (FELT) { feltRoundAdvance(); return; }
+  run("roundAdvance", (b) => {
+    const g = CLIP_GAIN.correct;
+    [E4, D4, C4].forEach((f, i) => bar(b.ctx, b.t0, g, f, { at: i * 0.2, level: 0.38, ring: 0.45, hard: 0.15 }));
+    const at = 0.62;
+    bar(b.ctx, b.t0, g, D3, { at, level: 0.45, ring: 1.6, hard: 0.08 });
+    bar(b.ctx, b.t0, g, F3, { at: at + 0.04, level: 0.3, ring: 1.3, hard: 0.08 });
+    bar(b.ctx, b.t0, g, A3, { at: at + 0.08, level: 0.28, ring: 1.2, hard: 0.08 });
   });
 }
 

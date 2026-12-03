@@ -69,7 +69,7 @@ import type { Card } from "@/cardData";
 import { callClaimLock, type ClaimLockResult } from "@/lib/claimLock";
 import {
   playFlip, playDiceRoll, playWhoopCall, playCorrect, playWrong, playDeal,
-  playSelect, playDeselect, playDieLand, playFinale, playStart,
+  playSelect, playDeselect, playDieLand, playFinale, playStart, playWin, playLose,
   unlockAudio, startTheme, stopTheme, CLASSIC_THEME_FILE, GAMEPLAY_THEME_FILE,
 } from "@/lib/sounds";
 import AutoFitText from "@/components/AutoFitText";
@@ -105,6 +105,14 @@ export function wrongPairFromGrowth(
 }
 
 /** Slots the match-settle ghost copies are built from. */
+/** Win or lose for the end-of-game cue. A shared top score is a win. */
+export function gameOutcome(
+  scores: number[], seat: number | null, tableEmptied: boolean,
+): "win" | "lose" | "neutral" {
+  if (tableEmptied || seat === null || scores[seat] === undefined || scores.length === 0) return "neutral";
+  return scores[seat] === Math.max(...scores) ? "win" : "lose";
+}
+
 export function matchGhostIndices(matchedCards: number[], lastPair: number[]): number[] {
   return matchedCards.length > 0 ? [...matchedCards] : [...lastPair];
 }
@@ -1050,8 +1058,16 @@ const MultiplayerGameView: React.FC<Props> = ({
   useEffect(() => {
     const was = wasGameOverRef.current;
     wasGameOverRef.current = isGameOver;
-    // The closing chord: it leans into the results theme (see the music story below).
-    if (!was && isGameOver) playFinale();
+    // The closing cue leans into the results theme (see the music story
+    // below). A seat at the top score (ties included, like the confetti)
+    // hears the win; any other seat hears the kind lose. A table that
+    // emptied out, or a viewer with no seat, gets the plain finale.
+    if (was || !isGameOver) return;
+    const outcome = gameOutcome(s.scores, mySeat, s.messageType === "warning");
+    if (outcome === "win") playWin();
+    else if (outcome === "lose") playLose();
+    else playFinale();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isGameOver]);
 
   // ---- Music: the story of a game (Felix, 3 Dec 2026) --------------------
