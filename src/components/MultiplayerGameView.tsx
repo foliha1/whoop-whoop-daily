@@ -1431,8 +1431,8 @@ const MultiplayerGameView: React.FC<Props> = ({
   // Deal-in bookkeeping. A slot that newly becomes occupied gets a fresh
   // remount key (so the deal animation replays) and a stagger index: reading
   // order on the initial deal, 0/1 on a refill regardless of grid position.
-  const dealRef = React.useRef<{ occ: boolean[]; matched: number[]; keys: number[]; idx: number[]; seq: number }>({
-    occ: [], matched: [], keys: [], idx: [], seq: 0,
+  const dealRef = React.useRef<{ occ: boolean[]; matched: number[]; keys: number[]; idx: number[]; seq: number; dealt: number }>({
+    occ: [], matched: [], keys: [], idx: [], seq: 0, dealt: 0,
   });
   const dealInfo = React.useMemo(() => {
     const st = dealRef.current;
@@ -1453,30 +1453,30 @@ const MultiplayerGameView: React.FC<Props> = ({
       st.keys[slot] = st.seq;
       st.idx[slot] = initial ? slot : n;
     });
+    // Size of the latest batch, kept on the ref so a repeat run of this memo
+    // (nothing new) still reports the batch the animation is playing.
+    if (newly.length > 0) st.dealt = newly.length;
     st.occ = occ;
     st.matched = [...s.matchedCards];
-    return { keys: [...st.keys], idx: [...st.idx] };
+    return { keys: [...st.keys], idx: [...st.idx], dealt: st.dealt, batch: st.seq };
   }, [s.grid, s.matchedCards]);
 
-
-  // Deal sound when the grid refills after a claim. Watch occupied count
-  // rising — a claim removes cards then the deck deals to fill the gaps.
-  // Seeded at 0 so the opening deal counts as a rise too: the board mounts
-  // already full, and starting from the mounted count swallowed the cue that
-  // should land as play begins.
-  const occupiedCount = s.grid.reduce((n, slot) => n + (slot.occupied ? 1 : 0), 0);
-  const prevOccupiedRef = React.useRef<number>(0);
+  // Deal sound for every batch of cards the deal-in animation plays: the
+  // opening deal and each refill after a claim. Driven by the same detection
+  // as the animation (dealInfo), not by the occupied count: a match keeps its
+  // slots occupied while the flying copies leave, so a refill after a match
+  // never raised the count and dealt in silence.
+  const dealtCount = dealInfo.dealt;
   React.useEffect(() => {
-    const prev = prevOccupiedRef.current;
-    prevOccupiedRef.current = occupiedCount;
-    const count = occupiedCount - prev;
-    if (count <= 0) return;
-    // The deal riffle, starting as the first new card lands (DEAL_LAND_MS)
-    // and following each card down, one deal-in stagger apart.
-    const t = setTimeout(() => playDeal(count, { stepMs: DEAL_STAGGER_MS }), DEAL_LAND_MS);
+    if (dealtCount <= 0) return;
+    // Each new card touches the table DEAL_LAND_MS into its move, one
+    // deal-in stagger after the one before (see playDeal).
+    const t = setTimeout(() => playDeal(dealtCount, { stepMs: DEAL_STAGGER_MS }), DEAL_LAND_MS);
     soundTimersRef.current.push(t);
     return () => { clearTimeout(t); };
-  }, [occupiedCount]);
+    // A new batch bumps dealInfo.batch; re-renders without one keep it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dealInfo.batch]);
 
 
   // Wash elements keyed by grid index, so the resolve effect can address the
