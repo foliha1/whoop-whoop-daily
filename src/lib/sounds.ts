@@ -1100,22 +1100,20 @@ export function playFinale(): void {
 }
 
 /**
- * You won (Solo or Together; a shared top score counts): the finale's run
- * climbs one note higher, the C major roll opens out, and a high C and E
- * ring on top like a small cheer. Still C major, so it leans into the
+ * You won (Solo or Together; a shared top score counts): four beats, the
+ * finale's climb A, C, E, and on the fourth a C major chord that rings out
+ * (Felix, 3 Dec 2026: short, just the four beats). C major leans into the
  * results theme the same way the plain finale does.
  */
 export function playWin(): void {
   if (FELT) { feltRoundAdvance(); return; }
   run("roundAdvance", (b) => {
     const g = CLIP_GAIN.correct;
-    // Kept short (Felix, 3 Dec 2026): about 1.2 s from first note to silence.
-    [A3, C4, E4, G4].forEach((f, i) => bar(b.ctx, b.t0, g, f, { at: i * 0.08, level: 0.42, ring: 0.25 }));
-    const at = 0.32;
-    bar(b.ctx, b.t0, g, C3, { at, level: 0.5, ring: 0.9, hard: 0.1 });
-    roll(b.ctx, b.t0, g, [C4, G4, E4, C5], { at, dur: 0.5, from: 0.42, to: 0.12, step: 0.055 });
-    bar(b.ctx, b.t0, g, C5, { at, level: 0.42, ring: 0.7, hard: 0.25 });
-    bar(b.ctx, b.t0, g, E5, { at: at + 0.1, level: 0.32, ring: 0.6, hard: 0.25 });
+    const beat = 0.1;
+    [A3, C4, E4].forEach((f, i) => bar(b.ctx, b.t0, g, f, { at: i * beat, level: 0.42, ring: 0.25 }));
+    const at = 3 * beat;
+    bar(b.ctx, b.t0, g, C3, { at, level: 0.45, ring: 0.9, hard: 0.1 });
+    [C4, E4, G4, C5].forEach((f, i) => bar(b.ctx, b.t0, g, f, { at: at + i * 0.006, level: 0.27, ring: 0.75, hard: 0.25 }));
   });
 }
 
