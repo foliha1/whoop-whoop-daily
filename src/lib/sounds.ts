@@ -128,6 +128,7 @@ function whenRunning(ctx: AudioContext, fn: () => void): void {
 
 type ClipName =
   | "flip"
+  | "deal"
   | "dice"
   | "correct"
   | "wrong"
@@ -148,11 +149,12 @@ type ClipName =
  * These numbers were set by measuring each cue's real output peak (filtered
  * noise loses a lot of energy in the bandpass, so the raw levels inside the
  * effects are not comparable). Each gain is scaled so the cue hits its
- * intended peak, keeping the old hierarchy: correct loudest, flip
+ * intended peak, keeping the old hierarchy: correct loudest, flip and deal
  * near-subliminal.
  */
 export const CLIP_GAIN: Record<ClipName, number> = {
   flip: 0.95,
+  deal: 1.0,
   dice: 0.55,
   wrong: 1.8,
   whoop: 0.72,
@@ -761,7 +763,7 @@ function tone(ctx: AudioContext, t0: number, master: number, o: ToneOpts): void 
 }
 
 // ---------------------------------------------------------------------------
-// The card textures, shared by flip / select / reveal
+// The card textures, shared by flip / deal / select / reveal
 // ---------------------------------------------------------------------------
 
 function flipTexture(
@@ -840,6 +842,65 @@ export function playFlip(): void {
 
 /** Repeat calls inside this window collapse into the first (a re-render firing twice). */
 const DEAL_DEDUPE_MS = 250;
+let lastDealAt = 0;
+/** Per-card stagger of the deal-in, as in animationTiming.DEAL_STAGGER_MS. */
+const DEAL_STEP_DEFAULT_MS = 60;
+/** Most cards in one deal: a full 4x3 board. */
+const DEAL_MAX_CARDS = 12;
+
+/**
+ * The deal cue: a soft riffle that follows the cards down (Felix's pick,
+ * 1 Dec 2026, chosen by ear from rendered samples).
+ *
+ * - A swish: one airy noise bed that swells from just before the first card
+ *   lands and fades just after the last.
+ * - Brushes: one faint, slightly uneven tick per card, getting quieter, like
+ *   cards brushing down. Faint enough to read as texture, not a rhythm.
+ * - A settle: one gentle landing as the last card touches the table.
+ *
+ * Tried and dropped the same day: one click per card (a buzz at 60 ms) and
+ * one per row (a beat you cannot see). Before that: one click per deal.
+ *
+ * `count` is how many cards are dealt; `startMs` is when the FIRST card
+ * touches down (callers pass DEAL_LAND_MS plus any delay of their own);
+ * `stepMs` is the gap between cards, the deal-in stagger (default 60 ms).
+ * A two-card refill is a short version of the same sound.
+ */
+export function playDeal(
+  count: number = 1,
+  opts: { startMs?: number; stepMs?: number } = {}
+): void {
+  const now = Date.now();
+  if (now - lastDealAt < DEAL_DEDUPE_MS) return;
+  lastDealAt = now;
+  const start = Math.max(0, opts.startMs ?? 0) / 1000;
+  const step = Math.max(0, opts.stepMs ?? DEAL_STEP_DEFAULT_MS) / 1000;
+  const cards = Math.max(1, Math.min(DEAL_MAX_CARDS, Math.round(count) || 1));
+  const span = (cards - 1) * step;
+  run("deal", (b) => {
+    const g = CLIP_GAIN.deal;
+    // The swish. It starts 30 ms early; t0 already carries a 30 ms look-ahead,
+    // so it never lands in the past.
+    noise(b.ctx, b.t0, g, {
+      at: start - 0.03,
+      dur: span + 0.12,
+      level: 0.22,
+      filter: "bandpass",
+      freq: 2400,
+      freqTo: 1500,
+      q: 0.7,
+      attack: 0.09,
+    });
+    // The brushes.
+    for (let i = 0; i < cards; i++) {
+      const at = Math.max(0, start + i * step + rand(-0.012, 0.012));
+      flipTexture(b.ctx, b.t0, g, at, 0.32 * Math.max(0.4, 1 - i * 0.05));
+    }
+    // The settle.
+    flipTexture(b.ctx, b.t0, g, start + span, 0.7);
+    thump(b.ctx, b.t0, g, start + span + 0.012, 300, 0.09, 0.5);
+  });
+}
 
 /**
  * Card-select cue: a very short, bright tick — quieter than flip.

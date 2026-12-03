@@ -42,7 +42,7 @@ import { DAILY_CONTENT_MAX_W } from "@/components/DailyFrame";
 import type { PublicState } from "@/lib/publicState";
 import type { IntentAction, RollAttribute, RollCommitPayload, TransientEvent } from "@/lib/multiplayer";
 import { ROLL_HERO_MS } from "@/lib/multiplayer";
-import { CARD_FLIP_MS } from "@/lib/animationTiming";
+import { CARD_FLIP_MS, DEAL_LAND_MS, DEAL_STAGGER_MS } from "@/lib/animationTiming";
 import { flipStartAngle } from "@/lib/flipStartAngle";
 import {
   GREAT_MATCH_DELAY_MS, DEAL_MOVE_MS, WRONG_ANIM_MS, SETTLE_REVEAL_HOLD_MS, DAILY_MATCH_REVEAL_MS,
@@ -65,7 +65,7 @@ import { MATCH_ART_SRC } from "@/components/MatchDie";
 import type { Card } from "@/cardData";
 import { callClaimLock, type ClaimLockResult } from "@/lib/claimLock";
 import {
-  playFlip, playDiceRoll, playWhoopCall, playCorrect, playWrong,
+  playFlip, playDiceRoll, playWhoopCall, playCorrect, playWrong, playDeal,
   playSelect, playDeselect, playDieLand, playRoundAdvance,
   unlockAudio, startTheme, stopTheme, CLASSIC_THEME_FILE,
 } from "@/lib/sounds";
@@ -1457,6 +1457,26 @@ const MultiplayerGameView: React.FC<Props> = ({
     st.matched = [...s.matchedCards];
     return { keys: [...st.keys], idx: [...st.idx] };
   }, [s.grid, s.matchedCards]);
+
+
+  // Deal sound when the grid refills after a claim. Watch occupied count
+  // rising — a claim removes cards then the deck deals to fill the gaps.
+  // Seeded at 0 so the opening deal counts as a rise too: the board mounts
+  // already full, and starting from the mounted count swallowed the cue that
+  // should land as play begins.
+  const occupiedCount = s.grid.reduce((n, slot) => n + (slot.occupied ? 1 : 0), 0);
+  const prevOccupiedRef = React.useRef<number>(0);
+  React.useEffect(() => {
+    const prev = prevOccupiedRef.current;
+    prevOccupiedRef.current = occupiedCount;
+    const count = occupiedCount - prev;
+    if (count <= 0) return;
+    // The deal riffle, starting as the first new card lands (DEAL_LAND_MS)
+    // and following each card down, one deal-in stagger apart.
+    const t = setTimeout(() => playDeal(count, { stepMs: DEAL_STAGGER_MS }), DEAL_LAND_MS);
+    soundTimersRef.current.push(t);
+    return () => { clearTimeout(t); };
+  }, [occupiedCount]);
 
 
   // Wash elements keyed by grid index, so the resolve effect can address the
