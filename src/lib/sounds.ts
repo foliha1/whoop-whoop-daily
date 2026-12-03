@@ -153,21 +153,21 @@ type ClipName =
  * near-subliminal.
  */
 export const CLIP_GAIN: Record<ClipName, number> = {
-  flip: 0.34,
-  deal: 1.0,
-  dice: 0.5,
-  wrong: 0.78,
-  whoop: 0.67,
-  correct: 1.2,
-  peek: 0.66,
-  reveal: 0.47,
-  start: 0.63,
-  select: 0.36,
-  dieLand: 0.5,
-  tick: 0.43,
-  deselect: 0.43,
-  roundAdvance: 1.0,
-  subscribed: 1.1,
+  flip: 0.197,
+  deal: 0.191,
+  dice: 0.243,
+  wrong: 0.248,
+  whoop: 0.263,
+  correct: 0.327,
+  peek: 0.245,
+  reveal: 0.176,
+  start: 0.24,
+  select: 0.166,
+  dieLand: 0.164,
+  tick: 0.176,
+  deselect: 0.127,
+  roundAdvance: 0.363,
+  subscribed: 0.422,
 };
 
 
@@ -763,128 +763,83 @@ function tone(ctx: AudioContext, t0: number, master: number, o: ToneOpts): void 
 }
 
 // ---------------------------------------------------------------------------
-// The card textures, shared by flip / deal / select / reveal
+// The marimba: one instrument for every cue (Felix, 3 Dec 2026)
+//
+// The lobby and results themes are a soft-mallet marimba: almost all
+// fundamental, overtones 30-50 dB down, a gentle wooden front. Every cue is
+// built from that same bar, so effects and music sound like one instrument.
+// Each cue keeps its job (when it fires, how long, how loud against the
+// others); only the voice changed. Pitches sit in the themes' A minor / C.
+//
+// - An open bar rings (the musical cues: select, success, whoop, start).
+// - A muted bar ("dead stroke": the mallet stays on the bar) is a short
+//   wooden "tok" with pitch (the physical cues: deal, flip, die, tick).
 // ---------------------------------------------------------------------------
 
-/**
- * A card turning over: a soft, low brush with no sharp front. Softened on
- * 3 Dec 2026 (Felix) to match the felt deal pats; it used to be a bright
- * 3 kHz click with a 1 ms attack.
- */
-function flipTexture(
-  ctx: AudioContext,
-  t0: number,
-  master: number,
-  at = 0,
-  scale = 1
-): void {
-  noise(ctx, t0, master, {
-    at,
-    dur: 0.075 * jitter(0.15),
-    level: 0.9 * scale,
-    filter: "lowpass",
-    freq: 1600 * jitter(0.15),
-    q: 0.7 * jitter(0.2),
-    attack: 0.005,
-  });
-}
+/** Notes, Hz. */
+const A2 = 110, C3 = 130.81, E3 = 164.81, G3 = 196, A3 = 220, C4 = 261.63, E4 = 329.63,
+  G4 = 392, A4 = 440, C5 = 523.25, E5 = 659.26, G5 = 783.99, A5 = 880;
 
-/** Low-frequency body: the card, palm or die meeting the table. */
-function thump(
-  ctx: AudioContext,
-  t0: number,
-  master: number,
-  at: number,
-  freq: number,
-  dur: number,
-  level: number
-): void {
-  noise(ctx, t0, master, {
-    at,
-    dur: dur * jitter(0.15),
-    level,
-    filter: "lowpass",
-    freq: freq * jitter(0.15),
-    q: 0.7,
-    attack: 0.005,
-  });
+interface BarOpts {
+  at?: number;
+  level: number;
+  /** Muted: the mallet stays down, so the bar stops almost at once. */
+  muted?: boolean;
+  /** Ring length override, seconds. */
+  ring?: number;
+  /** Mallet hardness 0..1: how much wooden front and overtone. */
+  hard?: number;
 }
 
 /**
- * A felt pat: muffled, rounded, no click on the front. The house texture
- * since 3 Dec 2026, shared with the deal (see playDeal).
+ * One marimba bar. A sine fundamental with a slow-ish 2 ms front, the bar's
+ * 4th-harmonic overtone (~-24 dB) and a faint 10th that die fast, and a tiny
+ * lowpassed mallet contact. Low bars ring longer than high ones.
  */
-function pat(
-  ctx: AudioContext,
-  t0: number,
-  master: number,
-  o: { at?: number; level: number; freq?: number; dur?: number }
-): void {
+function bar(ctx: AudioContext, t0: number, master: number, freq: number, o: BarOpts): void {
+  const at = o.at ?? 0;
+  const hard = o.hard ?? 0.4;
+  const f = freq * jitter(0.003);
+  const ring = o.ring ?? (o.muted ? 0.07 : 0.9 * Math.sqrt(262 / f));
+  tone(ctx, t0, master, { at, dur: ring * jitter(0.06), level: o.level, freq: f, attack: 0.002 });
+  tone(ctx, t0, master, { at, dur: 0.06, level: o.level * (0.04 + 0.06 * hard), freq: f * 3.9, attack: 0.001 });
+  if (f * 10 < 12000) {
+    tone(ctx, t0, master, { at, dur: 0.02, level: o.level * 0.02 * hard, freq: f * 9.9, attack: 0.001 });
+  }
   noise(ctx, t0, master, {
-    at: o.at ?? 0,
-    dur: (o.dur ?? 0.05) * jitter(0.15),
-    level: o.level,
+    at,
+    dur: o.muted ? 0.02 : 0.012,
+    level: o.level * (0.12 + 0.25 * hard),
     filter: "lowpass",
-    freq: (o.freq ?? 700) * jitter(0.15),
+    freq: Math.min(4000, f * 3),
     q: 0.7,
-    attack: 0.006,
+    attack: 0.001,
   });
 }
 
-/** A wood knock, muffled: lowpassed noise plus a short, low, soft sine. */
-function woodKnock(
-  ctx: AudioContext,
-  t0: number,
-  master: number,
-  at: number,
-  level = 1
+/** A marimba roll: soft repeated strikes that swell, the way a marimba holds a note. */
+function roll(
+  ctx: AudioContext, t0: number, master: number, notes: number[],
+  o: { at?: number; dur: number; from: number; to: number; step?: number },
 ): void {
-  noise(ctx, t0, master, {
-    at,
-    dur: 0.09 * jitter(0.12),
-    level: 0.85 * level,
-    filter: "lowpass",
-    freq: 750 * jitter(0.14),
-    q: 2 * jitter(0.2),
-    attack: 0.005,
-  });
-  tone(ctx, t0, master, {
-    at,
-    dur: 0.09 * jitter(0.12),
-    level: 0.35 * level,
-    freq: 170 * jitter(0.1),
-    freqTo: 120,
-    attack: 0.006,
-  });
-}
-
-/** A die meeting a wooden table, muffled: a soft knock and a short low body. */
-function tableKnock(
-  ctx: AudioContext, t0: number, master: number, at: number, level: number, bright = 1100, body = 190,
-): void {
-  noise(ctx, t0, master, {
-    at, dur: 0.05 * jitter(0.15), level: 0.8 * level, filter: "lowpass", freq: bright * jitter(0.12), q: 1.6, attack: 0.003,
-  });
-  tone(ctx, t0, master, {
-    at, dur: 0.07 * jitter(0.1), level: 0.35 * level, freq: body * jitter(0.08), freqTo: body * 0.75, attack: 0.004,
-  });
-}
-
-/** A soft voice: a sine with a quiet octave below and a slightly detuned twin. */
-function softNote(
-  ctx: AudioContext, t0: number, master: number, at: number, freq: number, level: number, dur: number, attack = 0.035,
-): void {
-  tone(ctx, t0, master, { at, dur, level, freq, attack });
-  tone(ctx, t0, master, { at, dur: dur * 0.9, level: level * 0.35, freq: freq / 2, attack: attack * 1.2 });
-  tone(ctx, t0, master, { at, dur: dur * 0.8, level: level * 0.25, freq: freq * 1.004, attack });
+  const step = o.step ?? 0.045;
+  const n = Math.max(1, Math.round(o.dur / step));
+  for (let i = 0; i < n; i++) {
+    const u = n === 1 ? 1 : i / (n - 1);
+    const lvl = o.from + (o.to - o.from) * u;
+    bar(ctx, t0, master, notes[i % notes.length], {
+      at: (o.at ?? 0) + i * step + rand(-0.004, 0.004), level: lvl, ring: 0.25, hard: 0.15,
+    });
+  }
 }
 
 // ---------------------------------------------------------------------------
 // Public effects — signatures unchanged
 // ---------------------------------------------------------------------------
 
+/** A card turning over: one muted mid bar, a small wooden "tok". */
 export function playFlip(): void {
-  run("flip", (b) => flipTexture(b.ctx, b.t0, CLIP_GAIN.flip));
+  run("flip", (b) => bar(b.ctx, b.t0, CLIP_GAIN.flip, E4, { level: 0.6, muted: true, hard: 0.3 }));
 }
 
 /** Repeat calls inside this window collapse into the first (a re-render firing twice). */
@@ -894,18 +849,13 @@ let lastDealAt = 0;
 const DEAL_STEP_DEFAULT_MS = 60;
 /** Most cards in one deal: a full 4x3 board. */
 const DEAL_MAX_CARDS = 12;
+/** The deal walks down these low bars, one per card. */
+const DEAL_NOTES = [A3, G3, E3, C3];
 
 /**
- * The deal cue: soft felt pats (Felix's pick "B", 3 Dec 2026, chosen by ear
- * from rendered samples).
- *
- * One muffled, low, rounded pat per card, like a card set down on cloth,
- * each landing as that card touches the table. Slightly uneven and getting a
- * little quieter down the deal. Nothing else: the faint airy bed under the
- * deal was dropped and the pats turned down ~4 dB the same night (Felix).
- *
- * No bright ticks and no settle thump: the riffle before this (1 Dec) was
- * too sharp. Earlier trials: one click per card, one per row, one per deal.
+ * The deal: one soft muted low bar per card, each landing as that card
+ * touches the table, walking gently down and getting a little quieter.
+ * (History: felt pats on 3 Dec, a riffle before that, clicks before that.)
  *
  * `count` is how many cards are dealt; `startMs` is when the FIRST card
  * touches down (callers pass DEAL_LAND_MS plus any delay of their own);
@@ -922,177 +872,132 @@ export function playDeal(
   const start = Math.max(0, opts.startMs ?? 0) / 1000;
   const step = Math.max(0, opts.stepMs ?? DEAL_STEP_DEFAULT_MS) / 1000;
   const cards = Math.max(1, Math.min(DEAL_MAX_CARDS, Math.round(count) || 1));
-  const span = (cards - 1) * step;
   run("deal", (b) => {
-    const g = CLIP_GAIN.deal;
-    // The pats.
     for (let i = 0; i < cards; i++) {
-      noise(b.ctx, b.t0, g, {
-        at: Math.max(0, start + i * step + rand(-0.01, 0.01)),
-        dur: 0.05 * jitter(0.15),
-        level: 0.3 * Math.max(0.5, 1 - i * 0.05),
-        filter: "lowpass",
-        freq: 700 * jitter(0.15),
-        q: 0.7,
-        attack: 0.006,
+      bar(b.ctx, b.t0, CLIP_GAIN.deal, DEAL_NOTES[i % DEAL_NOTES.length], {
+        at: Math.max(0, start + i * step + rand(-0.008, 0.008)),
+        level: 0.5 * Math.max(0.5, 1 - i * 0.05),
+        muted: true,
+        hard: 0.15,
       });
     }
   });
 }
 
-/** Card-select cue: one small felt pat, a touch brighter than the deal. */
+/** Card-select: one short, soft bar, up high. */
 export function playSelect(): void {
-  run("select", (b) => pat(b.ctx, b.t0, CLIP_GAIN.select, { level: 0.9, freq: 1100, dur: 0.045 }));
+  run("select", (b) => bar(b.ctx, b.t0, CLIP_GAIN.select, A4, { level: 0.7, ring: 0.22 }));
 }
 
-/** Deselect: the same pat, lower and softer. */
+/** Deselect: the same bar a fourth lower, shorter. Up means picked, down means let go. */
 export function playDeselect(): void {
-  run("deselect", (b) => pat(b.ctx, b.t0, CLIP_GAIN.deselect, { level: 0.8, freq: 650, dur: 0.045 }));
+  run("deselect", (b) => bar(b.ctx, b.t0, CLIP_GAIN.deselect, E4, { level: 0.6, ring: 0.16 }));
 }
 
-/** A palm on a felt table: a rounded slap with a low body under it. */
+/** The Whoop call: an octave leap, low to high, struck firmly. */
 export function playWhoopCall(): void {
   run("whoop", (b) => {
-    pat(b.ctx, b.t0, CLIP_GAIN.whoop, { level: 1, freq: 1400, dur: 0.07 });
-    thump(b.ctx, b.t0, CLIP_GAIN.whoop, 0.004, 220, 0.14, 0.8);
+    bar(b.ctx, b.t0, CLIP_GAIN.whoop, A3, { level: 0.8, hard: 0.7, ring: 0.3 });
+    bar(b.ctx, b.t0, CLIP_GAIN.whoop, A4, { at: 0.075, level: 0.85, hard: 0.7, ring: 0.5 });
   });
 }
 
 /**
- * Success, a warm rising "ta-da" (Felix's pick "A", 3 Dec 2026): three soft
- * notes (G4, B4, D5) that overlap, timed to the great-match treatment it
- * starts with (ww-great-*, 1 s):
- *
- * - 0 ms: the card's small squash. The first note.
- * - 133 ms: the card starts to pop up to 1.1x. The second note.
- * - 250 ms: the pop is nearly full. The top note, the longest.
- * - 400-820 ms: the card drops and fades. The notes fade out with it.
- *
- * Soft sines with slow attacks and a quiet octave below: no ping.
+ * Success, the warm rising "ta-da" (Felix's pick "A", 3 Dec 2026) on the
+ * marimba: C5, E5, G5, timed to the great-match treatment (ww-great-*, 1 s):
+ * the squash at 0 ms, the pop starting at 133 ms, the pop nearly full at
+ * 250 ms (the top note, with a soft low C under it). The bars ring out as
+ * the card drops and fades.
  */
 export function playCorrect(): void {
   run("correct", (b) => {
     const g = CLIP_GAIN.correct;
-    const base = 392 * jitter(0.02);
-    softNote(b.ctx, b.t0, g, 0, base, 0.16, 0.45);
-    softNote(b.ctx, b.t0, g, 0.133, base * 1.26, 0.15, 0.5);
-    softNote(b.ctx, b.t0, g, 0.25, base * 1.5, 0.16, 0.57, 0.05);
+    bar(b.ctx, b.t0, g, C5, { level: 0.55 });
+    bar(b.ctx, b.t0, g, E5, { at: 0.133, level: 0.55 });
+    bar(b.ctx, b.t0, g, G5, { at: 0.25, level: 0.6, ring: 0.8 });
+    bar(b.ctx, b.t0, g, C4, { at: 0.25, level: 0.35, ring: 0.9, hard: 0.1 });
   });
 }
 
-/** A dull, soft, low thud. No buzz. */
+/** Wrong: two muted low bars stepping down, a soft "uh-oh". */
 export function playWrong(): void {
   run("wrong", (b) => {
-    thump(b.ctx, b.t0, CLIP_GAIN.wrong, 0, 300, 0.16, 1);
-    tone(b.ctx, b.t0, CLIP_GAIN.wrong, {
-      dur: 0.14 * jitter(0.12), level: 0.25, freq: 120 * jitter(0.08), freqTo: 80, attack: 0.008,
-    });
+    bar(b.ctx, b.t0, CLIP_GAIN.wrong, E3, { level: 0.7, muted: true, ring: 0.1, hard: 0.2 });
+    bar(b.ctx, b.t0, CLIP_GAIN.wrong, C3, { at: 0.12, level: 0.75, muted: true, ring: 0.14, hard: 0.2 });
   });
 }
 
 /**
- * A die rolling along a wooden table (Felix's pick "B", 3 Dec 2026): muffled
- * knocks that spread out as the spin slows, over a low rumble that fades
- * with it. The stop is its own cue (playDieLand, at DIE_SETTLE_MS = 500 ms).
- * Call at the tumble's start; both tumbles run 800 ms on
+ * The die rolling along the table (Felix's pick "B", 3 Dec 2026), now as
+ * muted low bars: wooden knocks that spread out as the spin slows, each a
+ * different low note, getting quieter. The stop is its own cue (playDieLand,
+ * at DIE_SETTLE_MS). Call at the tumble's start; both tumbles run 800 ms on
  * cubic-bezier(0.16, 1, 0.3, 1), so the knocks bunch up early and thin out.
  */
 const DIE_KNOCK_AT = [0.03, 0.09, 0.16, 0.25, 0.36];
+const DIE_NOTES = [E3, A2, G3, C3, E3];
 export function playDiceRoll(): void {
   run("dice", (b) => {
-    const g = CLIP_GAIN.dice;
-    noise(b.ctx, b.t0, g, {
-      dur: 0.5, level: 0.2, filter: "lowpass", freq: 650, freqTo: 325, q: 0.9, attack: 0.04,
-    });
     DIE_KNOCK_AT.forEach((at, i) =>
-      tableKnock(b.ctx, b.t0, g, at + rand(-0.006, 0.006), 0.85 - i * 0.12, 1000, 200),
+      bar(b.ctx, b.t0, CLIP_GAIN.dice, DIE_NOTES[i], {
+        at: at + rand(-0.006, 0.006), level: 0.75 - i * 0.1, muted: true, hard: 0.25,
+      }),
     );
   });
 }
 
-/** The die coming to rest on the table: one soft, low knock. */
+/** The die coming to rest: one low A, muted, with a little ring left in it. */
 export function playDieLand(): void {
-  run("dieLand", (b) => tableKnock(b.ctx, b.t0, CLIP_GAIN.dieLand, 0, 0.6, 800, 170));
+  run("dieLand", (b) => bar(b.ctx, b.t0, CLIP_GAIN.dieLand, A2, { level: 0.8, ring: 0.22, hard: 0.2 }));
 }
 
-/** A soft rising filtered sweep: an intake of breath, kept low and warm. */
+/** Peek: four quick soft bars running up, an intake of breath. */
 export function playPeek(): void {
   run("peek", (b) => {
-    noise(b.ctx, b.t0, CLIP_GAIN.peek, {
-      dur: 0.34 * jitter(0.12),
-      level: 0.9,
-      filter: "lowpass",
-      freq: 350 * jitter(0.15),
-      freqTo: 1800 * jitter(0.15),
-      q: 1.4,
-      attack: 0.09,
-    });
+    [A4, C5, E5, A5].forEach((f, i) =>
+      bar(b.ctx, b.t0, CLIP_GAIN.peek, f, { at: i * 0.04, level: 0.35 + i * 0.05, ring: 0.3, hard: 0.15 }),
+    );
   });
 }
 
-/** One soft card turn with a little body: a single cue for the whole board. */
+/** One soft open fifth for the whole board turning over. */
 let lastRevealAt = 0;
 export function playReveal(): void {
   const now = Date.now();
   if (now - lastRevealAt < DEAL_DEDUPE_MS) return;
   lastRevealAt = now;
   run("reveal", (b) => {
-    flipTexture(b.ctx, b.t0, CLIP_GAIN.reveal, 0, 1);
-    thump(b.ctx, b.t0, CLIP_GAIN.reveal, 0.012, 300, 0.09, 0.4);
+    bar(b.ctx, b.t0, CLIP_GAIN.reveal, A3, { level: 0.55, hard: 0.2 });
+    bar(b.ctx, b.t0, CLIP_GAIN.reveal, E4, { at: 0.012, level: 0.45, hard: 0.2 });
   });
 }
 
-/** Run-start cue: a low swell into a single wood knock. */
+/** Run start: a marimba roll that swells, then a low A struck as it lands (0.42 s). */
 export function playStart(): void {
   run("start", (b) => {
-    noise(b.ctx, b.t0, CLIP_GAIN.start, {
-      dur: 0.42 * jitter(0.1),
-      level: 0.5,
-      filter: "lowpass",
-      freq: 220 * jitter(0.15),
-      freqTo: 900,
-      q: 1,
-      attack: 0.3,
-    });
-    woodKnock(b.ctx, b.t0, CLIP_GAIN.start, 0.42, 1);
+    roll(b.ctx, b.t0, CLIP_GAIN.start, [A3, E4], { dur: 0.4, from: 0.08, to: 0.4 });
+    bar(b.ctx, b.t0, CLIP_GAIN.start, A2, { at: 0.42, level: 0.8, hard: 0.5 });
+    bar(b.ctx, b.t0, CLIP_GAIN.start, A3, { at: 0.42, level: 0.45, hard: 0.5 });
   });
 }
 
-/** A brief, soft marker between rounds. */
+/** A brief marker between rounds: two bars, a fourth up. */
 export function playRoundAdvance(): void {
   run("roundAdvance", (b) => {
-    noise(b.ctx, b.t0, CLIP_GAIN.roundAdvance, {
-      dur: 0.14 * jitter(0.15),
-      level: 0.6,
-      filter: "lowpass",
-      freq: 700 * jitter(0.2),
-      freqTo: 1500,
-      q: 1.4,
-      attack: 0.015,
-    });
-    tone(b.ctx, b.t0, CLIP_GAIN.roundAdvance, {
-      at: 0.02, dur: 0.18 * jitter(0.12), level: 0.16, freq: 300 * jitter(0.06), freqTo: 440, attack: 0.015,
-    });
+    bar(b.ctx, b.t0, CLIP_GAIN.roundAdvance, E4, { level: 0.5, ring: 0.3 });
+    bar(b.ctx, b.t0, CLIP_GAIN.roundAdvance, A4, { at: 0.09, level: 0.55, ring: 0.45 });
   });
 }
 
-/** A soft tap for the closing seconds of the study countdown. */
+/** A soft tick for the closing seconds of the study countdown: a muted high bar. */
 export function playTick(): void {
-  run("tick", (b) => pat(b.ctx, b.t0, CLIP_GAIN.tick, { level: 0.9, freq: 1200, dur: 0.03 }));
+  run("tick", (b) => bar(b.ctx, b.t0, CLIP_GAIN.tick, A5, { level: 0.6, muted: true, hard: 0.2 }));
 }
 
-/** One small confirm when the email signup lands. */
+/** One small confirm when the email signup lands: C up to G. */
 export function playSubscribed(): void {
   run("subscribed", (b) => {
-    const base = 523 * jitter(0.02);
-    tone(b.ctx, b.t0, CLIP_GAIN.subscribed, {
-      dur: 0.13 * jitter(0.1), level: 0.3, freq: base, attack: 0.008,
-    });
-    tone(b.ctx, b.t0, CLIP_GAIN.subscribed, {
-      at: 0.1, dur: 0.2 * jitter(0.1), level: 0.26, freq: base * 1.5, attack: 0.01,
-    });
-    noise(b.ctx, b.t0, CLIP_GAIN.subscribed, {
-      dur: 0.05, level: 0.3, filter: "highpass", freq: 4000 * jitter(0.15), attack: 0.001,
-    });
+    bar(b.ctx, b.t0, CLIP_GAIN.subscribed, C5, { level: 0.5, ring: 0.3 });
+    bar(b.ctx, b.t0, CLIP_GAIN.subscribed, G5, { at: 0.1, level: 0.5, ring: 0.6 });
   });
 }

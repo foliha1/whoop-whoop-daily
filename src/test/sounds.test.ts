@@ -82,32 +82,32 @@ describe("audio cues", () => {
     localStorage.clear();
   });
 
-  it("the deal is soft felt pats: one per card as it lands, nothing else", async () => {
+  it("the deal is one muted marimba bar per card, each as its card lands", async () => {
     const s = await loadSounds();
     s.setSfxEnabled(true);
     s.playDeal(9, { startMs: 400, stepMs: 60 });
 
-    // 9 pats. No bed, no settle thump, no bright ticks.
-    expect(sources.length).toBe(9);
+    // Each bar is 4 sources (fundamental, two overtones, mallet contact).
+    expect(sources.length).toBe(9 * 4);
     const starts = sources.map((x) => Math.round(x.started[0] * 1000)).sort((a, b) => a - b);
     const lead = 30; // the audio clock's fixed look-ahead
-    // Each pat sits on its card's landing (give or take 10 ms), the last one
-    // 8 x 60 ms after the first.
-    expect(Math.min(...starts)).toBeGreaterThanOrEqual(400 + lead - 10);
-    expect(Math.min(...starts)).toBeLessThanOrEqual(400 + lead + 10);
-    expect(Math.max(...starts)).toBeLessThanOrEqual(400 + 480 + 10 + lead);
-    expect(Math.max(...starts)).toBeGreaterThanOrEqual(400 + 480 - 10 + lead);
+    // The first bar sits on the first landing and the last 8 x 60 ms later,
+    // give or take the 8 ms unevenness.
+    expect(starts[0]).toBeGreaterThanOrEqual(400 + lead - 8);
+    expect(starts[0]).toBeLessThanOrEqual(400 + lead + 8);
+    expect(starts[starts.length - 1]).toBeGreaterThanOrEqual(400 + 480 + lead - 8);
+    expect(starts[starts.length - 1]).toBeLessThanOrEqual(400 + 480 + lead + 8);
   });
 
-  it("a two-card refill is two pats, and a huge count is capped", async () => {
+  it("a two-card refill is two bars, and a huge count is capped", async () => {
     const s = await loadSounds();
     s.setSfxEnabled(true);
     s.playDeal(2, { stepMs: 60 });
-    expect(sources.length).toBe(2);
+    expect(sources.length).toBe(2 * 4);
     sources.length = 0;
     await new Promise((r) => setTimeout(r, 300));
     s.playDeal(40, { stepMs: 10 });
-    expect(sources.length).toBe(12);
+    expect(sources.length).toBe(12 * 4);
   });
 
   it("collapses a repeated deal cue inside the dedupe window", async () => {
