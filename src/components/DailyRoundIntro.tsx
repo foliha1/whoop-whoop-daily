@@ -16,6 +16,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { MatchDie, landedRotationFor } from "@/components/MatchDie";
 import type { RollAttribute } from "@/lib/multiplayer";
 import { playDieLand } from "@/lib/sounds";
+import { DIE_SETTLE_MS } from "@/lib/animationTiming";
 import { COLORS, RAW, FONT_SIZE, textStyle } from "@/lib/tokens";
 
 /** Fade-up of the scrim, round title and die before the tumble starts. */
@@ -93,10 +94,10 @@ const DailyRoundIntro: React.FC<DailyRoundIntroProps> = ({
   }, [active, roundIndex, spun, landed, reduced]);
 
 
-  // The die impact, fired as the tumble stops and the hold begins.
+  // The die's landing pat, fired as it LOOKS still (see DIE_SETTLE_MS).
   useEffect(() => {
     if (!active) return;
-    const at = reduced ? DAILY_FADE_IN_MS : DAILY_FADE_IN_MS + DAILY_TUMBLE_MS;
+    const at = reduced ? DAILY_FADE_IN_MS : DAILY_FADE_IN_MS + DIE_SETTLE_MS;
     const t = window.setTimeout(() => playDieLand(), at);
     return () => window.clearTimeout(t);
   }, [active, roundIndex, reduced]);

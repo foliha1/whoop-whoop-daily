@@ -42,7 +42,7 @@ import { DAILY_CONTENT_MAX_W } from "@/components/DailyFrame";
 import type { PublicState } from "@/lib/publicState";
 import type { IntentAction, RollAttribute, RollCommitPayload, TransientEvent } from "@/lib/multiplayer";
 import { ROLL_HERO_MS } from "@/lib/multiplayer";
-import { CARD_FLIP_MS, DEAL_LAND_MS, DEAL_STAGGER_MS } from "@/lib/animationTiming";
+import { CARD_FLIP_MS, DEAL_LAND_MS, DEAL_STAGGER_MS, DIE_SETTLE_MS } from "@/lib/animationTiming";
 import { flipStartAngle } from "@/lib/flipStartAngle";
 import {
   GREAT_MATCH_DELAY_MS, DEAL_MOVE_MS, WRONG_ANIM_MS, SETTLE_REVEAL_HOLD_MS, DAILY_MATCH_REVEAL_MS,
@@ -1063,10 +1063,11 @@ const MultiplayerGameView: React.FC<Props> = ({
     setHeroRects({ home, target, parent });
     setActiveCommit(rollCommit);
     playDiceRoll();
-    // The cube settles onto its landed face at TUMBLE_MS; the landing thud is
-    // scheduled against the same server clock, so a client that joined the
-    // roll late never hears a landing that already happened.
-    const landAt = setTimeout(() => playDieLand(), Math.max(0, TUMBLE_MS - elapsed));
+    // The cube looks settled at DIE_SETTLE_MS (the tumble's tail runs on to
+    // TUMBLE_MS unseen). The landing pat is scheduled against the same server
+    // clock, so a client that joined the roll late never hears a landing that
+    // already happened.
+    const landAt = setTimeout(() => playDieLand(), Math.max(0, DIE_SETTLE_MS - elapsed));
     soundTimersRef.current.push(landAt);
     hapticImpact();
     // cardAreaRef is declared below; the ref itself is stable so eslint's

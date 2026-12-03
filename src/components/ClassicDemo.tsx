@@ -56,7 +56,7 @@ import {
   prewarmTheme,
   HOW_TO_PLAY_THEME_FILE,
 } from "@/lib/sounds";
-import { DEAL_LAND_MS,
+import { DEAL_LAND_MS, DIE_SETTLE_MS,
   CARD_FLIP_MS,
   DAILY_MATCH_GREAT_MS,
   DEAL_MOVE_MS,
@@ -239,7 +239,7 @@ const SCRIPT: Step[] = [
     enter: { spot: ["die"], lit: [] },
     beats: [
       { at: DEMO_BEAT_MS, patch: { rule: "COLOR", rolls: 1 }, sound: playDiceRoll },
-      { at: DEMO_BEAT_MS + TUMBLE_MS, patch: {}, sound: playDieLand },
+      { at: DEMO_BEAT_MS + DIE_SETTLE_MS, patch: {}, sound: playDieLand },
     ],
     settlesAt: DEMO_BEAT_MS + ROLL_HERO_MS,
   },
@@ -393,7 +393,8 @@ const SCRIPT: Step[] = [
     enter: { spot: ["die"], lit: [], myChip: "ROLLING" },
     beats: [
       { at: DEMO_BEAT_MS, patch: { rule: "SHAPE", rolls: 2 }, sound: playDiceRoll },
-      { at: DEMO_BEAT_MS + TUMBLE_MS, patch: { myChip: "IDLE" }, sound: playDieLand },
+      { at: DEMO_BEAT_MS + DIE_SETTLE_MS, patch: {}, sound: playDieLand },
+      { at: DEMO_BEAT_MS + TUMBLE_MS, patch: { myChip: "IDLE" } },
     ],
     settlesAt: DEMO_BEAT_MS + ROLL_HERO_MS,
   },

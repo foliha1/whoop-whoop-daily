@@ -11,6 +11,16 @@ export const GREAT_MATCH_DELAY_MS = 300;
 export const DEAL_STAGGER_MS = 60;
 /** Duration of the deal-in move (drop, touch down, small bounce, settle). */
 export const DEAL_MOVE_MS = 900;
+
+// ---- the die ---------------------------------------------------------------
+/**
+ * When the tumbling die LOOKS still, measured from the start of its tumble.
+ * Both tumbles (Daily round intro, Together/Solo roll hero) run 800 ms on
+ * cubic-bezier(0.16, 1, 0.3, 1), which front-loads the spin: a third of it in
+ * the first 50 ms, 99% by 500 ms, and the last ~1% creeps on unseen to 800.
+ * The landing pat plays here, not at 800, so it lands with what you see.
+ */
+export const DIE_SETTLE_MS = 500;
 /**
  * When a dealt card touches the table: 44.44% into the move, where
  * `ww-deal-move` reaches translateY(0). Card i touches down at
