@@ -418,6 +418,7 @@ export type Database = {
           puzzle_number: number
           round_events: NonNullable<Json>
           rounds_solved: number
+          run_id: string | null
           study_level: string
           total_misses: number
           user_id: string | null
@@ -434,6 +435,7 @@ export type Database = {
           puzzle_number: number
           round_events?: NonNullable<Json>
           rounds_solved?: number
+          run_id?: string | null
           study_level?: string
           total_misses?: number
           user_id?: string | null
@@ -449,6 +451,7 @@ export type Database = {
           puzzle_number?: number
           round_events?: NonNullable<Json>
           rounds_solved?: number
+          run_id?: string | null
           study_level?: string
           total_misses?: number
           user_id?: string | null
@@ -495,6 +498,31 @@ export type Database = {
           round_events?: NonNullable<Json>
           rounds_solved?: number
           total_misses?: number
+          visitor_id?: string
+        }
+        Relationships: []
+      }
+      daily_runs: {
+        Row: {
+          id: string
+          puzzle_number: number
+          started_at: string
+          user_id: string | null
+          visitor_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          puzzle_number: number
+          started_at?: string
+          user_id?: string | null
+          visitor_id: string
+        }
+        Update: {
+          id?: string
+          puzzle_number?: number
+          started_at?: string
+          user_id?: string | null
           visitor_id?: string
         }
         Relationships: []
@@ -1280,6 +1308,20 @@ export type Database = {
         }[]
       }
       daily_season_start: { Args: { p_puzzle_number: number }; Returns: string }
+      daily_ticket_reject_reason: {
+        Args: {
+          p_elapsed_ms: number
+          p_puzzle_number: number
+          p_rounds_solved: number
+          p_run_id: string
+          p_visitor: string
+        }
+        Returns: string
+      }
+      daily_ticket_required: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       delete_account_data: {
         Args: { p_email: string; p_user_id: string }
         Returns: number
@@ -1611,6 +1653,7 @@ export type Database = {
           p_puzzle_number: number
           p_round_events: Json
           p_rounds_solved: number
+          p_run_id?: string
           p_study_level?: string
           p_total_misses: number
           p_visitor_id: string
@@ -1643,6 +1686,10 @@ export type Database = {
       set_reminder_consent: {
         Args: { p_consented: boolean; p_source?: string }
         Returns: boolean
+      }
+      start_daily_run: {
+        Args: { p_puzzle_number: number; p_visitor_id: string }
+        Returns: string
       }
       start_solo_game: {
         Args: { p_visitor_id: string }
