@@ -838,16 +838,12 @@ export const ActionButton: React.FC<{
   const text = label ?? s.label;
   // Press and hover, the same feel as a card (GameCard): a press sinks the
   // button (smaller, a touch darker) and springs back on release; a mouse
-  // hover lifts it (a little bigger, soft shadow under it).
+  // hover lifts it (a little bigger, no shadow).
   const reduceMotion = useReducedMotion();
   const press = useMotionValue(0);
   const hover = useMotionValue(0);
   const btnScale = useTransform(() => (1 - BTN_PRESS_SCALE * press.get()) * (1 + BTN_HOVER_SCALE * hover.get()));
   const btnFilter = useTransform(press, (p) => (p > 0.001 ? `brightness(${1 - 0.08 * p})` : "none"));
-  // The hover shadow drops away as the button is pressed down onto the table.
-  const lift = useTransform(() => hover.get() * (1 - press.get()));
-  const btnShadow = useTransform(lift, (l) =>
-    l > 0.001 ? `0px ${10 * l}px ${14 * l}px rgba(0,0,0,${0.16 * l})` : "none");
   const pressTo = (v: number) => {
     if (reduceMotion) return;
     animate(press, v, v ? BTN_PRESS_DOWN : BTN_PRESS_UP);
@@ -877,7 +873,6 @@ export const ActionButton: React.FC<{
         all: "unset", cursor: isDisabled ? "not-allowed" : "pointer",
         scale: btnScale,
         filter: btnFilter,
-        boxShadow: btnShadow,
         WebkitTapHighlightColor: "transparent",
         touchAction: "manipulation",
         flex: "1 1 0", minWidth: 0, alignSelf: "stretch", background: s.bg, color: s.text,
