@@ -987,8 +987,8 @@ All colors MUST be HSL.
    The same feel as a game card (GameCard) and the Play button (ActionButton):
    - Touch (phone, tablet): a press sinks the button (a little smaller and
      darker) and it springs back on release.
-   - Mouse (desktop): hover lifts it (a little bigger, soft shadow under it);
-     a click sinks it the same way, and the shadow drops away.
+   - Mouse (desktop): hover lifts it (a little bigger, no shadow);
+     a click sinks it the same way.
    Applies to every <button>, [role="button"] and anything with .ww-press.
    Opt out with .ww-no-press (GameCard and ActionButton run their own).
 
@@ -1002,11 +1002,10 @@ All colors MUST be HSL.
   --ww-lift-press: 0.96;      /* card PRESS_SCALE 0.04 */
   --ww-lift-hover: 1.02;      /* card HOVER_SCALE 0.02 */
   --ww-lift-dim: brightness(0.92);
-  --ww-lift-shadow: 0px 10px 14px rgba(0, 0, 0, 0.16);
   /* Rest and hover: springy settle (stands in for the card's release spring). */
-  --ww-lift-t-rest: scale 320ms cubic-bezier(0.34, 1.5, 0.64, 1), filter 200ms ease-out, box-shadow 180ms cubic-bezier(0.33, 0, 0.2, 1);
+  --ww-lift-t-rest: scale 320ms cubic-bezier(0.34, 1.5, 0.64, 1), filter 200ms ease-out;
   /* Press: quick sink, 80 ms like the card. */
-  --ww-lift-t-press: scale 80ms cubic-bezier(0.33, 0, 0.2, 1), filter 80ms cubic-bezier(0.33, 0, 0.2, 1), box-shadow 80ms cubic-bezier(0.33, 0, 0.2, 1);
+  --ww-lift-t-press: scale 80ms cubic-bezier(0.33, 0, 0.2, 1), filter 80ms cubic-bezier(0.33, 0, 0.2, 1);
 }
 
 button:not(.ww-no-press),
@@ -1039,14 +1038,12 @@ button:not(.ww-no-press):not(:disabled):not([aria-disabled="true"]):active,
   [role="button"]:not(.ww-no-press):not([aria-disabled="true"]):hover,
   .ww-press:not(:disabled):not([aria-disabled="true"]):hover {
     scale: var(--ww-lift-hover);
-    box-shadow: var(--ww-lift-shadow);
   }
   button:not(.ww-no-press):not(:disabled):not([aria-disabled="true"]):active,
   [role="button"]:not(.ww-no-press):not([aria-disabled="true"]):active,
   .ww-press:not(:disabled):not([aria-disabled="true"]):active {
     scale: var(--ww-lift-press);
     filter: var(--ww-lift-dim);
-    box-shadow: none;
   }
 }
 
