@@ -146,6 +146,13 @@ export const MOTION = {
   slow: "400ms ease-in-out",
 } as const;
 
+/**
+ * Transition for button surfaces. Inline styles beat the stylesheet, so this
+ * carries the shared press and lift (src/index.css, --ww-lift-t) next to the
+ * background fade. The fallback keeps the fade on .ww-no-press buttons.
+ */
+export const BUTTON_TRANSITION = `background ${MOTION.fast}, var(--ww-lift-t, scale 0s)`;
+
 export const THEME_SWATCHES = [
   { color: COLORS.red, label: "Red" },
   { color: COLORS.blue, label: "Blue" },
@@ -399,7 +406,7 @@ export function buttonStyle(
     opacity: 1,
     textDecoration: "none",
     whiteSpace: "nowrap",
-    transition: `background ${MOTION.fast}`,
+    transition: BUTTON_TRANSITION,
     ["--ww-button-hover" as string]: opts.disabled ? bg : selected ? COLORS.inkMuted : p.bgHover,
   };
 }
@@ -423,7 +430,7 @@ export function iconButtonStyle(
     border: p.border,
     borderRadius: RADIUS.sm,
     cursor: "pointer",
-    transition: `background ${MOTION.fast}`,
+    transition: BUTTON_TRANSITION,
   };
 }
 

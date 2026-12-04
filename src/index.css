@@ -983,38 +983,88 @@ All colors MUST be HSL.
   .ww-grid-option[data-selected="true"] { transform: none; }
 }
 
-/* ── Mobile press feedback: uniform 100% → 95% scale + darker surface ──
-   Applied to every button by default, plus any element opting in with
-   .ww-press (links, tiles, custom tap targets). Opt out with .ww-no-press. */
+/* ── Press and lift on every button ──────────────────────────────────────
+   The same feel as a game card (GameCard) and the Play button (ActionButton):
+   - Touch (phone, tablet): a press sinks the button (a little smaller and
+     darker) and it springs back on release.
+   - Mouse (desktop): hover lifts it (a little bigger, soft shadow under it);
+     a click sinks it the same way, and the shadow drops away.
+   Applies to every <button>, [role="button"] and anything with .ww-press.
+   Opt out with .ww-no-press (GameCard and ActionButton run their own).
+
+   Uses the standalone `scale` property, never `transform`, so a button that
+   is positioned with a transform keeps its place.
+
+   Inline transitions win over this sheet, so buttonStyle()/iconButtonStyle()
+   (src/lib/tokens.ts) add var(--ww-lift-t) to their own transition. Each state
+   sets that variable, which gives a quick press down and a springy release. */
+:root {
+  --ww-lift-press: 0.96;      /* card PRESS_SCALE 0.04 */
+  --ww-lift-hover: 1.02;      /* card HOVER_SCALE 0.02 */
+  --ww-lift-dim: brightness(0.92);
+  --ww-lift-shadow: 0px 10px 14px rgba(0, 0, 0, 0.16);
+  /* Rest and hover: springy settle (stands in for the card's release spring). */
+  --ww-lift-t-rest: scale 320ms cubic-bezier(0.34, 1.5, 0.64, 1), filter 200ms ease-out, box-shadow 180ms cubic-bezier(0.33, 0, 0.2, 1);
+  /* Press: quick sink, 80 ms like the card. */
+  --ww-lift-t-press: scale 80ms cubic-bezier(0.33, 0, 0.2, 1), filter 80ms cubic-bezier(0.33, 0, 0.2, 1), box-shadow 80ms cubic-bezier(0.33, 0, 0.2, 1);
+}
+
+button:not(.ww-no-press),
+[role="button"]:not(.ww-no-press),
+.ww-press {
+  --ww-lift-t: var(--ww-lift-t-rest);
+  transition: background-color 150ms ease-out, background 150ms ease-out, color 150ms ease-out, border-color 150ms ease-out, var(--ww-lift-t);
+  -webkit-tap-highlight-color: transparent;
+}
+button:not(.ww-no-press):not(:disabled):not([aria-disabled="true"]):active,
+[role="button"]:not(.ww-no-press):not([aria-disabled="true"]):active,
+.ww-press:active {
+  --ww-lift-t: var(--ww-lift-t-press);
+}
+
+/* Touch: press only. */
 @media (hover: none) and (pointer: coarse) {
-  button:not(.ww-no-press),
-  [role="button"]:not(.ww-no-press),
-  .ww-press {
-    transition: transform 200ms ease, filter 200ms ease;
-    -webkit-tap-highlight-color: transparent;
-  }
   button:not(.ww-no-press):not(:disabled):not([aria-disabled="true"]):active,
   [role="button"]:not(.ww-no-press):not([aria-disabled="true"]):active,
   .ww-press:active {
-    transform: scale(0.95);
-    filter: brightness(0.86);
+    scale: var(--ww-lift-press);
+    filter: var(--ww-lift-dim);
   }
 }
 
-/* Programmatic form of the press treatment above: same values, no pointer
-   involved. Used by the How to Play PEEK visual so it presses like the real
-   button does. */
+/* Mouse: hover lift, then press. Toggles, checkboxes, radios and tabs only
+   press, since a lifting switch reads oddly. */
+@media (hover: hover) and (pointer: fine) {
+  button:not(.ww-no-press):not(:disabled):not([aria-disabled="true"]):not([role="switch"]):not([role="checkbox"]):not([role="radio"]):not([role="tab"]):hover,
+  [role="button"]:not(.ww-no-press):not([aria-disabled="true"]):hover,
+  .ww-press:not(:disabled):not([aria-disabled="true"]):hover {
+    scale: var(--ww-lift-hover);
+    box-shadow: var(--ww-lift-shadow);
+  }
+  button:not(.ww-no-press):not(:disabled):not([aria-disabled="true"]):active,
+  [role="button"]:not(.ww-no-press):not([aria-disabled="true"]):active,
+  .ww-press:not(:disabled):not([aria-disabled="true"]):active {
+    scale: var(--ww-lift-press);
+    filter: var(--ww-lift-dim);
+    box-shadow: none;
+  }
+}
+
+/* Programmatic form of the touch press: same values, no pointer involved.
+   Used by the How to Play visuals so they press like the real button does. */
 .ww-press-on {
-  transition: transform 200ms ease, filter 200ms ease;
-  transform: scale(0.95);
-  filter: brightness(0.86);
+  transition: var(--ww-lift-t-press);
+  scale: var(--ww-lift-press);
+  filter: var(--ww-lift-dim);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  button:active,
-  [role="button"]:active,
-  .ww-press:active { transform: none; }
-  .ww-press-on { transform: none; }
+  button:not(.ww-no-press),
+  [role="button"]:not(.ww-no-press),
+  .ww-press,
+  .ww-press-on {
+    scale: none !important;
+  }
 }
 
 /* ---------------------------------------------------------------------------
@@ -1248,12 +1298,11 @@ All colors MUST be HSL.
 }
 
 /* Press feedback on every landing control */
-.ww-landing-shell a,
-.ww-landing-shell button {
+/* Buttons use the shared press and lift above; links keep this light press. */
+.ww-landing-shell a {
   transition: transform 120ms ease;
 }
-.ww-landing-shell a:active,
-.ww-landing-shell button:active {
+.ww-landing-shell a:active {
   transform: scale(0.98);
 }
 

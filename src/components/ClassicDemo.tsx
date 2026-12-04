@@ -87,6 +87,7 @@ import {
   buttonStyle,
   panelStyle,
   textStyle,
+  BUTTON_TRANSITION,
 } from "@/lib/tokens";
 
 /* ------------------------------------------------------------------ *
@@ -1108,7 +1109,7 @@ const ClassicDemo: React.FC<ClassicDemoProps> = ({
                   background: i <= step ? COLORS.ink : "transparent",
                   border: BORDER.standard,
                   boxSizing: "border-box",
-                  transition: `background ${MOTION.fast}`,
+                  transition: BUTTON_TRANSITION,
                 }}
               />
             ))}
