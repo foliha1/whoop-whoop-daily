@@ -20,6 +20,7 @@ export type Database = {
           email: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -37,6 +38,7 @@ export type Database = {
           created_at: string
           visitor_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           visitor_id: string
@@ -56,6 +58,7 @@ export type Database = {
           room_code: string | null
           visitor_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           event_type: string
@@ -88,6 +91,7 @@ export type Database = {
           table_name: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           bytes?: number
           created_at?: string
@@ -121,6 +125,7 @@ export type Database = {
           created_at: string
           normalized_name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           normalized_name: string
@@ -140,6 +145,7 @@ export type Database = {
           player_seat: number
           room_id: string
         }
+        ComputedFields: never
         Insert: {
           claim_window: number
           created_at?: string
@@ -185,7 +191,7 @@ export type Database = {
           room_code: string | null
           rounds_played: number
           seat_identities: Json | null
-          seats: Json
+          seats: NonNullable<Json>
           solo_player_correct: number | null
           solo_player_wrong: number | null
           solo_victory_ms: number | null
@@ -194,6 +200,7 @@ export type Database = {
           verified: boolean
           wrong_claims: number
         }
+        ComputedFields: never
         Insert: {
           app_version?: string
           correct_claims?: number
@@ -212,7 +219,7 @@ export type Database = {
           room_code?: string | null
           rounds_played?: number
           seat_identities?: Json | null
-          seats?: Json
+          seats?: NonNullable<Json>
           solo_player_correct?: number | null
           solo_player_wrong?: number | null
           solo_victory_ms?: number | null
@@ -239,7 +246,7 @@ export type Database = {
           room_code?: string | null
           rounds_played?: number
           seat_identities?: Json | null
-          seats?: Json
+          seats?: NonNullable<Json>
           solo_player_correct?: number | null
           solo_player_wrong?: number | null
           solo_victory_ms?: number | null
@@ -267,6 +274,7 @@ export type Database = {
           total_ms: number | null
           window_ms: number | null
         }
+        ComputedFields: never
         Insert: {
           browser: string
           created_at?: string
@@ -312,6 +320,7 @@ export type Database = {
           utm_source: string | null
           visitor_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           event: string
@@ -344,6 +353,7 @@ export type Database = {
           user_id: string | null
           visitor_id: string
         }
+        ComputedFields: never
         Insert: {
           display_name: string
           email?: string | null
@@ -380,6 +390,7 @@ export type Database = {
           id: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -405,14 +416,14 @@ export type Database = {
           peek_used: boolean
           puzzle_date: string
           puzzle_number: number
-          round_events: Json
+          round_events: NonNullable<Json>
           rounds_solved: number
-          run_id: string | null
           study_level: string
           total_misses: number
           user_id: string | null
           visitor_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           elapsed_ms?: number
@@ -421,9 +432,8 @@ export type Database = {
           peek_used?: boolean
           puzzle_date: string
           puzzle_number: number
-          round_events?: Json
+          round_events?: NonNullable<Json>
           rounds_solved?: number
-          run_id?: string | null
           study_level?: string
           total_misses?: number
           user_id?: string | null
@@ -437,9 +447,8 @@ export type Database = {
           peek_used?: boolean
           puzzle_date?: string
           puzzle_number?: number
-          round_events?: Json
+          round_events?: NonNullable<Json>
           rounds_solved?: number
-          run_id?: string | null
           study_level?: string
           total_misses?: number
           user_id?: string | null
@@ -456,11 +465,12 @@ export type Database = {
           peek_used: boolean
           puzzle_date: string
           puzzle_number: number
-          round_events: Json
+          round_events: NonNullable<Json>
           rounds_solved: number
           total_misses: number
           visitor_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           elapsed_ms?: number
@@ -469,7 +479,7 @@ export type Database = {
           peek_used?: boolean
           puzzle_date: string
           puzzle_number: number
-          round_events?: Json
+          round_events?: NonNullable<Json>
           rounds_solved?: number
           total_misses?: number
           visitor_id: string
@@ -482,7 +492,7 @@ export type Database = {
           peek_used?: boolean
           puzzle_date?: string
           puzzle_number?: number
-          round_events?: Json
+          round_events?: NonNullable<Json>
           rounds_solved?: number
           total_misses?: number
           visitor_id?: string
@@ -498,6 +508,7 @@ export type Database = {
           synced_to_ac: boolean
           visitor_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -527,6 +538,7 @@ export type Database = {
           status: string
           template_name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           error_message?: string | null
@@ -559,6 +571,7 @@ export type Database = {
           transactional_email_ttl_minutes: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           auth_email_ttl_minutes?: number
           batch_size?: number
@@ -587,6 +600,7 @@ export type Database = {
           token: string
           used_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -610,6 +624,7 @@ export type Database = {
           subscribed_at: string
           visitor_id: string
         }
+        ComputedFields: never
         Insert: {
           email: string
           snapshot_at?: string
@@ -630,6 +645,7 @@ export type Database = {
           user_id: string
           visitor_id: string
         }
+        ComputedFields: never
         Insert: {
           linked_at?: string
           user_id: string
@@ -649,6 +665,7 @@ export type Database = {
           room_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           room_code: string
@@ -670,6 +687,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           display_name: string
@@ -693,6 +711,7 @@ export type Database = {
           source: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           consented: boolean
           created_at?: string
@@ -722,6 +741,7 @@ export type Database = {
           user_id: string | null
           visitor_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           display_name?: string | null
@@ -765,6 +785,7 @@ export type Database = {
           user_id: string | null
           visitor_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           display_name?: string | null
@@ -809,6 +830,7 @@ export type Database = {
           room_code: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           host_key?: string | null
@@ -837,6 +859,7 @@ export type Database = {
           user_id: string | null
           visitor_id: string | null
         }
+        ComputedFields: never
         Insert: {
           finished_at?: string | null
           id?: string
@@ -865,6 +888,7 @@ export type Database = {
           seeded_at: string | null
           source: string
         }
+        ComputedFields: never
         Insert: {
           ac_status: string
           completed_at?: string | null
@@ -897,6 +921,7 @@ export type Database = {
           metadata: Json | null
           reason: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -922,6 +947,7 @@ export type Database = {
           key: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           bucket: string
           count?: number
@@ -953,7 +979,7 @@ export type Database = {
           visitors: number
         }[]
       }
-      admin_backup_status: { Args: never; Returns: Json }
+      admin_backup_status: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_classic: {
         Args: { p_from: string; p_to: string }
         Returns: {
@@ -981,7 +1007,7 @@ export type Database = {
           surface: string
         }[]
       }
-      admin_contact_totals: { Args: never; Returns: Json }
+      admin_contact_totals: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_difficulty: {
         Args: { p_from: string; p_to: string }
         Returns: {
@@ -993,13 +1019,13 @@ export type Database = {
         }[]
       }
       admin_easter_eggs: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           found: number
         }[]
       }
       admin_export_contacts: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           daily_reminders: boolean
           email: string
@@ -1010,7 +1036,7 @@ export type Database = {
         }[]
       }
       admin_export_subscribers: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           created_at: string
           email: string
@@ -1057,7 +1083,7 @@ export type Database = {
         }[]
       }
       admin_hidden_visitors: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           visitor_id: string
         }[]
@@ -1073,7 +1099,7 @@ export type Database = {
         }[]
       }
       admin_next_day_return: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           base_puzzle: number
           email_base: number
@@ -1105,7 +1131,7 @@ export type Database = {
         }[]
       }
       admin_retention_split: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           d1_base: number
           d1_returned: number
@@ -1153,7 +1179,7 @@ export type Database = {
         }
       }
       admin_subscribers: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           source: string
           synced: number
@@ -1174,7 +1200,10 @@ export type Database = {
         }[]
       }
       caller_visitor: { Args: { p_visitor_id: string }; Returns: string }
-      can_preview_umbrella: { Args: never; Returns: boolean }
+      can_preview_umbrella: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       classic_ranked_seats: { Args: { p_seats: Json }; Returns: Json }
       classic_result_reject_reason: {
         Args: {
@@ -1256,7 +1285,10 @@ export type Database = {
         Returns: number
       }
       display_name_allowed: { Args: { p_name: string }; Returns: boolean }
-      gen_daily_group_code: { Args: never; Returns: string }
+      gen_daily_group_code: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       get_daily_event_counts: {
         Args: { p_days?: number }
         Returns: {
@@ -1353,8 +1385,14 @@ export type Database = {
           puzzle_number: number
         }[]
       }
-      get_player_match_stats: { Args: never; Returns: Json }
-      get_reminder_status: { Args: never; Returns: boolean }
+      get_player_match_stats: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      get_reminder_status: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       get_room_by_code: {
         Args: { p_code: string; p_visitor_id: string }
         Returns: {
@@ -1390,14 +1428,14 @@ export type Database = {
         }[]
       }
       get_whoop_points_population: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           active_total: number
           players: number
           tier: string
         }[]
       }
-      is_admin: { Args: never; Returns: boolean }
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       join_daily_group: {
         Args: { p_code: string; p_display_name: string; p_visitor_id: string }
         Returns: {
@@ -1469,9 +1507,12 @@ export type Database = {
         Returns: number
       }
       normalized_display_name: { Args: { p_name: string }; Returns: string }
-      public_daily_player_count: { Args: never; Returns: number }
+      public_daily_player_count: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       public_preorder_proof: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           dailies: number
           games: number
@@ -1496,7 +1537,7 @@ export type Database = {
         }
         Returns: boolean
       }
-      request_ip: { Args: never; Returns: string }
+      request_ip: { Args: Record<PropertyKey, never>; Returns: string }
       resolve_display_name: { Args: { p_candidate: string }; Returns: string }
       rl_hit: {
         Args: { p_bucket: string; p_key: string; p_max: number }
@@ -1570,7 +1611,6 @@ export type Database = {
           p_puzzle_number: number
           p_round_events: Json
           p_rounds_solved: number
-          p_run_id?: string
           p_study_level?: string
           p_total_misses: number
           p_visitor_id: string
@@ -1598,15 +1638,11 @@ export type Database = {
         }
         Returns: boolean
       }
-      session_email: { Args: never; Returns: string }
+      session_email: { Args: Record<PropertyKey, never>; Returns: string }
       set_my_display_name: { Args: { p_display_name: string }; Returns: string }
       set_reminder_consent: {
         Args: { p_consented: boolean; p_source?: string }
         Returns: boolean
-      }
-      start_daily_run: {
-        Args: { p_puzzle_number: number; p_visitor_id: string }
-        Returns: string
       }
       start_solo_game: {
         Args: { p_visitor_id: string }
@@ -1653,7 +1689,7 @@ export type Database = {
         Args: { p_days: number; p_total: number }
         Returns: number
       }
-      whoop_points_config: { Args: never; Returns: Json }
+      whoop_points_config: { Args: Record<PropertyKey, never>; Returns: Json }
       whoop_points_first_try: {
         Args: {
           p_round_events: Json
@@ -1690,7 +1726,7 @@ export type Database = {
         Returns: number
       }
       whoop_points_rows: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           game_points: number
           identity: string
