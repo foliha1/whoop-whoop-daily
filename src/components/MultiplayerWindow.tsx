@@ -21,6 +21,7 @@ import {
   panelStyle,
   CONTROL_H,
   TOUCH_MIN,
+  BUTTON_TRANSITION,
 } from "@/lib/tokens";
 
 import { AppButton } from "@/components/ui/AppButton";
@@ -2082,7 +2083,7 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
       gap: SPACE[4],
       cursor: busy ? "default" : "pointer",
       color: fg,
-      transition: `background ${MOTION.fast}`,
+      transition: BUTTON_TRANSITION,
     });
     const nextDaily = formatNextDaily(now);
     const playModeLabelStyle = (color: string): React.CSSProperties => ({

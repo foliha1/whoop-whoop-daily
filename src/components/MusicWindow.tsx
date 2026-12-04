@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import { ChevronDown, SkipBack, SkipForward, Volume2, VolumeX } from "lucide-react";
-import { COLORS, BORDER, RADIUS, MOTION, FONT_FAMILY, SPACE, TEXT, SHADOW } from "@/lib/tokens";
+import { COLORS, BORDER, RADIUS, MOTION, BUTTON_TRANSITION, FONT_FAMILY, SPACE, TEXT, SHADOW } from "@/lib/tokens";
 import { PLAYLISTS, Playlist } from "@/lib/playlists";
 import { useIsMobile } from "@/hooks/use-mobile";
 
@@ -328,7 +328,7 @@ const MusicWindow: React.FC = () => {
             alignItems: "center",
             justifyContent: "center",
             cursor: "pointer",
-            transition: `background ${MOTION.fast}`,
+            transition: BUTTON_TRANSITION,
             boxShadow: !playing ? "inset 0 2px 0 rgba(0,0,0,0.2)" : "none",
           }}
         >
@@ -356,7 +356,7 @@ const MusicWindow: React.FC = () => {
             justifyContent: "center",
             cursor: "pointer",
             gap: SPACE[3],
-            transition: `background ${MOTION.fast}`,
+            transition: BUTTON_TRANSITION,
             boxShadow: playing ? "inset 0 2px 0 rgba(0,0,0,0.2)" : "none",
           }}
         >
@@ -375,7 +375,7 @@ const MusicWindow: React.FC = () => {
             border: BORDER.standard,
             borderRadius: RADIUS.md,
             display: "flex", alignItems: "center", justifyContent: "center",
-            cursor: "pointer", transition: `background ${MOTION.fast}`,
+            cursor: "pointer", transition: BUTTON_TRANSITION,
           }}
         >
           <SkipBack size={22} color={COLORS.ink} />
@@ -392,7 +392,7 @@ const MusicWindow: React.FC = () => {
             border: BORDER.standard,
             borderRadius: RADIUS.md,
             display: "flex", alignItems: "center", justifyContent: "center",
-            cursor: "pointer", transition: `background ${MOTION.fast}`,
+            cursor: "pointer", transition: BUTTON_TRANSITION,
           }}
         >
           <SkipForward size={22} color={COLORS.ink} />
@@ -481,7 +481,7 @@ const MusicWindow: React.FC = () => {
                 color: COLORS.ink,
                 padding: `${SPACE[1]}px ${SPACE[2]}px`,
                 borderRadius: RADIUS.sm,
-                transition: `background ${MOTION.fast}`,
+                transition: BUTTON_TRANSITION,
                 whiteSpace: "nowrap",
               }}
               onMouseEnter={(e) => { e.currentTarget.style.background = COLORS.panelMutedHover; }}
@@ -522,7 +522,7 @@ const MusicWindow: React.FC = () => {
                       color: COLORS.ink,
                       cursor: "pointer",
                       textAlign: "left",
-                      transition: `background ${MOTION.fast}`,
+                      transition: BUTTON_TRANSITION,
                     }}
                     onMouseEnter={(e) => { if (pl.id !== currentPlaylist.id) e.currentTarget.style.background = COLORS.panelMutedHover; }}
                     onMouseLeave={(e) => { if (pl.id !== currentPlaylist.id) e.currentTarget.style.background = "transparent"; }}
