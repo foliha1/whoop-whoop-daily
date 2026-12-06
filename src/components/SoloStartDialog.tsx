@@ -2,16 +2,24 @@ import React from "react";
 import { createPortal } from "react-dom";
 import felixPortrait from "@/assets/felix-portrait-red.svg.asset.json";
 import { DAILY_SCREEN_FADE_MS } from "@/lib/animationTiming";
-import { COLORS, SPACE, buttonStyle, panelStyle, textStyle } from "@/lib/tokens";
+import { BORDER, BUTTON_PALETTE, COLORS, SPACE, buttonStyle, panelStyle, textStyle, type ButtonVariant } from "@/lib/tokens";
 import { BOT_LEVEL_ORDER, type BotLevel } from "@/lib/whoopBrain";
 import { SOLO_LEVEL_LABEL } from "@/lib/soloLevel";
 
 /** One line per mood, in FELIX's own voice. */
 const LEVEL_LINE: Record<BotLevel, string> = {
   easy: "Here for a good time. Go easy on me.",
-  normal: "Fair and square. May the best memory win.",
+  normal: "May the best memory win.",
   hard: "Three espressos in. I don't miss.",
 };
+/** Each mood wears a brand colour: Chill blue, Classic orange, Wired red.
+ *  Rows stay quiet with coloured pips; the pick and Play Solo! fill with it. */
+const LEVEL_BUTTON: Record<BotLevel, ButtonVariant> = {
+  easy: "secondary",
+  normal: "accent",
+  hard: "primary",
+};
+
 /** Sharpness pips: 1, 2 or 3 of 3 filled. */
 const LEVEL_PIPS: Record<BotLevel, number> = { easy: 1, normal: 2, hard: 3 };
 
@@ -19,7 +27,7 @@ const FOCUSABLE = '[data-testid="solo-level"], [data-testid="solo-start"], [data
 
 /**
  * Solo's start card: which mood of FELIX you play (Chill / Classic / Wired =
- * easy / normal / hard), then Play!.
+ * easy / normal / hard), then Play Solo!.
  * Shown before the first roll of every Solo game (rematches too), so the level
  * can never change mid-game. Same modal pattern as the Daily start dialog.
  */
@@ -119,7 +127,9 @@ const SoloStartDialog: React.FC<{
         >
           {BOT_LEVEL_ORDER.map((key) => {
             const active = level === key;
-            const ink = active ? COLORS.surface : COLORS.ink;
+            const tone = BUTTON_PALETTE[LEVEL_BUTTON[key]];
+            const ink = active ? tone.fg : COLORS.ink;
+            const pipInk = active ? tone.fg : tone.bg;
             return (
               <button
                 key={key}
@@ -132,7 +142,11 @@ const SoloStartDialog: React.FC<{
                 onClick={() => onPick(key)}
                 className="ww-press"
                 style={{
-                  ...buttonStyle("quiet", "lg", { mobile, fullWidth: true, selected: active }),
+                  ...buttonStyle("quiet", "lg", { mobile, fullWidth: true }),
+                  background: active ? tone.bg : COLORS.surface,
+                  color: ink,
+                  ["--ww-button-hover" as string]: active ? tone.bg : COLORS.surface,
+                  border: BORDER.heavy,
                   flexDirection: "column",
                   alignItems: "stretch",
                   justifyContent: "center",
@@ -154,8 +168,8 @@ const SoloStartDialog: React.FC<{
                           width: 10,
                           height: 10,
                           borderRadius: "50%",
-                          border: `2px solid ${ink}`,
-                          background: i <= LEVEL_PIPS[key] ? ink : "transparent",
+                          border: `2px solid ${pipInk}`,
+                          background: i <= LEVEL_PIPS[key] ? pipInk : "transparent",
                           boxSizing: "border-box",
                         }}
                       />
@@ -166,7 +180,7 @@ const SoloStartDialog: React.FC<{
                   style={{
                     ...textStyle("caption", mobile),
                     color: "inherit",
-                    opacity: active ? 0.85 : 0.7,
+                    opacity: active ? 0.9 : 0.7,
                     whiteSpace: "normal",
                     width: "100%",
                   }}
@@ -186,9 +200,9 @@ const SoloStartDialog: React.FC<{
             disabled={exiting}
             onClick={start}
             className="ww-press"
-            style={{ ...buttonStyle("primary", "lg", { mobile, fullWidth: true, disabled: exiting }), width: "100%" }}
+            style={{ ...buttonStyle(LEVEL_BUTTON[level], "lg", { mobile, fullWidth: true, disabled: exiting }), width: "100%" }}
           >
-            Play!
+            Play Solo!
           </button>
           <button
             type="button"
