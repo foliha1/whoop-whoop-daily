@@ -26,7 +26,7 @@ const authCode = (data: { token: string | null; new_token: string | null }): str
   data.token ?? data.new_token ?? ''
 
 // Template mapping for preview mode
-const EMAIL_TEMPLATES: Record<string, React.ComponentType<any>> = {
+const EMAIL_TEMPLATES: Record<string, React.ComponentType<never>> = {
   signup: SignupEmail,
   invite: InviteEmail,
   magiclink: MagicLinkEmail,

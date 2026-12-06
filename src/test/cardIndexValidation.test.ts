@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { isLiveCardIdx } from "@/hooks/useGameState";
 
-const s = { grid: [{}, null, {}] } as any;
+const s = { grid: [{}, null, {}] } as unknown as Parameters<typeof isLiveCardIdx>[0];
 
 describe("card index validation", () => {
   it("accepts a filled in-range slot", () => expect(isLiveCardIdx(s, 0)).toBe(true));

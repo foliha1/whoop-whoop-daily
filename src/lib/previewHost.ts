@@ -29,3 +29,12 @@ export function debugQueryOn(
 ): boolean {
   return new URLSearchParams(search).get("debug") === "1" && debugAllowedHost(hostname);
 }
+
+/** Debug URL flag (?debug=1), previews and local development only. Read live so it cannot be stale. */
+export function debugFlagOn(): boolean {
+  try {
+    return debugQueryOn(window.location.search, window.location.hostname);
+  } catch {
+    return false;
+  }
+}

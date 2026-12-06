@@ -116,7 +116,6 @@ const DailyRoundIntro: React.FC<DailyRoundIntroProps> = ({
     if (!visibleRef.current) return;
     const raf = requestAnimationFrame(() => setFading(true));
     return () => cancelAnimationFrame(raf);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active, roundIndex]);
 
   useEffect(() => {

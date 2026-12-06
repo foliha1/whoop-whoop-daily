@@ -195,7 +195,7 @@ const GameCard = ({
 
 
   let outerTransform = "";
-  let outerTransition = "transform 0.4s ease, opacity 0.4s ease";
+  const outerTransition = "transform 0.4s ease, opacity 0.4s ease";
   let outerOpacity = 1;
 
   if (shrinking) {

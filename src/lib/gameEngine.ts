@@ -11,15 +11,9 @@ import {
   WRONG_SETTLE_TOTAL_MS,
 } from "@/lib/animationTiming";
 import { createRng, type Rng } from "@/lib/rng";
-import { debugQueryOn } from "@/lib/previewHost";
+import { debugFlagOn } from "@/lib/previewHost";
 export type MessageType = "info" | "success" | "error" | "warning";
 
-export const OPPONENT_TUNING = {
-  reactionMinMs: 2500,
-  reactionMaxMs: 5500,
-  confidenceThreshold: 0.55,
-  thinkDelayMs: 1400,
-} as const;
 export const REVEAL_MS = 2000;
 /** v6.7: a turn is two flips. Same card may not be flipped twice per turn. */
 export const FLIPS_PER_TURN = 2;
@@ -59,7 +53,7 @@ export function getDieCount(): number {
   return 1;
 }
 
-function cardsMatchOnAttribute(a: Card, b: Card, attr: string): boolean {
+export function cardsMatchOnAttribute(a: Card, b: Card, attr: string): boolean {
   switch (attr) {
     case "SHAPE": return a.shape === b.shape;
     case "NUMBER": return a.number === b.number;
@@ -68,7 +62,7 @@ function cardsMatchOnAttribute(a: Card, b: Card, attr: string): boolean {
   }
 }
 
-function cardsMatchRule(a: Card, b: Card, rule: string[]): boolean {
+export function cardsMatchRule(a: Card, b: Card, rule: string[]): boolean {
   return rule.every((attr) => cardsMatchOnAttribute(a, b, attr));
 }
 
@@ -277,16 +271,6 @@ export type Action =
   | { type: "DEBUG_DRAIN_DECK" }
   | { type: "DEBUG_FORCE_END_GAME" }
   | { type: "SET_MESSAGE"; message: string; messageType: MessageType };
-
-// Debug URL flag (?debug=1), previews and local development only. Read live
-// so it cannot be stale.
-export function debugFlagOn(): boolean {
-  try {
-    return debugQueryOn(window.location.search, window.location.hostname);
-  } catch {
-    return false;
-  }
-}
 
 export function initialState(slotCount: number, opts: InitOptions = {}): State {
   const seatCount = opts.seatCount ?? 2;

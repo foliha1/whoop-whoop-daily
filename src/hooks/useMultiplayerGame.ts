@@ -105,7 +105,7 @@ export function useMultiplayerHost(opts: {
   const effectiveEndGameDisconnected = endGameDisconnectedSeats ?? disconnectedSeats;
   const seatCount = Math.max(2, seatMap.length);
   const names = useMemo(() => (seatMap.length ? seatMap.map((e) => e.display_name) : ["Host", "Joiner"]), [seatMap]);
-  const g = useGameState(gridSize, { seatCount, botSeats: [], names });
+  const g = useGameState(gridSize, { seatCount, names });
 
   // ---- settle scheduler ----
   // When the reducer enters SETTLING, hold the board for the length of the
@@ -454,7 +454,6 @@ export function useMultiplayerHost(opts: {
       }
     };
     return onBroadcast(handler);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [enabled, channel, onBroadcast, g.dispatch, commitAndRoll, rejectDuringRoll, hostVisitorId, doSend, deadlines, sendRollCommitCatchUp]);
 
   // Listen for authoritative claim grants from the arbiter edge function.

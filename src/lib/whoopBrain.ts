@@ -15,6 +15,7 @@ import {
   NUMBERS,
   COLOR_NAMES,
 } from "@/cardData";
+import { cardsMatchRule } from "@/lib/gameEngine";
 
 // Difficulty constants — tuned as a set, and only after the correctness bug in
 // the solo claim scheduler was fixed (WHOOP's reaction timer used to be
@@ -47,23 +48,6 @@ export interface Brain {
 
 export function createBrain(): Brain {
   return { entries: new Map() };
-}
-
-function cardsMatchOnAttribute(a: Card, b: Card, attr: string): boolean {
-  switch (attr) {
-    case "SHAPE":
-      return a.shape === b.shape;
-    case "NUMBER":
-      return a.number === b.number;
-    case "COLOR":
-      return a.color === b.color;
-    default:
-      return false;
-  }
-}
-
-function cardsMatchRule(a: Card, b: Card, rule: string[]): boolean {
-  return rule.every((attr) => cardsMatchOnAttribute(a, b, attr));
 }
 
 function pickDifferent<T>(pool: readonly T[], current: T, rng: () => number): T {

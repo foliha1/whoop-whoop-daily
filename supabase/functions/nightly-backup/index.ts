@@ -35,8 +35,7 @@ function utcDate(d = new Date()): string {
   return d.toISOString().slice(0, 10);
 }
 
-// deno-lint-ignore no-explicit-any
-type Client = any;
+type Client = ReturnType<typeof createClient>;
 
 /** Reads one table in pages and returns the JSONL body plus the row count. */
 async function dumpTable(
