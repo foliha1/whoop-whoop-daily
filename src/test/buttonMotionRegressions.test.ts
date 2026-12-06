@@ -21,7 +21,7 @@ describe("button and motion regressions", () => {
   });
 
   it("uses only the outer Daily result entrance for the score block", () => {
-    const daily = read("pages/DailyPage.tsx");
+    const daily = read("components/daily/DailyResultCard.tsx");
     const score = read("components/WhoopPointsChange.tsx");
     expect(daily).toContain("animate={false}");
     expect(score).toContain('className={animate ? "daily-intro" : undefined}');

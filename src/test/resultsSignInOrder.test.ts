@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 // Guards the Daily results order: Share lives in the score panel, the
 // save-your-score box follows, and Done lives inside FELIX's Solo panel.
 // None of these actions may be trapped inside the sign-in-only box.
-const src = readFileSync(resolve(__dirname, "../pages/DailyPage.tsx"), "utf8");
+const src = readFileSync(resolve(__dirname, "../components/daily/DailyResultCard.tsx"), "utf8");
 
 describe("Daily results sign-in placement", () => {
   const boxOpen = src.indexOf("{emailCaptureOpen && (");
