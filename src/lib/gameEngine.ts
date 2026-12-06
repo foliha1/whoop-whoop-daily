@@ -14,12 +14,6 @@ import { createRng, type Rng } from "@/lib/rng";
 import { debugQueryOn } from "@/lib/previewHost";
 export type MessageType = "info" | "success" | "error" | "warning";
 
-export const OPPONENT_TUNING = {
-  reactionMinMs: 2500,
-  reactionMaxMs: 5500,
-  confidenceThreshold: 0.55,
-  thinkDelayMs: 1400,
-} as const;
 export const REVEAL_MS = 2000;
 /** v6.7: a turn is two flips. Same card may not be flipped twice per turn. */
 export const FLIPS_PER_TURN = 2;

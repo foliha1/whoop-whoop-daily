@@ -1,9 +1,8 @@
 // ============================================================================
 // useSoloGame — drives a local 2-seat game against WHOOP
 //
-// Wraps useGameState with `botSeats: []` so the built-in bot scheduler stays
-// dormant, then drives seat 1 (WHOOP) externally via the pure whoopBrain
-// module. Exposes the same shape MultiplayerGameView needs: a PublicState,
+// Wraps useGameState, then drives seat 1 (WHOOP) externally via the pure
+// whoopBrain module. Exposes the same shape MultiplayerGameView needs: a PublicState,
 // an onIntent handler, and a transient event stream.
 // ============================================================================
 
@@ -71,7 +70,6 @@ export function useSoloGame(gridSize: "3x2" | "3x3" = "3x3"): UseSoloGameResult 
   ], [playerName, opponentName]);
   const g = useGameState(gridSize, {
     seatCount: 2,
-    botSeats: [],
     names: [playerName, opponentName],
   });
   const { state, dispatch, doRollDice } = g;

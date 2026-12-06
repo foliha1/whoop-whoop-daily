@@ -1,12 +1,10 @@
 import { useReducer, useCallback, useRef, useEffect, useMemo } from "react";
 import type { Card } from "@/cardData";
-import { createOpponentMemory, OpponentMemory } from "@/lib/opponentMemory";
 import { ROTATION_CLAIM_WINDOW_MS, CLAIM_ABANDON_MS } from "@/lib/animationTiming";
 import { DeadlineQueue } from "@/lib/hostDeadlines";
 import { ROLL_HERO_MS } from "@/lib/multiplayer";
 import { computeSafetySwap, rngOf } from "@/lib/rolls";
 import {
-  OPPONENT_TUNING,
   REVEAL_MS,
   computeRule,
   defaultNames,
@@ -28,7 +26,6 @@ export * from "@/lib/gameEngine";
 
 export interface UseGameStateOptions {
   seatCount?: number;
-  botSeats?: number[];
   names?: string[];
   /** Optional reproducible seed (daily puzzle). Omitted = Math.random. */
   seed?: string;
@@ -40,16 +37,10 @@ export function useGameState(
 ) {
   const slotCount = gridSize === "3x3" ? 9 : 6;
   const seatCount = opts.seatCount ?? 2;
-  const botSeats = opts.botSeats ?? [1];
   const names = opts.names ?? defaultNames(seatCount);
-  const botSeatSet = useMemo(() => new Set(botSeats), [botSeats.join(",")]);
-  const humanSeat = useMemo(() => {
-    for (let i = 0; i < seatCount; i++) if (!botSeatSet.has(i)) return i;
-    return 0;
-  }, [seatCount, botSeatSet]);
-  // The scheduling bot seat (single-bot memory scheduler preserves today's
-  // behaviour verbatim at N=2, botSeats=[1]). Multi-bot memory is out of scope.
-  const schedulerBot = botSeats.length > 0 ? botSeats[0] : -1;
+  // Every seat is driven from outside the hook (Solo's bot is src/lib/whoopBrain.ts),
+  // so the local human is always seat 0.
+  const humanSeat = 0;
 
   const [state, dispatch] = useReducer(
     reducer,
@@ -69,17 +60,7 @@ export function useGameState(
   useEffect(() => () => deadlines.clearAll(), [deadlines]);
   const nextToken = () => ++tokenRef.current;
 
-  const memoryRef = useRef<OpponentMemory | null>(null);
-  if (botSeats.length > 0 && memoryRef.current === null) {
-    memoryRef.current = createOpponentMemory();
-  }
-  const prevPeekingRef = useRef<number | null>(null);
-  const prevGridRef = useRef<(Card | null)[]>(state.grid);
   const peekTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const oppDelayRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const oppRevealRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const oppClaimTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const oppClaimResolveRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const rollIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const rollTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const rollSettleRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -134,8 +115,6 @@ export function useGameState(
     const key = `${slotCount}:${seatCount}`;
     if (initKeyRef.current === key) return;
     initKeyRef.current = key;
-    memoryRef.current?.reset();
-    prevPeekingRef.current = null;
     dispatch({ type: "INIT", slotCount, seatCount, names, seed: opts.seed });
   }, [slotCount, seatCount, names, opts.seed]);
 
@@ -186,17 +165,6 @@ export function useGameState(
 
   const doRollDice = runRollAnimation;
 
-  // Bot auto-roll
-  useEffect(() => {
-    if (state.phase !== "AWAITING_ROLL") return;
-    if (!botSeatSet.has(state.roller)) return;
-    if (state.rolling) return;
-    const t = setTimeout(() => {
-      runRollAnimation();
-    }, OPPONENT_TUNING.thinkDelayMs);
-    return () => clearTimeout(t);
-  }, [state.phase, state.roller, state.rolling, runRollAnimation, botSeatSet]);
-
   const peekCard = useCallback((index: number) => {
     const s = stateRef.current;
     if (s.phase !== "FLIPPING") return;
@@ -223,46 +191,6 @@ export function useGameState(
     dispatch({ type: "SKIP_TICK" });
   }, [state.phase, state.flipper, state.inFlight, state.disconnected, state.grid, state.wrongBy]);
 
-  // Bot auto-flip
-  const inFlightNullMarker = state.inFlight === null;
-  useEffect(() => {
-    if (state.phase !== "FLIPPING") return;
-    if (!botSeatSet.has(state.flipper)) return;
-    if (!inFlightNullMarker) return;
-    const botSeat = state.flipper;
-    if (oppDelayRef.current) clearTimeout(oppDelayRef.current);
-    oppDelayRef.current = setTimeout(() => {
-      oppDelayRef.current = null;
-      const s = stateRef.current;
-      if (s.phase !== "FLIPPING" || s.flipper !== botSeat || s.inFlight) return;
-      const candidates = s.grid
-        .map((c, i) => (c !== null && !s.wrongBy[botSeat].has(i) ? i : -1))
-        .filter((i) => i !== -1);
-      if (candidates.length === 0) {
-        dispatch({ type: "SKIP_TICK" });
-        return;
-      }
-      const unknown = candidates.filter(
-        (i) => memoryRef.current?.recall(i) == null
-      );
-      const pool = unknown.length > 0 ? unknown : candidates;
-      const pick = pool[Math.floor(Math.random() * pool.length)];
-      const token = nextToken();
-      dispatch({ type: "FLIP_START", by: botSeat, idx: pick, token });
-      if (oppRevealRef.current) clearTimeout(oppRevealRef.current);
-      oppRevealRef.current = setTimeout(() => {
-        oppRevealRef.current = null;
-        dispatch({ type: "FLIP_COMPLETE", token });
-      }, REVEAL_MS);
-    }, OPPONENT_TUNING.thinkDelayMs);
-    return () => {
-      if (oppDelayRef.current) {
-        clearTimeout(oppDelayRef.current);
-        oppDelayRef.current = null;
-      }
-    };
-  }, [state.phase, state.flipper, inFlightNullMarker, botSeatSet]);
-
   const enterClaimMode = useCallback(() => {
     const s = stateRef.current;
     if (s.phase === "CLAIM_SELECTING" || s.phase === "CLAIM_RESOLVING") return;
@@ -283,24 +211,6 @@ export function useGameState(
   const resolveMatch = useCallback(() => {
     dispatch({ type: "PLAYER_RESOLVE_MATCH", by: humanSeat });
   }, [humanSeat]);
-
-  const opponentClaim = useCallback((a: number, b: number) => {
-    const s = stateRef.current;
-    if (s.phase !== "FLIPPING") return;
-    if (schedulerBot < 0) return;
-    if (a === b) return;
-    if (s.grid[a] === null || s.grid[b] === null) return;
-    if (s.wrongBy[schedulerBot].has(a) || s.wrongBy[schedulerBot].has(b)) return;
-    const token = nextToken();
-    dispatch({ type: "CLAIM_START", by: schedulerBot, a, b, token });
-    if (oppClaimResolveRef.current) clearTimeout(oppClaimResolveRef.current);
-    oppClaimResolveRef.current = setTimeout(() => {
-      oppClaimResolveRef.current = null;
-      dispatch({ type: "CLAIM_RESOLVE", token });
-    }, 1600);
-  }, [schedulerBot]);
-
-  const resolveOpponentClaim = useCallback(() => {}, []);
 
   // v6.5: Last Call removed. Retained as a no-op so the retiring
   // GameWindow.tsx keeps compiling until it is removed.
@@ -333,67 +243,6 @@ export function useGameState(
     const swapped = computeSafetySwap(grid, deck, rngOf(state));
     dispatch({ type: "SAFETY_SWAP", grid: swapped.grid, deck: swapped.deck });
   }, [state.grid, state.deck, state.phase, state.rolling]);
-
-  // Bot memory — only if any bot seat exists
-  useEffect(() => {
-    if (!memoryRef.current) return;
-    const prev = prevGridRef.current;
-    for (let i = 0; i < state.grid.length; i++) {
-      const pc = prev[i] ?? null;
-      const cc = state.grid[i] ?? null;
-      if ((pc?.id ?? null) !== (cc?.id ?? null)) {
-        memoryRef.current.forget(i);
-      }
-    }
-    prevGridRef.current = state.grid;
-  }, [state.grid]);
-
-  useEffect(() => {
-    if (!memoryRef.current) return;
-    if (schedulerBot < 0) return;
-    const prev = prevPeekingRef.current;
-    prevPeekingRef.current = state.peekingCard;
-    if (prev === null || state.peekingCard !== null) return;
-    const card = state.grid[prev];
-    memoryRef.current.decayAll();
-    if (card) memoryRef.current.observe(prev, card);
-
-    if (state.phase !== "FLIPPING" || state.inFlight) return;
-    const excluded = new Set<number>(state.wrongBy[schedulerBot]);
-    state.grid.forEach((c, i) => { if (c === null) excluded.add(i); });
-    const best = memoryRef.current.bestPair(state.rule, excluded);
-    if (!best || best.confidence < OPPONENT_TUNING.confidenceThreshold) return;
-    const span = OPPONENT_TUNING.reactionMaxMs - OPPONENT_TUNING.reactionMinMs;
-    const t = Math.max(
-      0,
-      Math.min(
-        1,
-        (best.confidence - OPPONENT_TUNING.confidenceThreshold) /
-          (2 - OPPONENT_TUNING.confidenceThreshold)
-      )
-    );
-    const delay = OPPONENT_TUNING.reactionMaxMs - t * span;
-    if (oppClaimTimerRef.current) clearTimeout(oppClaimTimerRef.current);
-    oppClaimTimerRef.current = setTimeout(() => {
-      oppClaimTimerRef.current = null;
-      opponentClaim(best.a, best.b);
-    }, delay);
-  }, [state.peekingCard, state.grid, state.phase, state.inFlight, state.wrongBy, state.rule, opponentClaim, schedulerBot]);
-
-  useEffect(() => {
-    if (oppClaimTimerRef.current) {
-      clearTimeout(oppClaimTimerRef.current);
-      oppClaimTimerRef.current = null;
-    }
-  }, [state.roundNum, state.phase]);
-
-  const opponentClaimingValue = useMemo(
-    () =>
-      state.inFlight?.kind === "claim" && botSeatSet.has(state.inFlight.by)
-        ? { indices: [state.inFlight.a, state.inFlight.b] as [number, number] }
-        : null,
-    [state.inFlight, botSeatSet]
-  );
 
   const wrongCardsUnion = useMemo(() => {
     const u = new Set<number>();
@@ -434,9 +283,7 @@ export function useGameState(
     removeMatchedFromGrid,
     resolveMatch,
     doRollDice,
-    opponentClaiming: opponentClaimingValue,
-    opponentClaim,
-    resolveOpponentClaim,
+    opponentClaiming: null as { indices: [number, number] } | null,
     rollPhase: state.phase === "AWAITING_ROLL",
     rollDice,
     lastCall: false as boolean,
