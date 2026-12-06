@@ -36,7 +36,10 @@ import {
   pickReactionDelay,
   POST_ROLL_BUFFER_MS,
   type Brain,
+  BOT_LEVELS,
+  type BotLevel,
 } from "@/lib/whoopBrain";
+import { getSoloLevel, setSoloLevel } from "@/lib/soloLevel";
 
 const WHOOP_SEAT = 1;
 const HUMAN_SEAT = 0;
@@ -57,6 +60,9 @@ export interface UseSoloGameResult {
   rollCommit: RollCommitPayload | null;
   statsSettleBy: number | null;
   statsSettleToken: number;
+  /** FELIX's difficulty. Changeable only before the first roll of a game. */
+  level: BotLevel;
+  setLevel: (level: BotLevel) => void;
 }
 
 export function useSoloGame(gridSize: "3x2" | "3x3" = "3x3"): UseSoloGameResult {
@@ -90,6 +96,15 @@ export function useSoloGame(gridSize: "3x2" | "3x3" = "3x3"): UseSoloGameResult 
 
 
   const brainRef = useRef<Brain>(createBrain());
+  // Difficulty: read through a ref so the 200ms claim scheduler and the
+  // observation effects always use the current level without re-arming.
+  const [level, setLevelState] = useState<BotLevel>(getSoloLevel);
+  const tuningRef = useRef(BOT_LEVELS[level]);
+  tuningRef.current = BOT_LEVELS[level];
+  const setLevel = useCallback((next: BotLevel) => {
+    setSoloLevel(next);
+    setLevelState(next);
+  }, []);
   const tokenRef = useRef(1);
   const nextToken = () => ++tokenRef.current;
 
@@ -137,8 +152,8 @@ export function useSoloGame(gridSize: "3x2" | "3x3" = "3x3"): UseSoloGameResult 
     if (prev !== null && state.peekingCard === null) {
       const card = state.grid[prev];
       if (card) {
-        brainRef.current = decay(brainRef.current);
-        brainRef.current = observe(brainRef.current, prev, card);
+        brainRef.current = decay(brainRef.current, tuningRef.current);
+        brainRef.current = observe(brainRef.current, prev, card, Math.random, tuningRef.current);
       }
     }
   }, [state.peekingCard, state.grid]);
@@ -272,7 +287,7 @@ export function useSoloGame(gridSize: "3x2" | "3x3" = "3x3"): UseSoloGameResult 
       s.grid.forEach((c, i) => {
         if (c === null) excluded.add(i);
       });
-      const best = findClaim(brainRef.current, s.rule, excluded);
+      const best = findClaim(brainRef.current, s.rule, excluded, tuningRef.current.threshold);
       if (!best) {
         fireAtRef.current = null;
         return;
@@ -280,7 +295,7 @@ export function useSoloGame(gridSize: "3x2" | "3x3" = "3x3"): UseSoloGameResult 
       // Start reacting as soon as the pair is believed, even mid-animation.
       if (fireAtRef.current === null) {
         fireAtRef.current = Math.max(
-          Date.now() + pickReactionDelay(),
+          Date.now() + pickReactionDelay(Math.random, tuningRef.current),
           postRollClaimAtRef.current,
         );
         return;
@@ -309,7 +324,7 @@ export function useSoloGame(gridSize: "3x2" | "3x3" = "3x3"): UseSoloGameResult 
     seenSettleRef.current = state.settleToken;
     for (const idx of state.selectedCards) {
       const card = state.grid[idx];
-      if (card) brainRef.current = observe(brainRef.current, idx, card);
+      if (card) brainRef.current = observe(brainRef.current, idx, card, Math.random, tuningRef.current);
     }
   }, [state.phase, state.settleKind, state.settleToken, state.selectedCards, state.grid]);
 
@@ -388,5 +403,7 @@ export function useSoloGame(gridSize: "3x2" | "3x3" = "3x3"): UseSoloGameResult 
     rollCommit,
     statsSettleBy: state.settleBy,
     statsSettleToken: state.settleToken,
+    level,
+    setLevel,
   };
 }

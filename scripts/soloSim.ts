@@ -25,7 +25,8 @@ import {
   findClaim,
   pickFlipTarget,
   pickReactionDelay,
-  CONFIDENCE_THRESHOLD,
+  BOT_LEVELS,
+  isBotLevel,
   type Brain,
 } from "@/lib/whoopBrain";
 import type { Card } from "@/cardData";
@@ -36,11 +37,15 @@ const REVEAL_MS = 2000;
 const WHOOP_ROLL_DELAY_MS = 1200;
 const WHOOP_FLIP_DELAY_MS = 1400;
 
+// LEVEL=easy|normal|hard picks FELIX's tuning (default normal).
+const LEVEL = isBotLevel(process.env.LEVEL) ? process.env.LEVEL : "normal";
+const TUNING = BOT_LEVELS[LEVEL];
+
 // human probe pacing
 const R_MIN = Number(process.env.R_MIN ?? 1500);
 const R_MAX = Number(process.env.R_MAX ?? 3400);
 const reactionDelay = (rng: () => number) =>
-  process.env.R_MIN ? R_MIN + rng() * (R_MAX - R_MIN) : pickReactionDelay(rng);
+  process.env.R_MIN ? R_MIN + rng() * (R_MAX - R_MIN) : pickReactionDelay(rng, TUNING);
 const HUMAN_ROLL_MS = 900;
 const HUMAN_FLIP_MS = 1200;
 const HUMAN_REACTION_MS = 1100;
@@ -160,8 +165,8 @@ export function playGame(seedRandom: () => number, stats: Stats): void {
       if (p !== null && state.peekingCard === null) {
         const card = state.grid[p];
         if (card) {
-          brain = decay(brain);
-          brain = observe(brain, p, card, seedRandom);
+          brain = decay(brain, TUNING);
+          brain = observe(brain, p, card, seedRandom, TUNING);
           stats.obs++;
           if (process.env.TRACE) console.log(`t=${clock.now} OBSERVE ${p} size=${brain.entries.size} round=${state.roundNum} rule=${state.rule}`);
         }
@@ -198,7 +203,7 @@ export function playGame(seedRandom: () => number, stats: Stats): void {
       for (const idx of state.selectedCards) {
         const c = state.grid[idx];
         if (c) {
-          brain = observe(brain, idx, c, seedRandom);
+          brain = observe(brain, idx, c, seedRandom, TUNING);
           humanSeen.set(idx, c);
         }
       }
@@ -344,7 +349,7 @@ export function playGame(seedRandom: () => number, stats: Stats): void {
       s.grid.forEach((c, i) => {
         if (c === null) excluded.add(i);
       });
-      const best = findClaim(brain, s.rule, excluded);
+      const best = findClaim(brain, s.rule, excluded, TUNING.threshold);
       if (!best) {
         stats.noPairFound++;
         fireAt = null;
@@ -420,7 +425,7 @@ export function playGame(seedRandom: () => number, stats: Stats): void {
       lastRound = state.roundNum;
       let n = 0;
       for (const [, m] of brain.entries)
-        if (m.confidence > CONFIDENCE_THRESHOLD) n++;
+        if (m.confidence > TUNING.threshold) n++;
       stats.confAtRoundEnd.push(n);
       stats.brainSizeAtRoundEnd.push(brain.entries.size);
     }

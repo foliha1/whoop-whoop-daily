@@ -36,6 +36,45 @@ export const REACTION_MIN_MS = 600;
 export const POST_ROLL_BUFFER_MS = 1800;
 export const REACTION_MAX_MS = 1400;
 
+/**
+ * Solo difficulty. "normal" is exactly the tuning above (the FELIX players
+ * have met so far). Easy and Hard move every knob together so the levels feel
+ * different in kind, not just speed: Easy reacts slowly, forgets fast and
+ * misremembers often; Hard reacts at quick-human speed and rarely slips.
+ * Measured with scripts/soloSim.ts (1,000 games each, LEVEL=easy|normal|hard),
+ * FELIX's win rate against two probes:
+ *   competent (5-position memory, 85% accurate)  easy 0.6%   normal 32%  hard 68%
+ *   casual    (3-position memory, 70% accurate)  easy 29%    normal 81%  hard 94%
+ * Easy also calls wrong about twice as often as Normal against a casual player
+ * (1.45 vs 0.75 mistaken calls a game), so FELIX visibly slips up.
+ */
+export type BotLevel = "easy" | "normal" | "hard";
+export const BOT_LEVEL_ORDER: readonly BotLevel[] = ["easy", "normal", "hard"];
+
+export interface BotTuning {
+  decayRate: number;
+  corruptChance: number;
+  threshold: number;
+  reactionMinMs: number;
+  reactionMaxMs: number;
+}
+
+export const BOT_LEVELS: Record<BotLevel, BotTuning> = {
+  easy: { decayRate: 0.92, corruptChance: 0.3, threshold: 0.65, reactionMinMs: 1100, reactionMaxMs: 2400 },
+  normal: {
+    decayRate: DECAY_RATE,
+    corruptChance: CORRUPT_CHANCE,
+    threshold: CONFIDENCE_THRESHOLD,
+    reactionMinMs: REACTION_MIN_MS,
+    reactionMaxMs: REACTION_MAX_MS,
+  },
+  hard: { decayRate: 0.98, corruptChance: 0.1, threshold: 0.5, reactionMinMs: 520, reactionMaxMs: 1200 },
+};
+
+export function isBotLevel(v: unknown): v is BotLevel {
+  return v === "easy" || v === "normal" || v === "hard";
+}
+
 
 export interface Memory {
   card: Card;
@@ -85,8 +124,9 @@ export function observe(
   position: number,
   card: Card,
   rng: () => number = Math.random,
+  tuning: BotTuning = BOT_LEVELS.normal,
 ): Brain {
-  const stored = rng() < CORRUPT_CHANCE ? corruptCard(card, rng) : card;
+  const stored = rng() < tuning.corruptChance ? corruptCard(card, rng) : card;
   const entries = new Map(brain.entries);
   entries.set(position, { card: stored, confidence: 1 });
   return { entries };
@@ -101,10 +141,10 @@ export function forget(brain: Brain, position: number): Brain {
 }
 
 /** Multiply every stored confidence by DECAY_RATE. Called once per flip observed. */
-export function decay(brain: Brain): Brain {
+export function decay(brain: Brain, tuning: BotTuning = BOT_LEVELS.normal): Brain {
   const entries = new Map<number, Memory>();
   for (const [k, v] of brain.entries) {
-    entries.set(k, { card: v.card, confidence: v.confidence * DECAY_RATE });
+    entries.set(k, { card: v.card, confidence: v.confidence * tuning.decayRate });
   }
   return { entries };
 }
@@ -164,6 +204,9 @@ export function pickFlipTarget(
 }
 
 /** Random reaction delay before WHOOP fires a claim. */
-export function pickReactionDelay(rng: () => number = Math.random): number {
-  return REACTION_MIN_MS + rng() * (REACTION_MAX_MS - REACTION_MIN_MS);
+export function pickReactionDelay(
+  rng: () => number = Math.random,
+  tuning: BotTuning = BOT_LEVELS.normal,
+): number {
+  return tuning.reactionMinMs + rng() * (tuning.reactionMaxMs - tuning.reactionMinMs);
 }
