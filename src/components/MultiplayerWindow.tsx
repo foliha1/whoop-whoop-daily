@@ -1,28 +1,10 @@
 import LaunchAnnouncement, { shouldShowLaunchNote } from "@/components/LaunchAnnouncement";
 import { dailyTitle } from "@/lib/daily100";
 import React, { useEffect, useState, useCallback, useMemo, useRef } from "react";
-import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
-import { usePortalHost } from "@/hooks/usePortalHost";
 import { toast } from "sonner";
 import AutoFitText from "@/components/AutoFitText";
-import {
-  RAW,
-  COLORS,
-  SPACE,
-  BORDER,
-  RADIUS,
-  MOTION,
-  textStyle,
-  TEXT,
-  FONT_FAMILY,
-  FONT_WEIGHT,
-  buttonStyle,
-  panelStyle,
-  CONTROL_H,
-  TOUCH_MIN,
-  BUTTON_TRANSITION,
-} from "@/lib/tokens";
+import { RAW, COLORS, SPACE, BORDER, RADIUS, MOTION, textStyle, FONT_FAMILY, FONT_WEIGHT, buttonStyle, panelStyle, CONTROL_H, TOUCH_MIN, BUTTON_TRANSITION } from "@/lib/tokens";
 
 import { AppButton } from "@/components/ui/AppButton";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -47,259 +29,56 @@ import { hasCompletedAnyDaily, homeSignupEligible } from "@/lib/homeSignup";
 import { useSubscriberStatus } from "@/hooks/useSubscriberStatus";
 import { useDailyStreakState } from "@/hooks/useDailyStreak";
 import { useRoomPresence } from "@/hooks/useRoomPresence";
-import {
-  ACTIVE_TABLE_KEY,
-  hostLiveness,
-  registerSeatsWithRetry,
-  skippableSeats,
-  tableUrl,
-  isClassicPath,
-  TABLE_RETURN_PATH_KEY,
-} from "@/lib/classicReliability";
+import { ACTIVE_TABLE_KEY, hostLiveness, registerSeatsWithRetry, skippableSeats } from "@/lib/classicReliability";
 
-// Keep the table in the URL (and remember it for this tab) so a reload
-// returns to the same table. replaceState: the back button isn't polluted.
-// Leaving (or never joining) keeps the player where they were: Home stays
-// Home, so a reload after "Back" doesn't jump to /classic.html.
-function rememberTable(code: string | null) {
-  try {
-    const here = window.location.pathname;
-    let leavePath = here;
-    if (code) {
-      if (!isClassicPath(here)) sessionStorage.setItem(TABLE_RETURN_PATH_KEY, here);
-    } else {
-      if (isClassicPath(here)) leavePath = sessionStorage.getItem(TABLE_RETURN_PATH_KEY) ?? "/classic.html";
-      sessionStorage.removeItem(TABLE_RETURN_PATH_KEY);
-    }
-    window.history.replaceState(window.history.state, "", tableUrl(window.location.search, code, leavePath));
-    if (code) sessionStorage.setItem(ACTIVE_TABLE_KEY, code.toUpperCase());
-    else sessionStorage.removeItem(ACTIVE_TABLE_KEY);
-  } catch { /* non-fatal */ }
-}
-import { useMultiplayerHost, useMultiplayerJoiner, useTransientEvents, type SeatMapEntry } from "@/hooks/useMultiplayerGame";
-import { useHeartbeatSender, useHeartbeatMonitor } from "@/hooks/useHeartbeat";
-import { useTableServer } from "@/hooks/useTableServer";
-import { hostUsesTableServer, type TableState } from "@/lib/tableServer";
-import { serverNow } from "@/hooks/useServerClock";
-import { setTimingTableMode } from "@/lib/classicTiming";
-import DailyFrame from "@/components/DailyFrame";
-import { GAME_COLUMN_MAX_W, GAME_SIDE_PAD } from "@/lib/layout";
-import DailyLogoLockup, { lockupStills } from "@/components/DailyLogoLockup";
-import spookLightLogo from "@/assets/spook/spook-logo-light.svg?url";
-import spookNightLogo from "@/assets/spook/spook-logo-night.svg?url";
-import { SPOOK_AT_LOAD } from "@/lib/skin";
-import { SNOW_AT_LOAD } from "@/lib/snowSkin";
-import { useThemeMode } from "@/lib/nightMode";
-import EntryReveal from "@/components/EntryReveal";
-import { PATTERN_URL } from "@/components/DailyShapeRule";
-import { useEntryReady } from "@/hooks/useEntryReady";
-
-/**
- * What the entry screen must have decoded before it appears: the logo still
- * it actually shows, in the current theme only, plus the pattern strip.
- * (It used to wait on both themes of the Classic lockup, which Home never
- * shows, so the logo on screen wasn't part of the wait.)
- */
-const entryAssetsFor = (variant: "plain" | "classic", night: boolean): readonly string[] => {
-  if (SPOOK_AT_LOAD) return [night ? spookNightLogo : spookLightLogo, PATTERN_URL];
-  const [still, cream] = lockupStills(variant);
-  return [night ? cream : still, PATTERN_URL];
-};
 
 import SettingsSheet from "@/components/SettingsSheet";
 import { BarChart3, HelpCircle, Settings as SettingsIcon } from "lucide-react";
 import { useViewportHeight, compressionFactor, lerpCompress } from "@/hooks/useViewportHeight";
 import { preloadGameArt } from "@/lib/preloadArt";
-import { useSoloGame } from "@/hooks/useSoloGame";
 import { useClassicResultRecorder } from "@/hooks/useClassicResultRecorder";
 import { rememberHostedTable } from "@/lib/playerStats";
 
 import { hasSeenClassicDemo } from "@/lib/classicDemoSeen";
 import { afterFirstContent } from "@/lib/deferredWork";
 
-// The game board and both How to Play flows load on demand, so Home paints
-// without them. They are fetched once Home has painted (see the prefetch in
-// MultiplayerWindow), so a tap on Solo or How to Play rarely waits.
-const loadGameView = () => import("@/components/MultiplayerGameView");
-const loadClassicDemo = () => import("@/components/ClassicDemo");
-const loadDailyHowTo = () => import("@/components/DailyHowToSteps");
-const MultiplayerGameView = React.lazy(loadGameView);
-const ClassicDemo = React.lazy(loadClassicDemo);
-const DailyHowToSteps = React.lazy(loadDailyHowTo);
 import HowToChooser from "@/components/HowToChooser";
 import DailyLegalFooter from "@/components/DailyLegalFooter";
 
 
-/**
- * Fits an entry screen's column into the frame without scrolling. The column is
- * measured at its natural size and, when it is taller than the space between
- * the pattern strips, uniformly scaled down from the top. This is the same
- * "measure then scale" approach the board uses for cards, and it keeps the
- * entry screens whole at 390x520 instead of clipping them.
- */
-const FitColumn: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const boxRef = useRef<HTMLDivElement | null>(null);
-  const innerRef = useRef<HTMLDivElement | null>(null);
-  const [scale, setScale] = useState(1);
-
-  useEffect(() => {
-    const box = boxRef.current;
-    const inner = innerRef.current;
-    if (!box || !inner) return;
-    const measure = () => {
-      const avail = box.clientHeight;
-      const natural = inner.scrollHeight;
-      if (!avail || !natural) return;
-      setScale(Math.min(1, avail / natural));
-    };
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(box);
-    ro.observe(inner);
-    return () => ro.disconnect();
-  }, [children]);
-
-  return (
-    <div
-      ref={boxRef}
-      style={{ width: "100%", flex: "1 1 auto", minHeight: 0, display: "flex", justifyContent: "center" }}
-    >
-      <div
-        ref={innerRef}
-        style={{
-          width: "100%",
-          transform: scale < 1 ? `scale(${scale})` : undefined,
-          transformOrigin: "center center",
-          alignSelf: "center",
-        }}
-      >
-        {children}
-      </div>
-    </div>
-  );
-};
-
-/**
- * The in-game column. Multiplayer has no site header any more, so the 420px
- * cap and the desktop safe-area padding that used to live on the page wrapper
- * live here, around the board only.
- */
-/**
- * Table server pause: fewer than two players are present, so the board is
- * frozen until someone comes back. Names who we are waiting for and how long
- * before the game ends.
- */
-const TablePausedNotice: React.FC<{ state: TableState; mobile: boolean }> = ({ state, mobile }) => {
-  const [, tick] = useState(0);
-  useEffect(() => {
-    const t = window.setInterval(() => tick((n) => n + 1), 500);
-    return () => window.clearInterval(t);
-  }, []);
-  const names = state.waitingFor
-    .map((seat) => state.seatMap.find((e) => e.seat === seat)?.display_name)
-    .filter((n): n is string => !!n);
-  const who = names.length ? names.join(" and ") : "a player";
-  const left = state.pauseEndsAt ? Math.max(0, Math.ceil((state.pauseEndsAt - serverNow()) / 1000)) : null;
-  return (
-    <div
-      role="status"
-      aria-live="polite"
-      style={{
-        position: "absolute",
-        top: SPACE[8],
-        left: "50%",
-        transform: "translateX(-50%)",
-        zIndex: 50,
-        padding: `${SPACE[4]}px ${SPACE[8]}px`,
-        borderRadius: RADIUS.sm,
-        ...panelStyle("panel", 8),
-        ...textStyle("control", mobile),
-        fontStyle: "italic",
-        color: COLORS.ink,
-        pointerEvents: "none",
-        whiteSpace: "nowrap",
-      }}
-    >
-      Waiting for {who}…{left !== null ? ` ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}` : ""}
-    </div>
-  );
-};
-
-const GameShell: React.FC<{ mobile: boolean; children: React.ReactNode }> = ({ mobile, children }) => (
-  <div
-    style={{
-      width: "100%",
-      maxWidth: 420,
-      height: "var(--ww-vh)",
-      margin: "0 auto",
-      padding: mobile
-        ? 0
-        : "calc(8px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left))",
-      boxSizing: "border-box",
-      display: "flex",
-      flexDirection: "column",
-      overflow: "hidden",
-    }}
-  >
-    <React.Suspense fallback={null}>{children}</React.Suspense>
-  </div>
-);
-
-const SoloView: React.FC<{ onLeave: () => void; mobile: boolean }> = ({ onLeave, mobile }) => {
-  // Every digital game is 3x3. Grid expansion stays a physical-game concept.
-  const solo = useSoloGame(FIXED_GRID);
-  // Record the finished solo game. Read-only: no dispatch, no reducer change.
-  useClassicResultRecorder({
-    snapshot: {
-      phase: solo.publicState.phase,
-      settleKind: solo.publicState.settleKind,
-      settleBy: solo.statsSettleBy,
-      settleToken: solo.statsSettleToken,
-      scores: solo.publicState.scores,
-      names: solo.publicState.seatMap.map((e) => e.display_name),
-      roundNum: solo.publicState.roundNum,
-      gameId: solo.gameId,
-      messageType: solo.publicState.messageType,
-    },
-    isSolo: true,
-    enabled: true,
-    visitorId: getVisitorId(),
-  });
-
-  return (
-    <GameShell mobile={mobile}>
-    <MultiplayerGameView
-      publicState={solo.publicState}
-      mySeat={solo.mySeat}
-      events={solo.events}
-      rollCommit={solo.rollCommit}
-      onIntent={solo.onIntent}
-      onLeave={onLeave}
-      mobile={mobile}
-      roomId={solo.roomId}
-      visitorId={solo.visitorId}
-      isHost={true}
-      soloMode={true}
-      soloLevel={solo.level}
-      onSoloLevel={solo.setLevel}
-    />
-    </GameShell>
-  );
-};
-
 import { toPublicState } from "@/lib/publicState";
-import {
-  createRoom,
-  findRoomByCode,
-  isValidRoomCode,
-  ROOM_CODE_ALPHABET,
-  ROOM_CODE_LENGTH,
-  type RoomRow,
-} from "@/lib/rooms";
+import { createRoom, findRoomByCode, isValidRoomCode, ROOM_CODE_LENGTH, type RoomRow } from "@/lib/rooms";
 
 import { startTheme, stopTheme, leaveThemeZone, unlockAudio, CLASSIC_THEME_FILE } from "@/lib/sounds";
 import { getSupabase } from "@/lib/db";
 import MaterialIcon from "@/components/MaterialIcon";
+import { useMultiplayerHost, useMultiplayerJoiner, useTransientEvents, type SeatMapEntry } from "@/hooks/useMultiplayerGame";
+import { useHeartbeatSender, useHeartbeatMonitor } from "@/hooks/useHeartbeat";
+import { useTableServer } from "@/hooks/useTableServer";
+import { hostUsesTableServer } from "@/lib/tableServer";
+import { setTimingTableMode } from "@/lib/classicTiming";
+import DailyFrame from "@/components/DailyFrame";
+import { GAME_COLUMN_MAX_W, GAME_SIDE_PAD } from "@/lib/layout";
+import DailyLogoLockup from "@/components/DailyLogoLockup";
+import spookLightLogo from "@/assets/spook/spook-logo-light.svg?url";
+import spookNightLogo from "@/assets/spook/spook-logo-night.svg?url";
+import { SPOOK_AT_LOAD } from "@/lib/skin";
+import { SNOW_AT_LOAD } from "@/lib/snowSkin";
+import { useThemeMode } from "@/lib/nightMode";
+import EntryReveal from "@/components/EntryReveal";
+import { useEntryReady } from "@/hooks/useEntryReady";
+import { rememberTable } from "@/lib/rememberTable";
+import { entryAssetsFor } from "@/lib/togetherEntryAssets";
+import { loadGameView, loadClassicDemo, loadDailyHowTo, MultiplayerGameView, ClassicDemo, DailyHowToSteps } from "@/components/together/lazyViews";
+import { FitColumn } from "@/components/together/FitColumn";
+import { TablePausedNotice, GameShell } from "@/components/together/GameShell";
+import { SoloView } from "@/components/together/SoloView";
+import { BodyPortal } from "@/components/together/BodyPortal";
+import { hoursToNextPuzzle, formatNextPuzzle, formatNextDaily, isDaytime } from "@/lib/nextDaily";
+import { FIXED_GRID, ROOM_CAPACITY, sanitizeCodeInput, type PendingAction, type View } from "@/lib/togetherWindow";
+
+// Re-exported so existing importers (tests) keep their path.
+export { hoursToNextPuzzle, formatNextPuzzle, formatNextDaily, isDaytime };
 
 
 interface MultiplayerWindowProps {
@@ -310,76 +89,6 @@ interface MultiplayerWindowProps {
   /** Umbrella root: reuse the Classic idle lobby and add the Daily destination. */
   home?: boolean;
 }
-
-const nextMidnight = (now: Date): number =>
-  new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime();
-
-export function hoursToNextPuzzle(now: Date = new Date()): number {
-  return Math.max(1, Math.ceil((nextMidnight(now) - now.getTime()) / 3_600_000));
-}
-
-export function formatNextPuzzle(now: Date = new Date()): string {
-  return `Next puzzle in ${hoursToNextPuzzle(now)}h`;
-}
-
-export function formatNextDaily(now: Date = new Date()): { visible: string; spoken: string } {
-  const minutes = Math.max(1, Math.ceil((nextMidnight(now) - now.getTime()) / 60_000));
-  if (minutes < 60) {
-    return {
-      visible: `Next Daily in ${minutes}min`,
-      spoken: `Next Daily in ${minutes} ${minutes === 1 ? "minute" : "minutes"}`,
-    };
-  }
-  const hours = Math.ceil(minutes / 60);
-  return {
-    visible: `Next Daily in ${hours}${hours === 1 ? "hr" : "hrs"}`,
-    spoken: `Next Daily in ${hours} ${hours === 1 ? "hour" : "hours"}`,
-  };
-}
-
-/** Daily tile icon clock: sun 06:00–17:59 local, moon otherwise. Independent of theme. */
-export function isDaytime(now: Date = new Date()): boolean {
-  const h = now.getHours();
-  return h >= 6 && h < 18;
-}
-
-/** The only grid the digital rules are calibrated for. */
-const FIXED_GRID = "3x3" as const;
-
-const ROOM_CAPACITY = 6;
-
-/** Renders children into a stable body-level host so position:fixed overlays
-    escape FitColumn's scaled/transformed column and cover the full screen. */
-const BodyPortal: React.FC<{ name: string; children: React.ReactNode }> = ({ name, children }) => {
-  const host = usePortalHost(name);
-  return host ? createPortal(children, host) : null;
-};
-
-type PendingAction =
-  | { kind: "create" }
-  | { kind: "join-code"; code: string }
-  | { kind: "join-link"; code: string };
-
-type View =
-  | { kind: "idle"; error?: string }
-  | { kind: "solo" }
-  | { kind: "peeps-chooser" }
-  /** Display name screen. The table-code field appears on the peeps path only. */
-  | { kind: "name-prompt"; intent: "solo" | "peeps"; action?: "create" | "join"; via?: "link"; error?: string }
-  | { kind: "host"; room: RoomRow }
-  | { kind: "joiner"; room: RoomRow }
-  | { kind: "full"; code: string }
-  | { kind: "host-left" };
-
-const sanitizeCodeInput = (raw: string): string => {
-  const upper = raw.toUpperCase();
-  let out = "";
-  for (const ch of upper) {
-    if (ROOM_CODE_ALPHABET.includes(ch)) out += ch;
-    if (out.length >= ROOM_CODE_LENGTH) break;
-  }
-  return out;
-};
 
 const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
   initialRoomCode,
