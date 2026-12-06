@@ -95,7 +95,7 @@ describe("Spook cobwebs", () => {
     // The cobweb itself is a CSS pseudo-element, so it is never in the
     // accessibility tree; these rules are what guarantee it stays decorative.
     const css = readFileSync("src/index.css", "utf8");
-    const rules = (css.match(/\[data-skin="spook"\][^{]*::before\s*\{[^}]*\}/g) ?? []).filter((rule) =>
+    const rules = (css.match(/\[data-skin="spook"\][^{]*::before\s*\{[^}]*\}/g) ?? ([] as string[])).filter((rule) =>
       rule.includes("cobweb.svg"),
     );
     expect(rules.length).toBeGreaterThan(0);
