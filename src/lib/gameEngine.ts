@@ -53,7 +53,7 @@ export function getDieCount(): number {
   return 1;
 }
 
-function cardsMatchOnAttribute(a: Card, b: Card, attr: string): boolean {
+export function cardsMatchOnAttribute(a: Card, b: Card, attr: string): boolean {
   switch (attr) {
     case "SHAPE": return a.shape === b.shape;
     case "NUMBER": return a.number === b.number;
@@ -62,7 +62,7 @@ function cardsMatchOnAttribute(a: Card, b: Card, attr: string): boolean {
   }
 }
 
-function cardsMatchRule(a: Card, b: Card, rule: string[]): boolean {
+export function cardsMatchRule(a: Card, b: Card, rule: string[]): boolean {
   return rule.every((attr) => cardsMatchOnAttribute(a, b, attr));
 }
 
