@@ -58,7 +58,7 @@ import { screenMusic } from "@/lib/screenMusic";
 import { setSpookGhostPaused } from "@/components/SpookGhost";
 import { useTogetherStatsRecorder } from "@/hooks/useTogetherStatsRecorder";
 import type { BotLevel } from "@/lib/whoopBrain";
-import SoloLevelPicker from "@/components/SoloLevelPicker";
+import SoloStartDialog from "@/components/SoloStartDialog";
 import { prefersReducedMotion, INK, PANEL, IDLE_HINT_MS, R_CARD, R_BOX, BORDER_HEAVY, SEAT_COLORS } from "@/lib/togetherViewConstants";
 import { wrongPairFromGrowth, gameOutcome, matchGhostIndices } from "@/lib/togetherView";
 import { deriveChips, type DerivedChip } from "@/lib/togetherChips";
@@ -1355,7 +1355,13 @@ const MultiplayerGameView: React.FC<Props> = ({
       }}
     >
       {showLevelPicker && soloLevel && onSoloLevel ? (
-        <SoloLevelPicker level={soloLevel} onPick={onSoloLevel} mobile={mobile} />
+        <SoloStartDialog
+          level={soloLevel}
+          onPick={onSoloLevel}
+          onStart={() => onIntent({ type: "REQUEST_ROLL" })}
+          onHome={onLeave}
+          mobile={mobile}
+        />
       ) : null}
       <div style={{
           display: "grid",

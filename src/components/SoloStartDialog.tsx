@@ -1,0 +1,203 @@
+import React from "react";
+import { createPortal } from "react-dom";
+import felixPortrait from "@/assets/felix-portrait-red.svg.asset.json";
+import { DAILY_SCREEN_FADE_MS } from "@/lib/animationTiming";
+import { COLORS, SPACE, buttonStyle, panelStyle, textStyle } from "@/lib/tokens";
+import { BOT_LEVEL_ORDER, type BotLevel } from "@/lib/whoopBrain";
+import { SOLO_LEVEL_LABEL } from "@/lib/soloLevel";
+
+/** One plain line per level, in FELIX's voice. */
+const LEVEL_LINE: Record<BotLevel, string> = {
+  easy: "Forgetful. Slips up a lot.",
+  normal: "A fair fight.",
+  hard: "Quick and sharp.",
+};
+/** Sharpness pips: 1, 2 or 3 of 3 filled. */
+const LEVEL_PIPS: Record<BotLevel, number> = { easy: 1, normal: 2, hard: 3 };
+
+const FOCUSABLE = '[data-testid="solo-level"], [data-testid="solo-start"], [data-testid="solo-start-home"]';
+
+/**
+ * Solo's start card: who you're playing, how sharp FELIX is, and Play!.
+ * Shown before the first roll of every Solo game (rematches too), so the level
+ * can never change mid-game. Same modal pattern as the Daily start dialog.
+ */
+const SoloStartDialog: React.FC<{
+  level: BotLevel;
+  onPick: (level: BotLevel) => void;
+  onStart: () => void;
+  onHome: () => void;
+  mobile?: boolean;
+}> = ({ level, onPick, onStart, onHome, mobile = false }) => {
+  const startedRef = React.useRef(false);
+  const timerRef = React.useRef<number | null>(null);
+  const [exiting, setExiting] = React.useState(false);
+
+  const start = React.useCallback(() => {
+    if (startedRef.current) return;
+    startedRef.current = true;
+    setExiting(true);
+    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
+    timerRef.current = window.setTimeout(onStart, reduced ? 0 : DAILY_SCREEN_FADE_MS);
+  }, [onStart]);
+
+  React.useEffect(() => () => {
+    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+  }, []);
+
+  // Keep keyboard focus inside the card.
+  React.useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Tab") return;
+      const items = Array.from(document.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
+        (item) => !item.hasAttribute("disabled") && item.offsetParent !== null,
+      );
+      if (items.length < 2) return;
+      const current = items.indexOf(document.activeElement as HTMLElement);
+      const next = event.shiftKey
+        ? (current <= 0 ? items.length - 1 : current - 1)
+        : (current < 0 || current === items.length - 1 ? 0 : current + 1);
+      event.preventDefault();
+      items[next]?.focus();
+    };
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => window.removeEventListener("keydown", onKeyDown, true);
+  }, []);
+
+  return createPortal(
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="solo-start-title"
+      aria-describedby="solo-start-body"
+      data-testid="solo-start-dialog"
+      className="ww-ui-modal-backdrop"
+      data-motion-exit={exiting ? "true" : undefined}
+      style={{
+        position: "fixed",
+        inset: 0,
+        zIndex: 55,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        padding: mobile ? SPACE[4] : SPACE[8],
+        background: "rgba(35, 31, 32, 0.6)",
+      }}
+    >
+      <div
+        className="ww-ui-modal-panel"
+        data-motion-exit={exiting ? "true" : undefined}
+        style={{
+          ...panelStyle("surface", mobile ? 6 : 8),
+          width: "100%",
+          maxWidth: 360,
+          maxHeight: "100%",
+          overflowY: "auto",
+          display: "flex",
+          flexDirection: "column",
+          gap: mobile ? SPACE[5] : SPACE[6],
+          textAlign: "center",
+        }}
+      >
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: SPACE[3] }}>
+          <img
+            src={felixPortrait.url}
+            alt=""
+            width={64}
+            height={64}
+            style={{ width: 64, height: 64, borderRadius: "50%", objectFit: "cover", border: `2px solid ${COLORS.ink}` }}
+          />
+          <h1 id="solo-start-title" style={{ ...textStyle("title", mobile), color: COLORS.ink, margin: 0 }}>
+            Solo vs FELIX
+          </h1>
+          <p id="solo-start-body" style={{ ...textStyle("body", mobile), color: COLORS.inkMuted, margin: 0 }}>
+            How sharp should FELIX be?
+          </p>
+        </div>
+
+        <div
+          role="radiogroup"
+          aria-labelledby="solo-start-body"
+          style={{ display: "flex", flexDirection: "column", gap: SPACE[2] }}
+        >
+          {BOT_LEVEL_ORDER.map((key) => {
+            const active = level === key;
+            const ink = active ? COLORS.surface : COLORS.ink;
+            return (
+              <button
+                key={key}
+                type="button"
+                role="radio"
+                aria-checked={active}
+                data-testid="solo-level"
+                data-level={key}
+                disabled={exiting}
+                onClick={() => onPick(key)}
+                className="ww-press"
+                style={{
+                  ...buttonStyle("quiet", "lg", { mobile, fullWidth: true, selected: active }),
+                  justifyContent: "space-between",
+                  textAlign: "left",
+                  gap: SPACE[3],
+                  paddingBlock: SPACE[3],
+                  paddingInline: SPACE[4],
+                  height: "auto",
+                  minHeight: 64,
+                }}
+              >
+                <span style={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }}>
+                  <span>{SOLO_LEVEL_LABEL[key]}</span>
+                  <span style={{ ...textStyle("caption", mobile), color: "inherit", opacity: active ? 0.85 : 0.7 }}>
+                    {LEVEL_LINE[key]}
+                  </span>
+                </span>
+                <span aria-hidden="true" style={{ display: "flex", gap: 4, flex: "0 0 auto" }}>
+                  {[1, 2, 3].map((i) => (
+                    <span
+                      key={i}
+                      style={{
+                        width: 10,
+                        height: 10,
+                        borderRadius: "50%",
+                        border: `2px solid ${ink}`,
+                        background: i <= LEVEL_PIPS[key] ? ink : "transparent",
+                        boxSizing: "border-box",
+                      }}
+                    />
+                  ))}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div style={{ display: "flex", flexDirection: "column", gap: SPACE[3] }}>
+          <button
+            type="button"
+            autoFocus
+            data-testid="solo-start"
+            disabled={exiting}
+            onClick={start}
+            className="ww-press"
+            style={{ ...buttonStyle("primary", "lg", { mobile, fullWidth: true, disabled: exiting }), width: "100%" }}
+          >
+            Play!
+          </button>
+          <button
+            type="button"
+            data-testid="solo-start-home"
+            disabled={exiting}
+            onClick={onHome}
+            className="ww-press"
+            style={{ ...buttonStyle("quiet", "md", { mobile, fullWidth: true, disabled: exiting }), width: "100%" }}
+          >
+            Home
+          </button>
+        </div>
+      </div>
+    </div>,
+    document.body,
+  );
+};
+
+export default SoloStartDialog;
