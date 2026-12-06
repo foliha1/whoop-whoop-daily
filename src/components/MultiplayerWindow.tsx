@@ -280,6 +280,8 @@ const SoloView: React.FC<{ onLeave: () => void; mobile: boolean }> = ({ onLeave,
       visitorId={solo.visitorId}
       isHost={true}
       soloMode={true}
+      soloLevel={solo.level}
+      onSoloLevel={solo.setLevel}
     />
     </GameShell>
   );

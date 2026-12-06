@@ -79,6 +79,8 @@ import { screenMusic } from "@/lib/screenMusic";
 import { setSpookGhostPaused } from "@/components/SpookGhost";
 import { useTogetherStatsRecorder } from "@/hooks/useTogetherStatsRecorder";
 import { debugQueryOn } from "@/lib/previewHost";
+import type { BotLevel } from "@/lib/whoopBrain";
+import SoloLevelPicker from "@/components/SoloLevelPicker";
 
 const prefersReducedMotion = (): boolean => {
   try {
@@ -173,6 +175,9 @@ interface Props {
   tableServer?: boolean;
   /** Who may start a rematch. Default: the host (and Solo). */
   canRematch?: boolean;
+  /** Solo only: FELIX's difficulty, picked on the board before the first roll. */
+  soloLevel?: BotLevel;
+  onSoloLevel?: (level: BotLevel) => void;
 }
 
 // -------- Figma-transcribed constants --------
@@ -1032,7 +1037,7 @@ const DebugControls: React.FC<{
 
 const MultiplayerGameView: React.FC<Props> = ({
   publicState: s, mySeat, events = [], rollCommit = null, lastClaimReject = null, onIntent, onLeave, mobile = false, roomId, visitorId, browserId = "", playerKey, isHost, presenceVisitorIds,
-  heartbeatStale, awaySkip, hostDisconnectedSeats, presenceStatus, soloMode = false, onInvite, claim, tableServer = false, canRematch: canRematchProp,
+  heartbeatStale, awaySkip, hostDisconnectedSeats, presenceStatus, soloMode = false, onInvite, claim, tableServer = false, canRematch: canRematchProp, soloLevel, onSoloLevel,
 }) => {
   const umbrella = useUmbrella();
   useTogetherStatsRecorder(s, mySeat, umbrella && !soloMode);
@@ -1941,6 +1946,12 @@ const MultiplayerGameView: React.FC<Props> = ({
   // roll can never fire a claim or earn a wrong-claim penalty. The roller's
   // YOUR_ROLL button is preserved (they need to tap to roll).
   const isRolling = s.rolling;
+  // Solo difficulty picker: only on a fresh board, before the player's first
+  // roll, so a level can never change mid-game.
+  const showLevelPicker =
+    soloMode && !!onSoloLevel && !!soloLevel &&
+    isMyTurnToRoll && s.roundNum === 1 && !heroActive &&
+    s.scores.every((v) => v === 0);
   const dimForRoll = (s.phase === "AWAITING_ROLL" || isRolling) && !isMyTurnToRoll;
   if (dimForRoll) {
     buttonKind = "WHOOP";
@@ -2151,7 +2162,7 @@ const MultiplayerGameView: React.FC<Props> = ({
           transition: prefersReducedMotion() ? "none" : "opacity 1200ms cubic-bezier(0.22, 0.61, 0.36, 1)",
         }}
       />
-      {idleHint ? (
+      {idleHint && !showLevelPicker ? (
         <div
           role="status"
           data-testid="idle-hint"
@@ -2242,6 +2253,9 @@ const MultiplayerGameView: React.FC<Props> = ({
         transition: "opacity 250ms ease",
       }}
     >
+      {showLevelPicker && soloLevel && onSoloLevel ? (
+        <SoloLevelPicker level={soloLevel} onPick={onSoloLevel} mobile={mobile} />
+      ) : null}
       <div style={{
           display: "grid",
           gridTemplateColumns: `repeat(${COLS}, ${cardW}px)`,
