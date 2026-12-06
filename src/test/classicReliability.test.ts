@@ -234,7 +234,7 @@ describe("4. table kept in the URL (reload, incl. typed-code joiner)", () => {
   it("both creating and joining (link or typed code) record the table; a remembered reload rejoins directly", () => {
     const src = readFileSync("src/components/MultiplayerWindow.tsx", "utf8");
     expect((src.match(/rememberTable\(room\.room_code\)/g) ?? []).length).toBe(2);
-    expect(src).toMatch(/history\.replaceState/);
+    expect(readFileSync("src/lib/rememberTable.ts", "utf8")).toMatch(/history\.replaceState/);
     expect(src).toMatch(/remembered === normalized[\s\S]{0,120}enterRoom\(\{ kind: "join-code"/);
   });
 });

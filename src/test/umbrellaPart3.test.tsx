@@ -112,7 +112,7 @@ describe("Part 3 Home control", () => {
   });
 
   it("moves the Classic in-game exit left only when ON", () => {
-    const view = src("src/components/MultiplayerGameView.tsx");
+    const view = src("src/components/together/TogetherHeader.tsx");
     expect(view).toContain("{umbrella ? leaveButton : null}");
     expect(view).toContain("{umbrella ? null : leaveButton}");
     expect(view.indexOf("{umbrella ? leaveButton : null}")).toBeLessThan(view.indexOf("Round: {round}"));
