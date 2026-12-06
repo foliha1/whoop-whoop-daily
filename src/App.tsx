@@ -46,10 +46,10 @@ if (typeof window !== "undefined") {
     }, 10_000);
   });
 }
-function lazyPage<T extends React.ComponentType<any>>(load: () => Promise<{ default: T }>) {
+function lazyPage<P extends object>(load: () => Promise<{ default: React.ComponentType<P> }>) {
   return lazy(() =>
     load().catch((error) => {
-      if (reloadOnceForStaleChunk()) return new Promise<{ default: T }>(() => {});
+      if (reloadOnceForStaleChunk()) return new Promise<{ default: React.ComponentType<P> }>(() => {});
       throw error;
     }),
   );

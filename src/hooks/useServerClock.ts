@@ -72,7 +72,6 @@ export function useServerClock(): { offset: number; serverNow: () => number; rem
     const next = await measureOffsetOnce();
     sharedOffset = next;
     if (mountedRef.current) setOffset(next);
-    // eslint-disable-next-line no-console
     console.log("[serverClock] offset =", next, "ms");
   }, []);
 

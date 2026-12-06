@@ -7,7 +7,7 @@ import { defineMcp } from "npm:@lovable.dev/mcp-js@0.23.0";
 
 // src/lib/mcp/tools/about-whoop-whoop.ts
 import { defineTool } from "npm:@lovable.dev/mcp-js@0.23.0";
-var about_whoop_whoop_default = defineTool({
+const about_whoop_whoop_default = defineTool({
   name: "about_whoop_whoop",
   title: "About Whoop! Whoop!",
   description: "Return an overview of Whoop! Whoop! \u2014 a competitive memory card game by Oleeha & Co: how it plays, player count, and links.",
@@ -27,7 +27,7 @@ var about_whoop_whoop_default = defineTool({
 
 // src/lib/mcp/tools/list-matching-rules.ts
 import { defineTool as defineTool2 } from "npm:@lovable.dev/mcp-js@0.23.0";
-var list_matching_rules_default = defineTool2({
+const list_matching_rules_default = defineTool2({
   name: "list_matching_rules",
   title: "List matching rules",
   description: "List the six matching rules used in Whoop! Whoop! Each roll of the dice selects one of these rules for the round.",
@@ -52,10 +52,10 @@ var list_matching_rules_default = defineTool2({
 
 // src/lib/mcp/tools/list-cards.ts
 import { defineTool as defineTool3 } from "npm:@lovable.dev/mcp-js@0.23.0";
-var SHAPES = ["circle", "square", "tri", "star"];
-var NUMBERS = [1, 2, 3, 4];
-var COLORS = ["red", "blue", "yellow"];
-var list_cards_default = defineTool3({
+const SHAPES = ["circle", "square", "tri", "star"];
+const NUMBERS = [1, 2, 3, 4];
+const COLORS = ["red", "blue", "yellow"];
+const list_cards_default = defineTool3({
   name: "list_cards",
   title: "List cards",
   description: "List every card in the Whoop! Whoop! deck. Each card has a shape, number, and color; the deck is the full cartesian product (48 cards).",
@@ -78,7 +78,7 @@ var list_cards_default = defineTool3({
 });
 
 // src/lib/mcp/index.ts
-var mcp_default = defineMcp({
+const mcp_default = defineMcp({
   name: "whoop-whoop-mcp",
   title: "Whoop! Whoop! MCP",
   version: "0.1.0",

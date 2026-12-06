@@ -410,7 +410,7 @@ export function playGame(seedRandom: () => number, stats: Stats): void {
 
   // measure memory above threshold at round boundaries
   let lastRound = state.roundNum;
-  let lastWrongTok = -1;
+  const lastWrongTok = -1;
 
   runEffects();
   let guard = 0;

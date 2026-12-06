@@ -454,7 +454,6 @@ export function useMultiplayerHost(opts: {
       }
     };
     return onBroadcast(handler);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [enabled, channel, onBroadcast, g.dispatch, commitAndRoll, rejectDuringRoll, hostVisitorId, doSend, deadlines, sendRollCommitCatchUp]);
 
   // Listen for authoritative claim grants from the arbiter edge function.

@@ -37,8 +37,7 @@ function clientIp(req: Request): string {
 
 /** True when the caller has exceeded today's cap. Failures never block signup. */
 async function rateLimited(
-  // deno-lint-ignore no-explicit-any
-  supabase: any,
+  supabase: ReturnType<typeof createClient>,
   ip: string,
 ): Promise<boolean> {
   try {

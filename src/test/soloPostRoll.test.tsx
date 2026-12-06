@@ -6,7 +6,7 @@ import { POST_ROLL_BUFFER_MS } from "@/lib/whoopBrain";
 import { useSoloGame } from "@/hooks/useSoloGame";
 
 const mock = vi.hoisted(() => ({
-  state: {} as any,
+  state: {} as Record<string, unknown>,
   dispatch: vi.fn(),
   roll: vi.fn(),
   resolveRoll: undefined as (() => void) | undefined,

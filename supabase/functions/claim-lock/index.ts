@@ -159,8 +159,7 @@ Deno.serve(async (req) => {
 // supabase-js v2. Never broadcasts a browser id: the seat's session key only
 // (games registered by the older build have no key and send the seat alone).
 async function broadcastGrant(
-  // deno-lint-ignore no-explicit-any
-  supabase: any,
+  supabase: ReturnType<typeof createClient>,
   room_id: string,
   game_id: string,
   claim_window: number,

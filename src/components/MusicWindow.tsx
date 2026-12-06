@@ -13,7 +13,7 @@ declare global {
 }
 
 interface SCWidget {
-  bind: (event: string, callback: (...args: any[]) => void) => void;
+  bind: (event: string, callback: (...args: never[]) => void) => void;
   load: (url: string, options?: { auto_play?: boolean; callback?: () => void }) => void;
   play: () => void;
   pause: () => void;
@@ -134,7 +134,7 @@ const MusicWindow: React.FC = () => {
           updateTrackInfo(w);
         });
         w.bind(SC_EVENTS.PAUSE, () => setPlaying(false));
-        w.bind(SC_EVENTS.PLAY_PROGRESS, (e: any) => {
+        w.bind(SC_EVENTS.PLAY_PROGRESS, (e: { relativePosition?: number; currentPosition?: number }) => {
           setProgress(e.relativePosition ?? 0);
           setCurrentTime(e.currentPosition ?? 0);
         });
