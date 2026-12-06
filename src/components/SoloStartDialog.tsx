@@ -6,11 +6,11 @@ import { COLORS, SPACE, buttonStyle, panelStyle, textStyle } from "@/lib/tokens"
 import { BOT_LEVEL_ORDER, type BotLevel } from "@/lib/whoopBrain";
 import { SOLO_LEVEL_LABEL } from "@/lib/soloLevel";
 
-/** One plain line per level, in FELIX's voice. */
+/** One line per mood, in FELIX's own voice. */
 const LEVEL_LINE: Record<BotLevel, string> = {
-  easy: "Forgetful. Slips up a lot.",
-  normal: "A fair fight.",
-  hard: "Quick and sharp.",
+  easy: "Here for a good time. Go easy on me.",
+  normal: "Fair and square. May the best memory win.",
+  hard: "Three espressos in. I don't miss.",
 };
 /** Sharpness pips: 1, 2 or 3 of 3 filled. */
 const LEVEL_PIPS: Record<BotLevel, number> = { easy: 1, normal: 2, hard: 3 };
@@ -18,7 +18,8 @@ const LEVEL_PIPS: Record<BotLevel, number> = { easy: 1, normal: 2, hard: 3 };
 const FOCUSABLE = '[data-testid="solo-level"], [data-testid="solo-start"], [data-testid="solo-start-home"]';
 
 /**
- * Solo's start card: who you're playing, how sharp FELIX is, and Play!.
+ * Solo's start card: which mood of FELIX you play (Chill / Classic / Wired =
+ * easy / normal / hard), then Play!.
  * Shown before the first roll of every Solo game (rematches too), so the level
  * can never change mid-game. Same modal pattern as the Daily start dialog.
  */
@@ -69,7 +70,6 @@ const SoloStartDialog: React.FC<{
       role="dialog"
       aria-modal="true"
       aria-labelledby="solo-start-title"
-      aria-describedby="solo-start-body"
       data-testid="solo-start-dialog"
       className="ww-ui-modal-backdrop"
       data-motion-exit={exiting ? "true" : undefined}
@@ -108,16 +108,13 @@ const SoloStartDialog: React.FC<{
             style={{ width: 64, height: 64, borderRadius: "50%", objectFit: "cover", border: `2px solid ${COLORS.ink}` }}
           />
           <h1 id="solo-start-title" style={{ ...textStyle("title", mobile), color: COLORS.ink, margin: 0 }}>
-            Solo vs FELIX
+            Which FELIX shows up?
           </h1>
-          <p id="solo-start-body" style={{ ...textStyle("body", mobile), color: COLORS.inkMuted, margin: 0 }}>
-            How sharp should FELIX be?
-          </p>
         </div>
 
         <div
           role="radiogroup"
-          aria-labelledby="solo-start-body"
+          aria-labelledby="solo-start-title"
           style={{ display: "flex", flexDirection: "column", gap: SPACE[2] }}
         >
           {BOT_LEVEL_ORDER.map((key) => {
@@ -136,35 +133,45 @@ const SoloStartDialog: React.FC<{
                 className="ww-press"
                 style={{
                   ...buttonStyle("quiet", "lg", { mobile, fullWidth: true, selected: active }),
-                  justifyContent: "space-between",
+                  flexDirection: "column",
+                  alignItems: "stretch",
+                  justifyContent: "center",
                   textAlign: "left",
-                  gap: SPACE[3],
+                  gap: 2,
                   paddingBlock: SPACE[3],
                   paddingInline: SPACE[4],
                   height: "auto",
                   minHeight: 64,
                 }}
               >
-                <span style={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }}>
+                <span style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: SPACE[3], width: "100%" }}>
                   <span>{SOLO_LEVEL_LABEL[key]}</span>
-                  <span style={{ ...textStyle("caption", mobile), color: "inherit", opacity: active ? 0.85 : 0.7 }}>
-                    {LEVEL_LINE[key]}
+                  <span aria-hidden="true" style={{ display: "flex", gap: 4, flex: "0 0 auto" }}>
+                    {[1, 2, 3].map((i) => (
+                      <span
+                        key={i}
+                        style={{
+                          width: 10,
+                          height: 10,
+                          borderRadius: "50%",
+                          border: `2px solid ${ink}`,
+                          background: i <= LEVEL_PIPS[key] ? ink : "transparent",
+                          boxSizing: "border-box",
+                        }}
+                      />
+                    ))}
                   </span>
                 </span>
-                <span aria-hidden="true" style={{ display: "flex", gap: 4, flex: "0 0 auto" }}>
-                  {[1, 2, 3].map((i) => (
-                    <span
-                      key={i}
-                      style={{
-                        width: 10,
-                        height: 10,
-                        borderRadius: "50%",
-                        border: `2px solid ${ink}`,
-                        background: i <= LEVEL_PIPS[key] ? ink : "transparent",
-                        boxSizing: "border-box",
-                      }}
-                    />
-                  ))}
+                <span
+                  style={{
+                    ...textStyle("caption", mobile),
+                    color: "inherit",
+                    opacity: active ? 0.85 : 0.7,
+                    whiteSpace: "normal",
+                    width: "100%",
+                  }}
+                >
+                  {LEVEL_LINE[key]}
                 </span>
               </button>
             );

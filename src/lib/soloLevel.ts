@@ -21,9 +21,9 @@ export function setSoloLevel(level: BotLevel): void {
   }
 }
 
-/** Player-facing names. FELIX is the Solo opponent. */
+/** Player-facing names: three moods of FELIX, the Solo opponent. */
 export const SOLO_LEVEL_LABEL: Record<BotLevel, string> = {
-  easy: "Easy",
-  normal: "Normal",
-  hard: "Hard",
+  easy: "Chill FELIX",
+  normal: "Classic FELIX",
+  hard: "Wired FELIX",
 };
