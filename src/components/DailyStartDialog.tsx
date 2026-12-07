@@ -5,6 +5,7 @@ import { BUTTON_PALETTE, COLORS, FONT_FAMILY_UI, FONT_WEIGHT, RADIUS, SPACE, but
 import { STUDY_LEVELS_ENABLED } from "@/lib/featureFlags";
 import { DEFAULT_STUDY_LEVEL, STUDY_LEVELS, getDailyStudyLevel, setDailyStudyLevel, studyMsFor, type StudyLevel } from "@/lib/studyLevels";
 import MoodLevelRow from "@/components/MoodLevelRow";
+import { playConfirm, unlockAudio } from "@/lib/sounds";
 
 /** Returning-player welcome lines; one per puzzle, cycling by puzzle number. */
 export const DAILY_WELCOME_LINES = [
@@ -76,6 +77,8 @@ const DailyStartDialog: React.FC<{
     // 10s (Look), exactly as it did before the trial.
     const chosen = STUDY_LEVELS_ENABLED ? levelRef.current : DEFAULT_STUDY_LEVEL;
     if (STUDY_LEVELS_ENABLED) setDailyStudyLevel(chosen);
+    unlockAudio();
+    playConfirm();
     timerRef.current = window.setTimeout(() => onStart(chosen), reduced ? 0 : DAILY_SCREEN_FADE_MS);
   }, [busy, onStart]);
 
@@ -131,9 +134,10 @@ const DailyStartDialog: React.FC<{
               aria-label="Study time"
               style={{ display: "flex", flexDirection: "column", gap: compact ? SPACE[3] : SPACE[4] }}
             >
-              {STUDY_LEVELS.map((opt) => (
+              {STUDY_LEVELS.map((opt, i) => (
                 <MoodLevelRow
                   key={opt.key}
+                  enterIndex={i}
                   mood={opt.mood}
                   trailing={
                     <span

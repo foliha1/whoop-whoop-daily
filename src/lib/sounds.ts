@@ -141,7 +141,8 @@ type ClipName =
   | "tick"
   | "deselect"
   | "roundAdvance"
-  | "subscribed";
+  | "subscribed"
+  | "confirm";
 
 /**
  * Single place to tune the mix. `correct` is the loudest thing in the app.
@@ -168,6 +169,7 @@ export const CLIP_GAIN: Record<ClipName, number> = {
   deselect: 0.127,
   roundAdvance: 0.363,
   subscribed: 0.422,
+  confirm: 0.25,
 };
 
 
@@ -1069,6 +1071,37 @@ export function playStart(): void {
   run("start", (b) => bar(b.ctx, b.t0, CLIP_GAIN.start, A2, { at: 0.42, level: 0.8, ring: 1.4, hard: 0.15 }));
 }
 
+/** Preview only: ?confirm=a|b|c picks a start-confirm option to compare. */
+const CONFIRM_VARIANT: string = (() => {
+  try { return new URLSearchParams(window.location.search).get("confirm") ?? "a"; } catch { return "a"; }
+})();
+
+/**
+ * Level confirmed, game starting (Daily Start, Solo Play! on the start card).
+ * It sounds as the start card fades, before the deal's low A lands.
+ */
+export function playConfirm(): void {
+  if (FELT) { feltSelect(); return; }
+  run("confirm", (b) => {
+    const g = CLIP_GAIN.confirm;
+    if (CONFIRM_VARIANT === "b") {
+      // B: a quick rising Am/C arpeggio, C E A.
+      bar(b.ctx, b.t0, g, C4, { level: 0.6, ring: 0.35, hard: 0.35 });
+      bar(b.ctx, b.t0, g, E4, { at: 0.07, level: 0.62, ring: 0.35, hard: 0.35 });
+      bar(b.ctx, b.t0, g, A4, { at: 0.14, level: 0.7, ring: 0.6, hard: 0.35 });
+    } else if (CONFIRM_VARIANT === "c") {
+      // C: an open fifth struck together, then the octave rings out above it.
+      bar(b.ctx, b.t0, g, A3, { level: 0.55, ring: 0.7, hard: 0.2 });
+      bar(b.ctx, b.t0, g, E4, { at: 0.01, level: 0.5, ring: 0.7, hard: 0.2 });
+      bar(b.ctx, b.t0, g, A4, { at: 0.11, level: 0.65, ring: 0.8, hard: 0.3 });
+    } else {
+      // A: "let's go", a fourth up (E to A), firm and short.
+      bar(b.ctx, b.t0, g, E4, { level: 0.7, ring: 0.25, hard: 0.5 });
+      bar(b.ctx, b.t0, g, A4, { at: 0.09, level: 0.8, ring: 0.55, hard: 0.5 });
+    }
+  });
+}
+
 /** A brief marker between rounds: two bars, a fourth up. */
 export function playRoundAdvance(): void {
   if (FELT) { feltRoundAdvance(); return; }
@@ -1165,6 +1198,7 @@ const FELT_GAIN: Record<ClipName, number> = {
   deselect: 0.43,
   roundAdvance: 1.0,
   subscribed: 1.1,
+  confirm: 0.36,
 };
 
 
