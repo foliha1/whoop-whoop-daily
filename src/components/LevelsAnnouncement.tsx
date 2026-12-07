@@ -102,7 +102,7 @@ const LevelsAnnouncement: React.FC<{ onClose: () => void }> = ({ onClose }) => {
           Choose how long the cards stay face up: Relaxed 15s, Focused 10s, or Intense 5s. <strong>Intense = Bonus +0.5 per round solved.</strong>
         </Section>
         <Section index={1} title="Solo: Which FELIX are you up against?" color={COLORS.redText} mobile={mobile}>
-          Relaxed FELIX is here for a good time. Focused FELIX wants the best memory to win. Intense FELIX doesn't miss.
+          Relaxed FELIX is here for a good time. Focused FELIX is here to win. Intense FELIX doesn't miss.
         </Section>
         <Section index={2} title="Your pick sticks" color={COLORS.orangeStat} mobile={mobile}>
           We remember your last level, so next time you can jump right in. Change it any time before you start.
