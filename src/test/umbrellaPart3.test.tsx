@@ -130,12 +130,12 @@ describe("Part 3 Home control", () => {
 });
 
 describe("ON Daily direct start", () => {
-  it("announces the puzzle, focuses Start, and cannot dismiss from Escape or a tap on the card", () => {
+  it("asks for the study time, focuses Start, and cannot dismiss from Escape or a tap on the card", () => {
     const start = vi.fn();
     render(<DailyStartDialog puzzleNumber={123} onStart={start} />);
-    const dialog = screen.getByRole("group", { name: "Whoop! Whoop! Daily #123" });
-    expect(dialog.textContent).toContain("How long do you want to look?");
-    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Start" }));
+    const dialog = screen.getByRole("group", { name: "How long do you need?" });
+    expect(dialog.textContent).toContain("Intense scores +0.5");
+    expect(document.activeElement).toBe(screen.getByTestId("daily-start"));
     fireEvent.keyDown(window, { key: "Escape" });
     fireEvent.click(dialog);
     expect(start).not.toHaveBeenCalled();
@@ -145,7 +145,7 @@ describe("ON Daily direct start", () => {
     vi.useFakeTimers();
     const start = vi.fn();
     render(<DailyStartDialog puzzleNumber={123} onStart={start} />);
-    const button = screen.getByRole("button", { name: "Start" });
+    const button = screen.getByTestId("daily-start");
     fireEvent.click(button);
     fireEvent.click(button);
     expect(start).not.toHaveBeenCalled();

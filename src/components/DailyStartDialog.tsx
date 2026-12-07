@@ -3,7 +3,7 @@ import { dailyTitle } from "@/lib/daily100";
 import { DAILY_SCREEN_FADE_MS } from "@/lib/animationTiming";
 import { COLORS, RADIUS, SPACE, buttonStyle, textStyle } from "@/lib/tokens";
 import { STUDY_LEVELS_ENABLED } from "@/lib/featureFlags";
-import { DEFAULT_STUDY_LEVEL, STUDY_LEVELS, getDailyStudyLevel, setDailyStudyLevel, type StudyLevel } from "@/lib/studyLevels";
+import { DEFAULT_STUDY_LEVEL, STUDY_LEVELS, getDailyStudyLevel, setDailyStudyLevel, studyMsFor, type StudyLevel } from "@/lib/studyLevels";
 import MoodLevelRow from "@/components/MoodLevelRow";
 
 /** Returning-player welcome lines; one per puzzle, cycling by puzzle number. */
@@ -25,8 +25,8 @@ export const DAILY_WELCOME_LINES = [
 export const dailyWelcomeLine = (puzzleNumber: number): readonly [string, string] =>
   DAILY_WELCOME_LINES[((puzzleNumber % DAILY_WELCOME_LINES.length) + DAILY_WELCOME_LINES.length) % DAILY_WELCOME_LINES.length];
 
-/** Placeholder until Felix picks the line (Dec 7 2026 options in the PR). */
-export const DAILY_LEVEL_QUESTION = "How long do you want to look?";
+/** Felix's pick, 7 Dec 2026. The puzzle name sits in the status bar above. */
+export const DAILY_LEVEL_QUESTION = "How long do you need?";
 /** Only Intense (key blink) earns a bonus: +0.5 per solved round, server-side
  *  (public.whoop_points_study_bonus, mirrored by studyLevelBonus). */
 const BONUS_LEVEL: StudyLevel = "blink";
@@ -112,11 +112,8 @@ const DailyStartDialog: React.FC<{
           <>
             <div style={{ display: "flex", flexDirection: "column", gap: SPACE[2] }}>
               <h1 id="daily-start-title" style={{ ...textStyle("title", mobile), color: COLORS.ink, margin: 0 }}>
-                {dailyTitle(puzzleNumber)}
-              </h1>
-              <h2 style={{ ...textStyle("subhead", mobile), color: COLORS.ink, margin: 0 }}>
                 {DAILY_LEVEL_QUESTION}
-              </h2>
+              </h1>
               <p id="daily-start-body" style={{ ...textStyle("caption", mobile), color: COLORS.inkMuted, margin: 0 }}>
                 Intense scores +{BONUS_PER_ROUND} for every round you solve.
               </p>
@@ -130,9 +127,10 @@ const DailyStartDialog: React.FC<{
                 <MoodLevelRow
                   key={opt.key}
                   mood={opt.mood}
+                  trailing={<span data-testid="daily-level-seconds">{opt.ms / 1000}s</span>}
                   label={
                     <>
-                      {opt.name} <span style={{ opacity: 0.7 }}>· {opt.ms / 1000}s</span>
+                      {opt.name}
                       {opt.key === BONUS_LEVEL ? (
                         <span
                           data-testid="daily-bonus-tag"
@@ -184,7 +182,7 @@ const DailyStartDialog: React.FC<{
             className="ww-press"
             style={{ ...buttonStyle("ink", "lg", { mobile, fullWidth: true, disabled: busy || exiting }), width: "100%" }}
           >
-            {busy ? "Dealing…" : STUDY_LEVELS_ENABLED && level === BONUS_LEVEL ? `Start · +${BONUS_PER_ROUND} a round` : "Start"}
+            {busy ? "Dealing…" : STUDY_LEVELS_ENABLED ? `Start (you have ${studyMsFor(level) / 1000}s)` : "Start"}
           </button>
           {onHowTo ? (
             <button

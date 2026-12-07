@@ -29,7 +29,9 @@ const MoodLevelRow: React.FC<{
   compact?: boolean;
   testId: string;
   dataLevel: string;
-}> = ({ mood, label, line, active, onPick, disabled = false, mobile = false, compact = false, testId, dataLevel }) => {
+  /** Replaces the sharpness pips on the right (Daily shows its seconds there). */
+  trailing?: React.ReactNode;
+}> = ({ mood, label, line, active, onPick, disabled = false, mobile = false, compact = false, testId, dataLevel, trailing }) => {
   const tone = BUTTON_PALETTE[MOOD_BUTTON[mood]];
   const ink = active ? tone.fg : COLORS.ink;
   const pipInk = active ? tone.fg : tone.bg;
@@ -65,21 +67,25 @@ const MoodLevelRow: React.FC<{
     >
       <span style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: SPACE[3], width: "100%" }}>
         <span>{label}</span>
-        <span aria-hidden="true" style={{ display: "flex", gap: 4, flex: "0 0 auto" }}>
-          {[1, 2, 3].map((i) => (
-            <span
-              key={i}
-              style={{
-                width: 10,
-                height: 10,
-                borderRadius: "50%",
-                border: `2px solid ${pipInk}`,
-                background: i <= MOOD_PIPS[mood] ? pipInk : "transparent",
-                boxSizing: "border-box",
-              }}
-            />
-          ))}
-        </span>
+        {trailing !== undefined ? (
+          <span style={{ flex: "0 0 auto", color: pipInk }}>{trailing}</span>
+        ) : (
+          <span aria-hidden="true" style={{ display: "flex", gap: 4, flex: "0 0 auto" }}>
+            {[1, 2, 3].map((i) => (
+              <span
+                key={i}
+                style={{
+                  width: 10,
+                  height: 10,
+                  borderRadius: "50%",
+                  border: `2px solid ${pipInk}`,
+                  background: i <= MOOD_PIPS[mood] ? pipInk : "transparent",
+                  boxSizing: "border-box",
+                }}
+              />
+            ))}
+          </span>
+        )}
       </span>
       <span
         style={{

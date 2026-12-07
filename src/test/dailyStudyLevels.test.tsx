@@ -58,11 +58,11 @@ describe("Daily study levels", () => {
     expect(screen.getByRole("radio", { name: /Relaxed/ }).getAttribute("aria-checked")).toBe("true");
   });
 
-  it("shows the Intense bonus on its row and on Start", () => {
+  it("shows the Intense bonus on its row and the picked time on Start", () => {
     render(<DailyStartDialog puzzleNumber={5} onStart={vi.fn()} />);
     expect(screen.getByTestId("daily-bonus-tag").textContent).toBe("+0.5 / round");
-    expect(screen.getByTestId("daily-start").textContent).toBe("Start");
+    expect(screen.getByTestId("daily-start").textContent).toBe("Start (you have 10s)");
     fireEvent.click(screen.getByRole("radio", { name: /Intense/ }));
-    expect(screen.getByTestId("daily-start").textContent).toBe("Start · +0.5 a round");
+    expect(screen.getByTestId("daily-start").textContent).toBe("Start (you have 5s)");
   });
 });

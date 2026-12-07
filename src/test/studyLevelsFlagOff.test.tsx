@@ -25,7 +25,7 @@ describe("Daily study levels switch (off)", () => {
     expect(screen.getByTestId("daily-start-dialog").textContent).toContain(first);
     expect(screen.queryByRole("radiogroup", { name: "Study time" })).toBeNull();
     expect(screen.queryByTestId("daily-study-level")).toBeNull();
-    expect(screen.queryByText("How long do you want to look?")).toBeNull();
+    expect(screen.queryByText("How long do you need?")).toBeNull();
   });
 
   it("starts a plain 10s (Look) run with no picker touched", () => {

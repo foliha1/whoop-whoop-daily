@@ -115,10 +115,9 @@ describe("the Daily before the run starts", () => {
     await tick(50);
 
     // The pre-start state really is on screen: start card up, nothing dealt.
-    // Title is "Whoop! Whoop! Daily #N", or "100 Days of Daily" on #100.
-    expect(
-      screen.getByRole("heading", { name: /Whoop! Whoop! Daily #|100 Days of Daily/i })
-    ).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "How long do you need?" })).toBeInTheDocument();
+    // The status bar names the puzzle: "Whoop! Whoop! Daily #N", or "100 Days of Daily" on #100.
+    expect(screen.getByTestId("daily-gameplay-status").textContent).toMatch(/Whoop! Whoop! Daily #|100 Days of Daily/i);
     expect(screen.getByTestId("daily-start")).toBeInTheDocument();
 
     for (const rule of RULES) {

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { DEFAULT_STUDY_LEVEL, type StudyLevel } from "@/lib/studyLevels";
-import { DAILY_100_NUMBER, hasDaily100Keepsake } from "@/lib/daily100";
+import { DAILY_100_NUMBER, dailyTitle, hasDaily100Keepsake } from "@/lib/daily100";
 import { useLocation, useNavigate } from "react-router-dom";
 import HomeControl from "@/components/HomeControl";
 import DailyStatusBar, { peekButtonStyle } from "@/components/DailyStatusBar";
@@ -556,9 +556,10 @@ const DailyPage: React.FC = () => {
   const readout: React.ReactNode = (() => {
     switch (phase) {
       case "READY":
-        // The board sits behind the start dialog: nothing may be revealed yet,
-        // not even which rule the first round will ask for.
-        return "\u00A0";
+        // The board sits behind the start card: nothing may be revealed yet,
+        // not even which rule the first round will ask for. While the start
+        // card is up the slot names the puzzle instead (Felix, 7 Dec 2026).
+        return startDialogOpen && !cardsDealt ? dailyTitle(daily.puzzleNumber) : "\u00A0";
       case "DEAL":
         return "Dealing";
       case "STUDY":
