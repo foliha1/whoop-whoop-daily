@@ -105,6 +105,9 @@ export const UI_EXIT_MS = 150;
 export const UI_REVISIT_MS = 200;
 export const UI_SECTION_STAGGER_MS = 40;
 export const UI_LIST_STAGGER_MS = 30;
+/** Level rows (Daily + Solo start cards) rise in one after another, after the card's own fade. */
+export const MOOD_ROW_ENTER_DELAY_MS = 120;
+export const MOOD_ROW_STAGGER_MS = 70;
 export const UI_LIST_STAGGER_LIMIT = 6;
 export const UI_SMALL_ENTER_MS = 180;
 export const UI_ENTER_DISTANCE_PX = 8;

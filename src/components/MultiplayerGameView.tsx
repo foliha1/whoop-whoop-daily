@@ -51,7 +51,7 @@ import { TUMBLE_MS } from "@/components/RollHeroOverlay";
 import { CLASSIC_ACTION_ROW_HEIGHT } from "@/lib/layout";
 import type { Card } from "@/cardData";
 import { callClaimLock, type ClaimLockResult } from "@/lib/claimLock";
-import { playFlip, playDiceRoll, playWhoopCall, playCorrect, playWrong, playDeal, playSelect, playDeselect, playDieLand, playFinale, playStart, playWin, playLose, unlockAudio, startTheme, stopTheme, CLASSIC_THEME_FILE, GAMEPLAY_THEME_FILE } from "@/lib/sounds";
+import { playConfirm, playFlip, playDiceRoll, playWhoopCall, playCorrect, playWrong, playDeal, playSelect, playDeselect, playDieLand, playFinale, playStart, playWin, playLose, unlockAudio, startTheme, stopTheme, CLASSIC_THEME_FILE, GAMEPLAY_THEME_FILE } from "@/lib/sounds";
 import { hapticTap, hapticImpact, hapticSuccess, hapticError } from "@/lib/haptics";
 import { useUmbrella } from "@/lib/launch";
 import { screenMusic } from "@/lib/screenMusic";
@@ -300,6 +300,8 @@ const MultiplayerGameView: React.FC<Props> = ({
   const startSolo = React.useCallback(() => {
     if (soloRollTimerRef.current !== null) return;
     const reduced = prefersReducedMotion();
+    unlockAudio();
+    playConfirm();
     setSoloExiting(true);
     // Card fades out, then the cards deal in, then the roll once the last lands.
     soloRollTimerRef.current = window.setTimeout(() => {

@@ -72,9 +72,10 @@ const SoloStartCard: React.FC<{
           aria-labelledby="solo-start-title"
           style={{ display: "flex", flexDirection: "column", gap: SPACE[2] }}
         >
-          {BOT_LEVEL_ORDER.map((key) => (
+          {BOT_LEVEL_ORDER.map((key, i) => (
             <MoodLevelRow
               key={key}
+              enterIndex={i}
               mood={LEVEL_MOOD[key]}
               label={SOLO_LEVEL_LABEL[key]}
               line={LEVEL_LINE[key]}

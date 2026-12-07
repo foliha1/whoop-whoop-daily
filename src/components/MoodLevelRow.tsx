@@ -1,4 +1,5 @@
 import React from "react";
+import { MOOD_ROW_ENTER_DELAY_MS, MOOD_ROW_STAGGER_MS } from "@/lib/animationTiming";
 import { BORDER, BUTTON_PALETTE, COLORS, SPACE, buttonStyle, textStyle, type ButtonVariant } from "@/lib/tokens";
 
 /** The three moods share one look everywhere: Relaxed blue, Focused orange,
@@ -31,7 +32,9 @@ const MoodLevelRow: React.FC<{
   dataLevel: string;
   /** Replaces the sharpness pips on the right (Daily shows its seconds there). */
   trailing?: React.ReactNode;
-}> = ({ mood, label, line, active, onPick, disabled = false, mobile = false, compact = false, testId, dataLevel, trailing }) => {
+  /** Position in the list: rows rise in one after another on entry. */
+  enterIndex?: number;
+}> = ({ mood, label, line, active, onPick, disabled = false, mobile = false, compact = false, testId, dataLevel, trailing, enterIndex = 0 }) => {
   const tone = BUTTON_PALETTE[MOOD_BUTTON[mood]];
   const ink = active ? tone.fg : COLORS.ink;
   const pipInk = active ? tone.fg : tone.bg;
@@ -44,8 +47,12 @@ const MoodLevelRow: React.FC<{
       data-level={dataLevel}
       disabled={disabled}
       onClick={onPick}
-      className="ww-press"
+      // ww-ui-list-in: the shared rise + fade (transform), which leaves the
+      // press lift (CSS `scale`) free; reduced motion turns it into a fade.
+      className="ww-press ww-ui-list-in"
       style={{
+        ["--ww-ui-delay" as string]: `${MOOD_ROW_ENTER_DELAY_MS + enterIndex * MOOD_ROW_STAGGER_MS}ms`,
+        ["--ww-ui-distance" as string]: "12px",
         ...buttonStyle("quiet", "lg", { mobile, fullWidth: true }),
         background: active ? tone.bg : COLORS.surface,
         color: ink,
