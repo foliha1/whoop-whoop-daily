@@ -1,6 +1,6 @@
 import React from "react";
 import { createPortal } from "react-dom";
-import felixPortrait from "@/assets/felix-portrait-red.svg.asset.json";
+import FelixPortrait from "@/components/FelixPortrait";
 import { DAILY_SCREEN_FADE_MS } from "@/lib/animationTiming";
 import { BORDER, BUTTON_PALETTE, COLORS, SPACE, buttonStyle, panelStyle, textStyle, type ButtonVariant } from "@/lib/tokens";
 import { BOT_LEVEL_ORDER, type BotLevel } from "@/lib/whoopBrain";
@@ -108,13 +108,7 @@ const SoloStartDialog: React.FC<{
         }}
       >
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: SPACE[3] }}>
-          <img
-            src={felixPortrait.url}
-            alt=""
-            width={64}
-            height={64}
-            style={{ width: 64, height: 64, borderRadius: "50%", objectFit: "cover", border: `2px solid ${COLORS.ink}` }}
-          />
+          <FelixPortrait size={64} background={BUTTON_PALETTE[LEVEL_BUTTON[level]].bg} />
           <h1 id="solo-start-title" style={{ ...textStyle("title", mobile), color: COLORS.ink, margin: 0 }}>
             How's FELIX feeling?
           </h1>
