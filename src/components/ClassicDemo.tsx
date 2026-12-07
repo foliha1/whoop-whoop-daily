@@ -920,7 +920,7 @@ const ClassicDemo: React.FC<ClassicDemoProps> = ({
       </p>
       <p style={{ ...textStyle("body", true), margin: 0, textAlign: "center", color: COLORS.ink, whiteSpace: "pre-line" }}>
         {umbrellaOn()
-          ? "First to twelve wins!\nNow go play a solo game with FELIX, or send a link to your people and play together. Have fun and Whoop! Whoop!"
+          ? "First to twelve wins!\nPlay Solo against Relaxed, Focused, or Intense FELIX, or send a link to your people and play together. Have fun and Whoop! Whoop!"
           : "First to twelve wins!\nNow go play a solo game with WHOOP Bot, or send a link to your people and play together. Have fun and Whoop! Whoop!"}
       </p>
       <div style={{ display: "flex", gap: SPACE[4], width: "100%" }}>

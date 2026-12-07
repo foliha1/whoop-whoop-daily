@@ -1103,7 +1103,7 @@ const SLIDES: Slide[] = [
   {
     heading: "Study, Study, Study",
     body:
-      "While the cards are face up, you get 10 seconds to learn the shape, the number, and the color of every card. The die has not rolled yet, so you don't know what really matters.",
+      "Before you start, pick how long the cards stay face up: Relaxed 15s, Focused 10s, or Intense 5s. Intense scores +0.5 for every round you solve. Learn the shape, the number, and the color of every card. The die has not rolled yet, so you don't know what really matters.",
     visual: (sz, active) => <StudyVisual sz={sz} active={active} />,
   },
   {

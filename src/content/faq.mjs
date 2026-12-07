@@ -9,7 +9,7 @@ export const FAQ_ITEMS = [
     a: "A new Daily puzzle unlocks every day at midnight in your local timezone.",
     list: [
       "The Board: 9 cards dealt face-down on a 3×3 grid.",
-      "The Study Phase: You get 10 seconds to view all 9 cards and memorize their positions.",
+      "The Study Phase: Pick how long you get to view all 9 cards and memorize their positions: Relaxed (15 seconds), Focused (10 seconds), or Intense (5 seconds, +0.5 points for every round you solve).",
       "The Rounds: The game plays across 3 rounds. Before each round, the die rolls to set the matching rule (Color, Number, or Shape).",
       "Misses: You are allowed up to 2 misses per round. Finish all 3 rounds to complete the puzzle, protect your streak, and see your daily stats.",
     ],

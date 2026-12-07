@@ -1,10 +1,10 @@
 import React from "react";
 import { dailyTitle } from "@/lib/daily100";
 import { DAILY_SCREEN_FADE_MS } from "@/lib/animationTiming";
-import { COLORS, RADIUS, SPACE, buttonStyle, textStyle } from "@/lib/tokens";
+import { BUTTON_PALETTE, COLORS, FONT_FAMILY, RADIUS, SPACE, buttonStyle, textStyle } from "@/lib/tokens";
 import { STUDY_LEVELS_ENABLED } from "@/lib/featureFlags";
 import { DEFAULT_STUDY_LEVEL, STUDY_LEVELS, getDailyStudyLevel, setDailyStudyLevel, studyMsFor, type StudyLevel } from "@/lib/studyLevels";
-import MoodLevelRow from "@/components/MoodLevelRow";
+import MoodLevelRow, { MOOD_BUTTON } from "@/components/MoodLevelRow";
 
 /** Returning-player welcome lines; one per puzzle, cycling by puzzle number. */
 export const DAILY_WELCOME_LINES = [
@@ -31,6 +31,8 @@ export const DAILY_LEVEL_QUESTION = "How long do you need?";
  *  (public.whoop_points_study_bonus, mirrored by studyLevelBonus). */
 const BONUS_LEVEL: StudyLevel = "blink";
 const BONUS_PER_ROUND = 0.5;
+/** The tag wears Intense's colours: filled red, inverted when the row is picked. */
+const BONUS_TONE = BUTTON_PALETTE[MOOD_BUTTON.intense];
 
 /** Below this card-area height the start card tightens its rows and spacing. */
 const COMPACT_BELOW_H = 470;
@@ -52,6 +54,12 @@ const DailyStartDialog: React.FC<{
   onHowTo?: () => void;
 }> = ({ puzzleNumber, mobile = false, busy = false, areaHeight, onStart, onHowTo }) => {
   const startedRef = React.useRef(false);
+  const startRef = React.useRef<HTMLButtonElement>(null);
+  // Focus Start without scrolling the card, so a short screen still opens
+  // at the question rather than scrolled down to the button.
+  React.useEffect(() => {
+    startRef.current?.focus({ preventScroll: true });
+  }, []);
   const timerRef = React.useRef<number | null>(null);
   const [exiting, setExiting] = React.useState(false);
   const [level, setLevel] = React.useState<StudyLevel>(() => (STUDY_LEVELS_ENABLED ? getDailyStudyLevel() : DEFAULT_STUDY_LEVEL));
@@ -104,44 +112,61 @@ const DailyStartDialog: React.FC<{
           width: "100%",
           display: "flex",
           flexDirection: "column",
-          gap: compact ? SPACE[5] : SPACE[8],
+          gap: compact ? SPACE[8] : SPACE[12],
           textAlign: "center",
         }}
       >
         {STUDY_LEVELS_ENABLED ? (
           <>
-            <div style={{ display: "flex", flexDirection: "column", gap: SPACE[2] }}>
-              <h1 id="daily-start-title" style={{ ...textStyle("title", mobile), color: COLORS.ink, margin: 0 }}>
+            <div style={{ display: "flex", flexDirection: "column", gap: compact ? SPACE[2] : SPACE[4] }}>
+              <h1 id="daily-start-title" style={{ ...textStyle(compact ? "title" : "hero", mobile), color: COLORS.ink, margin: 0 }}>
                 {DAILY_LEVEL_QUESTION}
               </h1>
               <p id="daily-start-body" style={{ ...textStyle("caption", mobile), color: COLORS.inkMuted, margin: 0 }}>
-                Intense scores +{BONUS_PER_ROUND} for every round you solve.
+                Intense: +{BONUS_PER_ROUND} per round solved.
               </p>
             </div>
             <div
               role="radiogroup"
               aria-label="Study time"
-              style={{ display: "flex", flexDirection: "column", gap: SPACE[2] }}
+              style={{ display: "flex", flexDirection: "column", gap: compact ? SPACE[3] : SPACE[4] }}
             >
               {STUDY_LEVELS.map((opt) => (
                 <MoodLevelRow
                   key={opt.key}
                   mood={opt.mood}
-                  trailing={<span data-testid="daily-level-seconds">{opt.ms / 1000}s</span>}
+                  trailing={
+                    <span
+                      data-testid="daily-level-seconds"
+                      style={{ ...textStyle("title", mobile), lineHeight: 1, fontVariantNumeric: "tabular-nums" }}
+                    >
+                      {opt.ms / 1000}s
+                    </span>
+                  }
                   label={
                     <>
                       {opt.name}
                       {opt.key === BONUS_LEVEL ? (
+                        // Same size as Solo's score chips (TogetherChips ChipCell):
+                        // 22px tall, 4px radius, display face at 14px, filled.
                         <span
                           data-testid="daily-bonus-tag"
                           style={{
-                            ...textStyle("caption", mobile),
+                            display: "inline-flex",
+                            alignItems: "center",
+                            height: 22,
                             marginLeft: SPACE[4],
-                            padding: `0 ${SPACE[3]}px`,
-                            borderRadius: 999,
-                            border: "1.5px solid currentColor",
+                            padding: `0 ${SPACE[4]}px`,
+                            borderRadius: 4,
+                            boxSizing: "border-box",
+                            fontFamily: FONT_FAMILY,
+                            fontSize: 14,
+                            lineHeight: 1,
+                            letterSpacing: "0.04em",
                             whiteSpace: "nowrap",
                             verticalAlign: "middle",
+                            background: level === opt.key ? BONUS_TONE.fg : BONUS_TONE.bg,
+                            color: level === opt.key ? BONUS_TONE.bg : BONUS_TONE.fg,
                           }}
                         >
                           +{BONUS_PER_ROUND} / round
@@ -173,8 +198,8 @@ const DailyStartDialog: React.FC<{
         )}
         <div style={{ display: "flex", flexDirection: "column", gap: SPACE[1] }}>
           <button
+            ref={startRef}
             type="button"
-            autoFocus
             data-testid="daily-start"
             disabled={busy || exiting}
             aria-busy={busy || exiting || undefined}
