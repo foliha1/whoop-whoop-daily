@@ -1,4 +1,5 @@
 import LaunchAnnouncement, { shouldShowLaunchNote } from "@/components/LaunchAnnouncement";
+import LevelsAnnouncement, { shouldShowLevelsNote } from "@/components/LevelsAnnouncement";
 import { dailyTitle } from "@/lib/daily100";
 import React, { useEffect, useState, useCallback, useMemo, useRef } from "react";
 import { useNavigate } from "react-router-dom";
@@ -104,6 +105,7 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
   const [account, setAccount] = useState<string | null>(() => getSessionEmail());
   const [now, setNow] = useState(() => new Date());
   const [launchNoteOpen, setLaunchNoteOpen] = useState(() => shouldShowLaunchNote());
+  const [levelsNoteOpen, setLevelsNoteOpen] = useState(() => shouldShowLevelsNote());
   const [updatesSubscribed] = useState(() => hasUpdatesSubscription());
   const puzzleNumber = getDailyNumber(now);
   const locallyPlayed = useMemo(() => loadDailyResult(getDailySeed(now)) !== null, [now]);
@@ -1247,6 +1249,7 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
     <>
       {umbrella && !home && opts.homeControl !== false ? <HomeControl /> : null}
       {umbrella && home && view.kind === "idle" && launchNoteOpen ? <LaunchAnnouncement onClose={() => setLaunchNoteOpen(false)} /> : null}
+      {umbrella && home && view.kind === "idle" && !launchNoteOpen && levelsNoteOpen ? <LevelsAnnouncement onClose={() => setLevelsNoteOpen(false)} /> : null}
       <DailyFrame gap={colGap} pad={framePad} padX={GAME_SIDE_PAD} contentMaxWidth={GAME_COLUMN_MAX_W} railGap={railGap} fill noRails={umbrella && home && isMobile} topControl={umbrella && !home && opts.homeControl !== false}>
         <FitColumn>
         <div
