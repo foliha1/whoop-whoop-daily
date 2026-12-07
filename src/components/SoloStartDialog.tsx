@@ -116,7 +116,7 @@ const SoloStartDialog: React.FC<{
             style={{ width: 64, height: 64, borderRadius: "50%", objectFit: "cover", border: `2px solid ${COLORS.ink}` }}
           />
           <h1 id="solo-start-title" style={{ ...textStyle("title", mobile), color: COLORS.ink, margin: 0 }}>
-            Which FELIX shows up?
+            How's FELIX feeling?
           </h1>
         </div>
 
