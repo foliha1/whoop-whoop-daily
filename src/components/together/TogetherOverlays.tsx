@@ -42,7 +42,7 @@ export const ReconnectingOverlay: React.FC = () => {
 export const RollOverlayPortal: React.FC<{
   isRolling: boolean;
   activeCommit: RollCommitPayload | null;
-  heroRects: { home: DOMRect; target: DOMRect } | null;
+  heroRects: { home: DOMRect; target: DOMRect; launch?: DOMRect | null; launchSize?: number; launchRotate?: number } | null;
   onComplete: () => void;
 }> = ({ isRolling, activeCommit, heroRects, onComplete }) => {
   const portalHost = usePortalHost("mp-roll");
@@ -68,6 +68,9 @@ export const RollOverlayPortal: React.FC<{
           commit={activeCommit}
           homeRect={heroRects.home}
           targetRect={heroRects.target}
+          launchRect={heroRects.launch}
+          launchSize={heroRects.launchSize}
+          launchRotate={heroRects.launchRotate}
           parentRect={zeroParent}
           onComplete={onComplete}
         />

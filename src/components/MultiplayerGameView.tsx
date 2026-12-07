@@ -59,7 +59,8 @@ import { setSpookGhostPaused } from "@/components/SpookGhost";
 import { useTogetherStatsRecorder } from "@/hooks/useTogetherStatsRecorder";
 import type { BotLevel } from "@/lib/whoopBrain";
 import SoloStartCard from "@/components/SoloStartCard";
-import { prefersReducedMotion, INK, PANEL, IDLE_HINT_MS, R_CARD, R_BOX, BORDER_HEAVY, SEAT_COLORS } from "@/lib/togetherViewConstants";
+import RollFlick from "@/components/RollFlick";
+import { prefersReducedMotion, INK, PANEL, CARD_SHADOW, IDLE_HINT_MS, R_CARD, R_BOX, BORDER_HEAVY, SEAT_COLORS } from "@/lib/togetherViewConstants";
 import { wrongPairFromGrowth, gameOutcome, matchGhostIndices } from "@/lib/togetherView";
 import { deriveChips, type DerivedChip } from "@/lib/togetherChips";
 import { ChipCell, OpponentRow, CallerSignal } from "@/components/together/TogetherChips";
@@ -233,7 +234,12 @@ const MultiplayerGameView: React.FC<Props> = ({
   const [activeCommit, setActiveCommit] = React.useState<RollCommitPayload | null>(null);
   const [heroRects, setHeroRects] = React.useState<{
     home: DOMRect; target: DOMRect; parent: DOMRect;
+    launch?: DOMRect | null; launchSize?: number; launchRotate?: number;
   } | null>(null);
+  // The centre "Your Roll!" die (roller only). Once pushed it stays where it
+  // was let go until the roll hero takes over from that exact spot.
+  const rollDieRef = React.useRef<HTMLButtonElement | null>(null);
+  const [rollLaunched, setRollLaunched] = React.useState(false);
   React.useEffect(() => {
     if (!rollCommit) return;
     // Ignore repeats of the same commit (state updates after we've completed).
@@ -244,7 +250,11 @@ const MultiplayerGameView: React.FC<Props> = ({
     const target = cardAreaRef.current?.getBoundingClientRect() ?? null;
     const parent = rootRef.current?.getBoundingClientRect() ?? null;
     if (!home || !target || !parent) return;
-    setHeroRects({ home, target, parent });
+    const dieEl = rollDieRef.current;
+    const launch = dieEl ? dieEl.getBoundingClientRect() : null;
+    // Current tilt of the pushed die (motion writes it into the transform).
+    const tilt = dieEl ? Number(/rotate\((-?[\d.]+)deg\)/.exec(dieEl.style.transform)?.[1] ?? 0) : 0;
+    setHeroRects({ home, target, parent, launch, launchSize: dieEl?.offsetWidth, launchRotate: tilt });
     setActiveCommit(rollCommit);
     playDiceRoll();
     // The cube looks settled at DIE_SETTLE_MS (the tumble's tail runs on to
@@ -259,6 +269,13 @@ const MultiplayerGameView: React.FC<Props> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rollCommit]);
   const heroActive = activeCommit !== null;
+  React.useEffect(() => {
+    if (heroActive) { setRollLaunched(false); return; }
+    if (!rollLaunched) return;
+    // Safety: never leave a pushed die on the table if no roll arrives.
+    const t = setTimeout(() => setRollLaunched(false), 3000);
+    return () => clearTimeout(t);
+  }, [heroActive, rollLaunched]);
   // Last-flip claim window: no timer is ever shown. The host's server-clock
   // end only decides the exact moment the Whoop! Whoop! button stops being
   // live, so a late or returning client never offers a dead claim.
@@ -294,6 +311,12 @@ const MultiplayerGameView: React.FC<Props> = ({
     !soloPicked && soloMode && !!onSoloLevel && !!soloLevel &&
     isMyTurnToRoll && s.roundNum === 1 && !heroActive &&
     s.scores.every((v) => v === 0);
+  // From round 2 on, the roller's "Your Roll!" sits in the middle of the card
+  // area, where the eyes already are; the bottom button stays Whoop! Whoop!,
+  // dimmed like everyone else's while the roll is pending. Round 1's Play!
+  // keeps the bottom button (Solo starts the game from there).
+  const rollAtCenter = isMyTurnToRoll && s.roundNum > 1;
+  const rollInCardArea = rollAtCenter && !heroActive;
   // Between Play! and the first roll the bottom button is held.
   const holdForSolo = soloExiting || soloDealing;
   const occupiedCount = s.grid.filter((g) => g.occupied).length;
@@ -997,7 +1020,7 @@ const MultiplayerGameView: React.FC<Props> = ({
     if (mySelCount >= 2) {
       buttonOnClick = undefined;
     }
-  } else if (isMyTurnToRoll) {
+  } else if (isMyTurnToRoll && !rollAtCenter) {
     buttonKind = "YOUR_ROLL";
     // Solo's first Play! starts the game from the FELIX start card.
     buttonOnClick = awaitingSoloPick ? startSolo : () => onIntent({ type: "REQUEST_ROLL" });
@@ -1089,7 +1112,7 @@ const MultiplayerGameView: React.FC<Props> = ({
   // roll can never fire a claim or earn a wrong-claim penalty. The roller's
   // YOUR_ROLL button is preserved (they need to tap to roll).
   const isRolling = s.rolling;
-  const dimForRoll = (s.phase === "AWAITING_ROLL" || isRolling) && !isMyTurnToRoll;
+  const dimForRoll = (s.phase === "AWAITING_ROLL" || isRolling) && (!isMyTurnToRoll || rollAtCenter);
   if (dimForRoll) {
     buttonKind = "WHOOP";
     buttonOnClick = undefined;
@@ -1299,7 +1322,7 @@ const MultiplayerGameView: React.FC<Props> = ({
           transition: prefersReducedMotion() ? "none" : "opacity 1200ms cubic-bezier(0.22, 0.61, 0.36, 1)",
         }}
       />
-      {idleHint && !holdForSolo && !awaitingSoloPick ? (
+      {idleHint && !holdForSolo && !awaitingSoloPick && !(idleHint === "roll" && rollInCardArea) ? (
         <div
           role="status"
           data-testid="idle-hint"
@@ -1398,6 +1421,43 @@ const MultiplayerGameView: React.FC<Props> = ({
           exiting={soloExiting}
           mobile={mobile}
         />
+      ) : null}
+      {rollInCardArea || (rollLaunched && !heroActive) ? (
+        <div
+          data-testid="your-roll-center"
+          className="ww-ui-modal-backdrop"
+          style={{
+            position: "absolute", inset: 0, zIndex: 5,
+            display: "flex", alignItems: "center", justifyContent: "center",
+            padding: compact ? 10 : 16,
+            // A light wash keeps the face-down cards readable behind it.
+            background: `color-mix(in srgb, ${PANEL} 55%, transparent)`,
+            borderRadius: "inherit",
+          }}
+        >
+          <div className="ww-ui-modal-panel" style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
+            <div
+              className={rollLaunched ? undefined : "ww-roll-nudge"}
+              style={{ display: "flex", filter: `drop-shadow(${CARD_SHADOW})` }}
+            >
+              <RollFlick
+                // The hero die's size (80 × 2.5), smaller only if the card area is.
+                size={Math.max(110, Math.min(200, box.w * 0.62, box.h * 0.6))}
+                dieRef={rollDieRef}
+                onRoll={() => { setRollLaunched(true); onIntent({ type: "REQUEST_ROLL" }); }}
+              />
+            </div>
+            <div aria-hidden="true" style={{
+              marginTop: SPACE[3], textAlign: "center",
+              fontFamily: FONT_FAMILY, fontStyle: "italic", fontSize: 18, lineHeight: "20px",
+              // A small khaki pill so the hint stays readable over the cards.
+              background: PANEL, borderRadius: 999, padding: "4px 12px",
+              color: COLORS.inkMuted, userSelect: "none", pointerEvents: "none",
+            }}>
+              tap or flick it
+            </div>
+          </div>
+        </div>
       ) : null}
       <div style={{
           display: "grid",
