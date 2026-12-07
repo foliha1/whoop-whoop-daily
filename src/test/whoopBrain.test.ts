@@ -12,6 +12,11 @@ import {
   REACTION_MAX_MS,
   DECAY_RATE,
   CONFIDENCE_THRESHOLD,
+  BOT_LEVELS,
+  hasSnap,
+  pickSnapDelay,
+  observeFaceUp,
+  settleFaceDown,
 } from "@/lib/whoopBrain";
 import type { Card } from "@/cardData";
 
@@ -106,5 +111,34 @@ describe("whoopBrain", () => {
     // Regression guard for the silent-WHOOP bug: a band whose floor sits above
     // a competent human's ~1.1s call means WHOOP loses every race it enters.
     expect(REACTION_MIN_MS).toBeLessThan(1100);
+  });
+});
+
+describe("Intense FELIX snap reflex", () => {
+  const hard = BOT_LEVELS.hard;
+  it("only Intense has it", () => {
+    expect(hasSnap(hard)).toBe(true);
+    expect(hasSnap(BOT_LEVELS.normal)).toBe(false);
+    expect(hasSnap(BOT_LEVELS.easy)).toBe(false);
+  });
+  it("snaps inside its band, and falls back to the normal band without one", () => {
+    expect(pickSnapDelay(() => 0, hard)).toBe(hard.snapMinMs);
+    expect(pickSnapDelay(() => 0.999999, hard)).toBeCloseTo(hard.snapMaxMs!, 0);
+    expect(pickSnapDelay(() => 0, BOT_LEVELS.normal)).toBe(REACTION_MIN_MS);
+  });
+  it("reads a face-up card exactly, at full confidence", () => {
+    const c = card("circle", 2, "red");
+    const b = observeFaceUp(createBrain(), 3, c);
+    expect(b.entries.get(3)).toEqual({ card: c, confidence: 1 });
+  });
+  it("may misremember it once it turns back down, keeping confidence", () => {
+    const c = card("circle", 2, "red");
+    const b = observeFaceUp(createBrain(), 3, c);
+    const kept = settleFaceDown(b, 3, () => 0.99, hard);
+    expect(kept.entries.get(3)!.card).toEqual(c);
+    const slipped = settleFaceDown(b, 3, () => 0, hard);
+    expect(slipped.entries.get(3)!.card.id).not.toBe(c.id);
+    expect(slipped.entries.get(3)!.confidence).toBe(1);
+    expect(settleFaceDown(b, 5, () => 0, hard)).toBe(b);
   });
 });

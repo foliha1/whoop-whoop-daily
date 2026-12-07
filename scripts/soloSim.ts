@@ -25,6 +25,10 @@ import {
   findClaim,
   pickFlipTarget,
   pickReactionDelay,
+  pickSnapDelay,
+  hasSnap,
+  observeFaceUp,
+  settleFaceDown,
   BOT_LEVELS,
   isBotLevel,
   type Brain,
@@ -49,7 +53,19 @@ const TUNING = {
   threshold: envNum("THRESHOLD", BASE.threshold),
   reactionMinMs: envNum("BOT_RMIN", BASE.reactionMinMs),
   reactionMaxMs: envNum("BOT_RMAX", BASE.reactionMaxMs),
+  // SNAP=0 turns the face-up snap reflex off; SNAP_MIN / SNAP_MAX retune it.
+  ...(process.env.SNAP === "0"
+    ? {}
+    : process.env.SNAP_MIN || BASE.snapMinMs !== undefined
+      ? {
+          snapMinMs: envNum("SNAP_MIN", BASE.snapMinMs ?? 650),
+          snapMaxMs: envNum("SNAP_MAX", BASE.snapMaxMs ?? 1100),
+        }
+      : {}),
 };
+// HUMAN_MIDFLIP=1 lets the probe call while a card is still face up, as a
+// real player can.
+const HUMAN_MIDFLIP = process.env.HUMAN_MIDFLIP === "1";
 
 // human probe pacing
 const R_MIN = Number(process.env.R_MIN ?? 1500);
@@ -59,6 +75,11 @@ const reactionDelay = (rng: () => number) =>
 const HUMAN_ROLL_MS = 900;
 const HUMAN_FLIP_MS = 1200;
 const HUMAN_REACTION_MS = 1100;
+// HUMAN_RXN_MIN / HUMAN_RXN_MAX give the probe a spread of reaction times
+// (real players vary); unset keeps the fixed 1100ms.
+const HUMAN_RXN_MIN = Number(process.env.HUMAN_RXN_MIN ?? HUMAN_REACTION_MS);
+const HUMAN_RXN_MAX = Number(process.env.HUMAN_RXN_MAX ?? HUMAN_RXN_MIN);
+const humanReaction = (rng: () => number) => HUMAN_RXN_MIN + rng() * (HUMAN_RXN_MAX - HUMAN_RXN_MIN);
 const HUMAN_ACCURACY = Number(process.env.HUMAN_ACCURACY ?? 0.85);
 // Competent, not superhuman: a person holds a handful of positions in mind.
 const HUMAN_MEMORY = Number(process.env.HUMAN_MEMORY ?? 5);
@@ -172,7 +193,19 @@ export function playGame(seedRandom: () => number, stats: Stats): void {
     {
       const p = prevPeek;
       prevPeek = state.peekingCard;
-      if (p !== null && state.peekingCard === null) {
+      const live = hasSnap(TUNING);
+      if (live && state.peekingCard !== null && state.peekingCard !== p) {
+        const card = state.grid[state.peekingCard];
+        if (card) {
+          brain = decay(brain, TUNING);
+          brain = observeFaceUp(brain, state.peekingCard, card);
+          stats.obs++;
+        }
+      }
+      if (live && p !== null && state.peekingCard !== p) {
+        brain = settleFaceDown(brain, p, seedRandom, TUNING);
+      }
+      if (!live && p !== null && state.peekingCard === null) {
         const card = state.grid[p];
         if (card) {
           brain = decay(brain, TUNING);
@@ -310,7 +343,7 @@ export function playGame(seedRandom: () => number, stats: Stats): void {
       ].join("~"),
       () => {
         if (state.phase !== "FLIPPING" && state.phase !== "CLAIM_WINDOW") return;
-        if (state.inFlight || state.claimBy !== null) return;
+        if ((state.inFlight && !(HUMAN_MIDFLIP && state.inFlight.kind === "flip")) || state.claimBy !== null) return;
         if ((state.missesThisRound[HUMAN] ?? 0) >= MAX_WRONG_CLAIMS_PER_ROUND) return;
         const excl = new Set<number>(state.wrongBy[HUMAN]);
         const pair = humanFindPair(humanSeen, state.grid, state.rule, excl);
@@ -320,7 +353,7 @@ export function playGame(seedRandom: () => number, stats: Stats): void {
           const s = state;
           if (
             (s.phase !== "FLIPPING" && s.phase !== "CLAIM_WINDOW") ||
-            s.inFlight ||
+            (s.inFlight && !(HUMAN_MIDFLIP && s.inFlight.kind === "flip")) ||
             s.claimBy !== null ||
             s.grid[pair[0]] === null ||
             s.grid[pair[1]] === null
@@ -330,13 +363,14 @@ export function playGame(seedRandom: () => number, stats: Stats): void {
           dispatch({ type: "PLAYER_SELECT_CARD", by: HUMAN, idx: pair[0] });
           dispatch({ type: "PLAYER_SELECT_CARD", by: HUMAN, idx: pair[1] });
           dispatch({ type: "PLAYER_RESOLVE_MATCH", by: HUMAN });
-        }, HUMAN_REACTION_MS);
+        }, humanReaction(seedRandom));
       },
     );
   }
 
   let fireAt: number | null = null;
   let armedRound = -1;
+  let snapPeek: number | null = null;
   let schedulerRunning = false;
   function tickScheduler() {
     if (schedulerRunning) return;
@@ -348,6 +382,7 @@ export function playGame(seedRandom: () => number, stats: Stats): void {
       if (armedRound !== s.roundNum) {
         armedRound = s.roundNum;
         fireAt = null;
+        snapPeek = null;
       }
       if ((s.missesThisRound[WHOOP] ?? 0) >= MAX_WRONG_CLAIMS_PER_ROUND) {
         stats.droppedCapped++;
@@ -366,6 +401,19 @@ export function playGame(seedRandom: () => number, stats: Stats): void {
         rearm();
         return;
       }
+      const obvious =
+        hasSnap(TUNING) &&
+        s.peekingCard !== null &&
+        (best.a === s.peekingCard || best.b === s.peekingCard);
+      if (obvious && snapPeek !== s.peekingCard) {
+        snapPeek = s.peekingCard;
+        const snapAt = clock.now + pickSnapDelay(seedRandom, TUNING);
+        if (fireAt === null) stats.claimsScheduled++;
+        fireAt = fireAt === null ? snapAt : Math.min(fireAt, snapAt);
+        rearm();
+        return;
+      }
+      if (s.peekingCard === null) snapPeek = null;
       if (fireAt === null) {
         stats.claimsScheduled++;
         fireAt = clock.now + reactionDelay(seedRandom);
@@ -378,7 +426,7 @@ export function playGame(seedRandom: () => number, stats: Stats): void {
       }
       if (
         (s.phase !== "FLIPPING" && s.phase !== "CLAIM_WINDOW") ||
-        s.inFlight ||
+        (s.inFlight && !(obvious && s.inFlight.kind === "flip")) ||
         s.claimBy !== null
       ) {
         stats.droppedAtGuard++;
@@ -386,6 +434,7 @@ export function playGame(seedRandom: () => number, stats: Stats): void {
         return;
       }
       fireAt = null;
+      snapPeek = null;
       stats.claimsAttempted++;
       {
         const ca = s.grid[best.a]!;
