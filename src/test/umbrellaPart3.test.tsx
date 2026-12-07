@@ -134,7 +134,7 @@ describe("ON Daily direct start", () => {
     const start = vi.fn();
     render(<DailyStartDialog puzzleNumber={123} onStart={start} />);
     const dialog = screen.getByRole("group", { name: "How long do you need?" });
-    expect(dialog.textContent).toContain("Intense: +0.5 per round solved.");
+    expect(dialog.textContent).toContain("Intense = Bonus +0.5 per round solved");
     expect(document.activeElement).toBe(screen.getByTestId("daily-start"));
     fireEvent.keyDown(window, { key: "Escape" });
     fireEvent.click(dialog);

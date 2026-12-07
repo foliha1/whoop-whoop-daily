@@ -1,10 +1,10 @@
 import React from "react";
 import { dailyTitle } from "@/lib/daily100";
 import { DAILY_SCREEN_FADE_MS } from "@/lib/animationTiming";
-import { BUTTON_PALETTE, COLORS, FONT_FAMILY, RADIUS, SPACE, buttonStyle, textStyle } from "@/lib/tokens";
+import { BUTTON_PALETTE, COLORS, FONT_FAMILY_UI, FONT_WEIGHT, RADIUS, SPACE, buttonStyle, textStyle } from "@/lib/tokens";
 import { STUDY_LEVELS_ENABLED } from "@/lib/featureFlags";
 import { DEFAULT_STUDY_LEVEL, STUDY_LEVELS, getDailyStudyLevel, setDailyStudyLevel, studyMsFor, type StudyLevel } from "@/lib/studyLevels";
-import MoodLevelRow, { MOOD_BUTTON } from "@/components/MoodLevelRow";
+import MoodLevelRow from "@/components/MoodLevelRow";
 
 /** Returning-player welcome lines; one per puzzle, cycling by puzzle number. */
 export const DAILY_WELCOME_LINES = [
@@ -31,8 +31,8 @@ export const DAILY_LEVEL_QUESTION = "How long do you need?";
  *  (public.whoop_points_study_bonus, mirrored by studyLevelBonus). */
 const BONUS_LEVEL: StudyLevel = "blink";
 const BONUS_PER_ROUND = 0.5;
-/** The tag wears Intense's colours: filled red, inverted when the row is picked. */
-const BONUS_TONE = BUTTON_PALETTE[MOOD_BUTTON.intense];
+/** The tag matches the Start button: ink fill (black by day, cream at night). */
+const BONUS_TONE = BUTTON_PALETTE.ink;
 
 /** Below this card-area height the start card tightens its rows and spacing. */
 const COMPACT_BELOW_H = 470;
@@ -123,7 +123,7 @@ const DailyStartDialog: React.FC<{
                 {DAILY_LEVEL_QUESTION}
               </h1>
               <p id="daily-start-body" style={{ ...textStyle("caption", mobile), color: COLORS.inkMuted, margin: 0 }}>
-                Intense: +{BONUS_PER_ROUND} per round solved.
+                Intense = Bonus +{BONUS_PER_ROUND} per round solved
               </p>
             </div>
             <div
@@ -144,35 +144,34 @@ const DailyStartDialog: React.FC<{
                     </span>
                   }
                   label={
-                    <>
+                    <span style={{ display: "inline-flex", alignItems: "center", gap: SPACE[4] }}>
                       {opt.name}
                       {opt.key === BONUS_LEVEL ? (
                         // Same size as Solo's score chips (TogetherChips ChipCell):
-                        // 22px tall, 4px radius, display face at 14px, filled.
+                        // 22px tall, 4px radius, filled black (cream at night), set in Geist.
                         <span
                           data-testid="daily-bonus-tag"
                           style={{
                             display: "inline-flex",
                             alignItems: "center",
                             height: 22,
-                            marginLeft: SPACE[4],
                             padding: `0 ${SPACE[4]}px`,
                             borderRadius: 4,
                             boxSizing: "border-box",
-                            fontFamily: FONT_FAMILY,
-                            fontSize: 14,
+                            fontFamily: FONT_FAMILY_UI,
+                            fontWeight: FONT_WEIGHT.medium,
+                            fontStyle: "normal",
+                            fontSize: 13,
                             lineHeight: 1,
-                            letterSpacing: "0.04em",
                             whiteSpace: "nowrap",
-                            verticalAlign: "middle",
-                            background: level === opt.key ? BONUS_TONE.fg : BONUS_TONE.bg,
-                            color: level === opt.key ? BONUS_TONE.bg : BONUS_TONE.fg,
+                            background: BONUS_TONE.bg,
+                            color: BONUS_TONE.fg,
                           }}
                         >
                           +{BONUS_PER_ROUND} / round
                         </span>
                       ) : null}
-                    </>
+                    </span>
                   }
                   line={opt.line}
                   active={level === opt.key}
