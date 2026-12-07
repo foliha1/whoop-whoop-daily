@@ -18,7 +18,7 @@ import DailyScreenFade from "@/components/DailyScreenFade";
 import CardFlipLoader from "@/components/CardFlipLoader";
 import DailyPreLaunchSignup from "@/components/DailyPreLaunchSignup";
 import { useSubscriberStatus } from "@/hooks/useSubscriberStatus";
-import { useDailyGame } from "@/hooks/useDailyGame";
+import { useDailyGame, DEAL_MS } from "@/hooks/useDailyGame";
 import { useBodyScrollLock } from "@/hooks/useBodyScrollLock";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { DAILY_ROUNDS, MISSES_PER_ROUND } from "@/lib/dailyEngine";
@@ -31,7 +31,7 @@ import { useDailyProfile } from "@/hooks/useDailyProfile";
 import { useWhoopPointsState } from "@/hooks/useWhoopPoints";
 import { badgeArt, formatPointsChange } from "@/lib/whoopTiers";
 import { runDailyEndSequence } from "@/lib/dailyEndSequence";
-import { DEAL_LAND_MS, DEAL_STAGGER_MS, DAILY_MATCH_HOLD_MS, DAILY_MATCH_REVEAL_MS, GREAT_MATCH_DELAY_MS, PLAY_ART_WAIT_CEILING_MS, UI_REVISIT_MS } from "@/lib/animationTiming";
+import { DEAL_LAND_MS, DEAL_MOVE_MS, DEAL_STAGGER_MS, DAILY_MATCH_HOLD_MS, DAILY_MATCH_REVEAL_MS, GREAT_MATCH_DELAY_MS, PLAY_ART_WAIT_CEILING_MS, UI_REVISIT_MS } from "@/lib/animationTiming";
 import { hapticError, hapticSuccess, hapticTap } from "@/lib/haptics";
 import { playCorrect, playDeal, playDeselect, playDiceRoll, playFlip, playPeek, playReveal, playRoundAdvance, playSelect, playStart, playTick, playWhoopCall, playWrong, startTheme, stopTheme, leaveThemeZone, prewarmTheme, unlockAudio } from "@/lib/sounds";
 import { screenMusic } from "@/lib/screenMusic";
@@ -408,6 +408,22 @@ const DailyPage: React.FC = () => {
   // READY board, start dialog, or first-time tutorial while the check resolves.
   const awaitingRequestedResult = directStart && openResultRequested && daily.checkingResult && daily.result === null;
   const startDialogOpen = directStart && phase === "READY" && !playedToday && !awaitingRequestedResult && onboardingComplete && howTo === null;
+  // Like Solo (Felix, 7 Dec 2026): the start card fills the empty card area
+  // and the nine cards only deal in once Start is tapped. The run starts as
+  // the deal lands, so the cards flip up right after the last one arrives.
+  const [cardsDealt, setCardsDealt] = useState(false);
+  const holdCards = directStart && phase === "READY" && !cardsDealt;
+  const dealTimerRef = React.useRef<number | null>(null);
+  useEffect(() => () => {
+    if (dealTimerRef.current !== null) window.clearTimeout(dealTimerRef.current);
+  }, []);
+  const dealThenStart = React.useCallback((level: StudyLevel) => {
+    setCardsDealt(true);
+    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
+    const dealMs = DEAL_STAGGER_MS * Math.max(0, state.grid.length - 1) + DEAL_MOVE_MS;
+    const wait = reduced ? 0 : Math.max(0, dealMs - DEAL_MS);
+    dealTimerRef.current = window.setTimeout(() => startRun(level), wait);
+  }, [startRun, state.grid.length]);
 
   // Deal cue (Felix, 3 Dec 2026): the start note and the deal's taps play
   // when the cards actually deal in, which is when the board first shows.
@@ -417,13 +433,13 @@ const DailyPage: React.FC = () => {
   const boardShown = !finished && !ready && !awaitingRequestedResult;
   const dealCuedRef = React.useRef<string | number | null>(null);
   useEffect(() => {
-    if (!boardShown || (phase !== "READY" && phase !== "DEAL")) return;
+    if (!boardShown || holdCards || (phase !== "READY" && phase !== "DEAL")) return;
     if (dealCuedRef.current === daily.seed || state.grid.length === 0) return;
     dealCuedRef.current = daily.seed;
     // playStart's low note lands ~420 ms in, with the first card.
     playStart();
     playDeal(state.grid.length, { startMs: DEAL_LAND_MS, stepMs: DEAL_STAGGER_MS });
-  }, [boardShown, phase, daily.seed, state.grid.length]);
+  }, [boardShown, holdCards, phase, daily.seed, state.grid.length]);
 
   // ON-only Daily entry has no ready screen. First-time players see the
   // existing onboarding first; everyone else lands on the untouched READY
@@ -675,9 +691,6 @@ const DailyPage: React.FC = () => {
           }}
         />
       ) : null}
-      {startDialogOpen ? (
-        <DailyStartDialog puzzleNumber={daily.puzzleNumber} mobile={mobile} busy={playWaiting} onStart={startRun} onHowTo={() => setHowTo("reference")} />
-      ) : null}
       {directStart && howTo && !awaitingRequestedResult ? (
         <DailyHowToSteps
           mode={howTo}
@@ -866,6 +879,20 @@ const DailyPage: React.FC = () => {
 
               <DailyBoard
                 rows={Math.max(1, Math.ceil(state.grid.length / 3))}
+                overlay={
+                  startDialogOpen && !cardsDealt
+                    ? ({ h }) => (
+                        <DailyStartDialog
+                          puzzleNumber={daily.puzzleNumber}
+                          mobile={mobile}
+                          busy={playWaiting}
+                          areaHeight={h}
+                          onStart={dealThenStart}
+                          onHowTo={() => setHowTo("reference")}
+                        />
+                      )
+                    : undefined
+                }
                 header={
                   <DailyStatusBar
                     testId="daily-gameplay-status"
@@ -900,7 +927,7 @@ const DailyPage: React.FC = () => {
                     ref={(el) => { slotRefs.current[idx] = el; }}
                     style={{ position: "relative", width: "100%", height: "100%" }}
                   >
-                    {card === null ? (
+                    {holdCards ? null : card === null ? (
                       <div
                         aria-hidden="true"
                         style={{

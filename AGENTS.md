@@ -32,7 +32,7 @@
 - Game screens share one width (src/lib/layout.ts GAME_SIDE_PAD 16px, GAME_COLUMN_MAX_W 412px = the Daily board); the Home lobby uses it through DailyFrame padX/contentMaxWidth, and Solo/Together should move to it rather than define their own.
 - The Daily board and the Daily How to Play share one status bar (src/components/DailyStatusBar.tsx): grid-wide, one card gap above the grid, card surface/radius/resting shadow, fixed 44px slots left (Home before Start, dark Leave X during a run, HomeControl placement="inline" so it stays above the start scrim) and right (Peek), so the centred round/rule/misses never shift; the fixed corner control is used only when the board is off screen.
 - Classic in-game controls use the shared 44px header slot: launch ON orders Leave, readout, Settings; launch OFF preserves readout, Settings, Leave.
-- The launched Daily holds the engine in READY behind a non-dismissible start dialog; only its Start action enters the existing deal/study sequence, so pre-start exits never create attempts.
+- The launched Daily holds the engine in READY behind the start card (DailyStartDialog, now inline over the board grid via DailyBoard's overlay prop, like Solo's start card); the nine cards are not rendered until Start, then deal in and the run starts as the deal lands. Only Start enters the deal/study sequence, so pre-start exits never create attempts.
 - The Daily's pre-start HUD shows no round rule (src/pages/DailyPage.tsx readout returns a blank for READY), because the seeded roll is already known before Start and the memorize phase depends on it staying unseen.
 - ON-only pattern rails reserve the shared top-left 44px control plus a token gap and remeasure the remaining rail, so pattern edges always end on complete cells.
 

@@ -130,11 +130,11 @@ describe("Part 3 Home control", () => {
 });
 
 describe("ON Daily direct start", () => {
-  it("announces the puzzle, focuses Start, and cannot dismiss from Escape or backdrop", () => {
+  it("announces the puzzle, focuses Start, and cannot dismiss from Escape or a tap on the card", () => {
     const start = vi.fn();
     render(<DailyStartDialog puzzleNumber={123} onStart={start} />);
-    const dialog = screen.getByRole("dialog", { name: "Whoop! Whoop! Daily #123" });
-    expect(dialog.textContent).toContain("How long do you want to look?");
+    const dialog = screen.getByRole("group", { name: "How long do you want to look?" });
+    expect(dialog.textContent).toContain("Whoop! Whoop! Daily #123");
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "Start" }));
     fireEvent.keyDown(window, { key: "Escape" });
     fireEvent.click(dialog);
