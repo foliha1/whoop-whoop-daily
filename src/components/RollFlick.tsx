@@ -1,9 +1,11 @@
 import React from "react";
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "motion/react";
-import { ActionButton } from "@/components/together/TogetherControls";
 import { hapticImpact } from "@/lib/haptics";
+import { FONT_FAMILY, RAW } from "@/lib/tokens";
 
-// Centre "Your Roll!": tap it, or grab it and flick it like tossing the die.
+// Centre "Your Roll!": the match die itself (cream face, ink border, the
+// hero die's size and the tray's tilt) with "Your Roll!" on its face. Tap it,
+// or grab it and flick it like tossing the die.
 // A drag follows the finger (with a little resistance); letting go fast
 // enough, or far enough, throws the button off in that direction and rolls.
 // A slow, short drag springs back and rolls nothing, so a nervous thumb never
@@ -18,16 +20,23 @@ const FLICK_DIST_PX = 70;     // or a long enough drag
 const THROW_PX = 420;         // how far the button flies when thrown
 const THROW_MS = 0.26;        // seconds
 const SPRING_BACK = { type: "spring", stiffness: 520, damping: 30 } as const;
+const BASE_TILT = -3.65;      // same resting tilt as the die in the tray
+const PRESS = { duration: 0.08, ease: [0.33, 0, 0.2, 1] as const };
+const RELEASE = { type: "spring", stiffness: 520, damping: 22, mass: 0.6 } as const;
 
 type Sample = { x: number; y: number; t: number };
 
-export const RollFlick: React.FC<{ onRoll: () => void }> = ({ onRoll }) => {
+export const RollFlick: React.FC<{ onRoll: () => void; size: number }> = ({ onRoll, size }) => {
   const reduceMotion = useReducedMotion();
   const x = useMotionValue(0);
   const y = useMotionValue(0);
   const opacity = useMotionValue(1);
   // Tilts a little with sideways travel, like a die leaving the hand.
-  const rotate = useTransform(x, [-MAX_PULL_PX, 0, MAX_PULL_PX], [-10, 0, 10]);
+  const rotate = useTransform(x, [-MAX_PULL_PX, 0, MAX_PULL_PX], [BASE_TILT - 12, BASE_TILT, BASE_TILT + 12]);
+  // Sinks a little under the finger, like the cards and buttons do.
+  const press = useMotionValue(0);
+  const scale = useTransform(press, [0, 1], [1, 0.96]);
+  const pressTo = (v: number) => { if (!reduceMotion) animate(press, v, v ? PRESS : RELEASE); };
   const start = React.useRef<Sample | null>(null);
   const samples = React.useRef<Sample[]>([]);
   const dragged = React.useRef(false);
@@ -41,16 +50,17 @@ export const RollFlick: React.FC<{ onRoll: () => void }> = ({ onRoll }) => {
 
   const pull = (d: number) => Math.max(-MAX_PULL_PX, Math.min(MAX_PULL_PX, d * FOLLOW));
 
-  const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+  const onPointerDown = (e: React.PointerEvent<HTMLButtonElement>) => {
     if (fired.current || e.button > 0) return;
     const s = { x: e.clientX, y: e.clientY, t: e.timeStamp };
     start.current = s;
     samples.current = [s];
     dragged.current = false;
+    pressTo(1);
     try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* not needed to work */ }
   };
 
-  const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+  const onPointerMove = (e: React.PointerEvent<HTMLButtonElement>) => {
     const s0 = start.current;
     if (!s0 || fired.current) return;
     const dx = e.clientX - s0.x;
@@ -63,9 +73,10 @@ export const RollFlick: React.FC<{ onRoll: () => void }> = ({ onRoll }) => {
     y.set(pull(dy));
   };
 
-  const endDrag = (e: React.PointerEvent<HTMLDivElement>, cancelled: boolean) => {
+  const endDrag = (e: React.PointerEvent<HTMLButtonElement>, cancelled: boolean) => {
     const s0 = start.current;
     start.current = null;
+    pressTo(0);
     if (!s0 || !dragged.current || fired.current) return;
     const dx = e.clientX - s0.x;
     const dy = e.clientY - s0.y;
@@ -100,30 +111,47 @@ export const RollFlick: React.FC<{ onRoll: () => void }> = ({ onRoll }) => {
   };
 
   return (
-    <motion.div
+    <motion.button
+      type="button"
       data-testid="roll-flick"
+      className="ww-no-press"
+      aria-label="Your roll. Tap or flick the die to roll it."
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={(e) => endDrag(e, false)}
       onPointerCancel={(e) => endDrag(e, true)}
+      onClick={() => {
+        // A drag ends in a click too; only a real tap (or Enter/Space) rolls.
+        if (dragged.current) { dragged.current = false; return; }
+        hapticImpact();
+        roll();
+      }}
       style={{
-        x, y, rotate, opacity,
-        display: "flex", width: "100%", height: "100%",
-        // The page must not scroll or zoom while the button is being thrown.
+        all: "unset",
+        x, y, rotate, opacity, scale,
+        width: size, height: size, flex: "none",
+        boxSizing: "border-box",
+        background: RAW.cream,
+        border: `2px solid ${RAW.warmBlack}`,
+        borderRadius: 8,
+        display: "flex", flexDirection: "column",
+        alignItems: "center", justifyContent: "center",
+        color: RAW.warmBlack,
+        fontFamily: FONT_FAMILY,
+        fontSize: Math.round(size * 0.27),
+        lineHeight: 0.92,
+        letterSpacing: "-0.01em",
+        textAlign: "center",
+        userSelect: "none",
+        WebkitTapHighlightColor: "transparent",
+        // The page must not scroll or zoom while the die is being thrown.
         touchAction: "none",
         cursor: "grab",
       }}
     >
-      <ActionButton
-        kind="YOUR_ROLL"
-        label="Your Roll!"
-        onClick={() => {
-          // A drag ends in a click too; only a real tap rolls from here.
-          if (dragged.current) { dragged.current = false; return; }
-          roll();
-        }}
-      />
-    </motion.div>
+      <span>Your</span>
+      <span>Roll!</span>
+    </motion.button>
   );
 };
 

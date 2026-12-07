@@ -1418,20 +1418,23 @@ const MultiplayerGameView: React.FC<Props> = ({
             borderRadius: "inherit",
           }}
         >
-          <div className="ww-ui-modal-panel" style={{ width: "100%", maxWidth: 300 }}>
+          <div className="ww-ui-modal-panel" style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
             <div
               className="ww-roll-nudge"
-              style={{
-                display: "flex", width: "100%", height: bottomBarH,
-                filter: `drop-shadow(${CARD_SHADOW})`,
-              }}
+              style={{ display: "flex", filter: `drop-shadow(${CARD_SHADOW})` }}
             >
-              <RollFlick onRoll={() => onIntent({ type: "REQUEST_ROLL" })} />
+              <RollFlick
+                // The hero die's size (80 × 2.5), smaller only if the card area is.
+                size={Math.max(110, Math.min(200, box.w * 0.62, box.h * 0.6))}
+                onRoll={() => onIntent({ type: "REQUEST_ROLL" })}
+              />
             </div>
             <div aria-hidden="true" style={{
               marginTop: SPACE[3], textAlign: "center",
               fontFamily: FONT_FAMILY, fontStyle: "italic", fontSize: 18, lineHeight: "20px",
-              color: INK, opacity: 0.7, userSelect: "none", pointerEvents: "none",
+              // A small khaki pill so the hint stays readable over the cards.
+              background: PANEL, borderRadius: 999, padding: "4px 12px",
+              color: COLORS.inkMuted, userSelect: "none", pointerEvents: "none",
             }}>
               tap or flick it
             </div>
