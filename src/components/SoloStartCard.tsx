@@ -44,7 +44,7 @@ const SoloStartCard: React.FC<{
     const fit = () => {
       const felix = panel.querySelector<HTMLElement>('[data-testid="animated-felix"]');
       const current = felix ? felix.offsetHeight : 0;
-      // Natural content height (the panel itself stretches to fill the box).
+      // Content height without FELIX.
       const kids = Array.from(panel.children) as HTMLElement[];
       const gap = parseFloat(getComputedStyle(panel).rowGap) || 0;
       const natural = kids.reduce((h, k) => h + k.offsetHeight, 0) + gap * Math.max(0, kids.length - 1);
@@ -85,15 +85,12 @@ const SoloStartCard: React.FC<{
         className="ww-ui-modal-panel"
         data-motion-exit={exiting ? "true" : undefined}
         style={{
-          margin: "0 auto",
+          // Centred as one unit; the box padding only forces FELIX to shrink.
+          margin: "auto",
           width: "100%",
           maxWidth: 360,
-          // Fill the height so top/bottom inset equals the side inset; any
-          // space FELIX can't use goes between the header and the rows.
-          minHeight: "100%",
           display: "flex",
           flexDirection: "column",
-          justifyContent: "space-between",
           gap: compact ? SPACE[3] : mobile ? SPACE[5] : SPACE[6],
           textAlign: "center",
         }}
