@@ -139,7 +139,7 @@ export const ActionButton: React.FC<{
         flex: "1 1 0", minWidth: 0, alignSelf: "stretch", background: s.bg, color: s.text,
         border: BORDER_HEAVY, borderRadius: R_BOX, boxSizing: "border-box",
         display: "flex", alignItems: "center", justifyContent: "center",
-        ...textStyle("action", true),
+        ...textStyle("gameAction", true),
         textAlign: "center",
         padding: `0 ${SPACE[4]}px`,
         position: "relative", overflow: "hidden",
