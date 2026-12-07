@@ -1,7 +1,7 @@
 import React from "react";
-import FelixPortrait from "@/components/FelixPortrait";
-import MoodLevelRow, { MOOD_BUTTON, type Mood } from "@/components/MoodLevelRow";
-import { BUTTON_PALETTE, COLORS, SPACE, textStyle } from "@/lib/tokens";
+import AnimatedFelix from "@/components/AnimatedFelix";
+import MoodLevelRow, { type Mood } from "@/components/MoodLevelRow";
+import { COLORS, SPACE, textStyle } from "@/lib/tokens";
 import { BOT_LEVEL_ORDER, type BotLevel } from "@/lib/whoopBrain";
 import { SOLO_LEVEL_LABEL } from "@/lib/soloLevel";
 
@@ -61,7 +61,7 @@ const SoloStartCard: React.FC<{
         }}
       >
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: SPACE[3] }}>
-          <FelixPortrait size={compact ? 44 : 64} background={BUTTON_PALETTE[MOOD_BUTTON[LEVEL_MOOD[level]]].bg} />
+          <AnimatedFelix size={compact ? 84 : 160} mood={LEVEL_MOOD[level]} />
           <h1 id="solo-start-title" style={{ ...textStyle("title", mobile), color: COLORS.ink, margin: 0 }}>
             Which FELIX are you up against?
           </h1>
