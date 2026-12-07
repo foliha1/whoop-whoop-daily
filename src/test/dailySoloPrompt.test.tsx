@@ -125,13 +125,14 @@ describe("Daily Solo prompt", () => {
     );
 
     const avatar = screen.getByTestId("results-felix-avatar");
-    const portrait = within(avatar).getByAltText("FELIX");
+    // The portrait is the animated FELIX, labelled for screen readers.
+    expect(screen.getByRole("img", { name: "FELIX" })).toBe(avatar);
+    const portrait = within(avatar).getByTestId("animated-felix");
     // jsdom reports zero heights, so the portrait sits at its floor size and
     // must still be a square with the photo covering it edge to edge.
     expect(avatar.style.width).toBe("72px");
     expect(avatar.style.width).toBe(avatar.style.height);
-    expect(portrait.className).toContain("object-cover");
-    expect(portrait.className).toContain("h-full");
-    expect(portrait.className).toContain("w-full");
+    expect(portrait.style.width).toBe("72px");
+    expect(portrait.dataset.mood).toBe("focused");
   });
 });

@@ -2,7 +2,8 @@ import React, { useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Home } from "lucide-react";
 import { BORDER, COLORS, FONT_FAMILY, RADIUS, RAW, SPACE, buttonStyle, textStyle } from "@/lib/tokens";
-import felixPortrait from "@/assets/felix-portrait-red.svg.asset.json";
+import AnimatedFelix from "@/components/AnimatedFelix";
+import type { FelixMood } from "@/lib/felixRig";
 
 export interface FelixContext {
   streak?: number | null;
@@ -84,10 +85,12 @@ const DailySoloPrompt: React.FC<{
   streak?: number | null;
   peekUsed?: boolean;
   seed?: number;
+  /** FELIX's mood; follows the Daily level the player picked. */
+  mood?: FelixMood;
   mobile: boolean;
   onDone?: () => void;
   doneDisabled?: boolean;
-}> = ({ roundsSolved, totalMisses, streak = null, peekUsed = false, seed = 0, mobile, onDone, doneDisabled = false }) => {
+}> = ({ roundsSolved, totalMisses, streak = null, peekUsed = false, seed = 0, mood = "focused", mobile, onDone, doneDisabled = false }) => {
   const quoteRef = useRef<HTMLDivElement>(null);
   const floor = mobile ? 72 : 84;
   const ceiling = mobile ? 108 : 132;
@@ -130,13 +133,11 @@ const DailySoloPrompt: React.FC<{
       <div style={{ display: "flex", alignItems: "center", gap: SPACE[3] }}>
         <div
           data-testid="results-felix-avatar"
+          role="img"
+          aria-label="FELIX"
           style={{ width: portraitSize, height: portraitSize, flex: "0 0 auto" }}
         >
-          <img
-            src={felixPortrait.url}
-            alt="FELIX"
-            className="h-full w-full rounded-full object-cover"
-          />
+          <AnimatedFelix size={portraitSize} mood={mood} />
         </div>
         <div
           ref={quoteRef}

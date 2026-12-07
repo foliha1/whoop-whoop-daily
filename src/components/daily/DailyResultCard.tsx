@@ -1,4 +1,4 @@
-import { studyLevelLabel } from "@/lib/studyLevels";
+import { STUDY_LEVELS, normalizeStudyLevel, studyLevelLabel } from "@/lib/studyLevels";
 import React from "react";
 import { STUDY_LEVELS_ENABLED } from "@/lib/featureFlags";
 import { DAILY_100_NUMBER, dailyTitle, hasDaily100Keepsake } from "@/lib/daily100";
@@ -447,6 +447,8 @@ export const DailyResultCard: React.FC<{
           // not contradict the run by attributing one to the player.
           peekUsed={peekUsed && peekRound !== null}
           seed={result.puzzleNumber}
+          // FELIX matches the level played (retired Glance counts as Intense).
+          mood={STUDY_LEVELS.find((l) => l.key === normalizeStudyLevel(result.studyLevel))?.mood ?? "intense"}
           mobile={mobile}
           onDone={() => {
             if (!reminderChoiceRequired) onLeave();
