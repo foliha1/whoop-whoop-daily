@@ -234,11 +234,11 @@ const MultiplayerGameView: React.FC<Props> = ({
   const [activeCommit, setActiveCommit] = React.useState<RollCommitPayload | null>(null);
   const [heroRects, setHeroRects] = React.useState<{
     home: DOMRect; target: DOMRect; parent: DOMRect;
-    launch?: DOMRect | null; launchSize?: number; launchRotate?: number;
+    launch?: DOMRect | null; launchSize?: number; launchRotate?: number; launchLabel?: [string, string];
   } | null>(null);
   // The centre "Your Roll!" die (roller only). Once pushed it stays where it
   // was let go until the roll hero takes over from that exact spot.
-  const rollDieRef = React.useRef<HTMLButtonElement | null>(null);
+  const rollDieRef = React.useRef<HTMLElement | null>(null);
   const [rollLaunched, setRollLaunched] = React.useState(false);
   React.useEffect(() => {
     if (!rollCommit) return;
@@ -315,8 +315,16 @@ const MultiplayerGameView: React.FC<Props> = ({
   // area, where the eyes already are; the bottom button stays Whoop! Whoop!,
   // dimmed like everyone else's while the roll is pending. Round 1's Play!
   // keeps the bottom button (Solo starts the game from there).
-  const rollAtCenter = isMyTurnToRoll && s.roundNum > 1;
+  // Round 1 in Solo keeps its Play! start (the FELIX start card); every other
+  // roll, Together's first included, happens on the centre die.
+  const rollRoundOnDie = s.roundNum > 1 || !soloMode;
+  const rollAtCenter = isMyTurnToRoll && rollRoundOnDie;
   const rollInCardArea = rollAtCenter && !heroActive;
+  // Everyone else just sees the cards fade back while someone else rolls
+  // (Felix, 8 Dec 2026: a die with the roller's name read as confusing).
+  const watchRoll =
+    !rollAtCenter && !heroActive && rollRoundOnDie &&
+    s.phase === "AWAITING_ROLL" && s.roller !== null && s.roller !== mySeat;
   // Between Play! and the first roll the bottom button is held.
   const holdForSolo = soloExiting || soloDealing;
   const occupiedCount = s.grid.filter((g) => g.occupied).length;
@@ -1281,6 +1289,8 @@ const MultiplayerGameView: React.FC<Props> = ({
     rootH - topReserve - bottomReserve - 44 - panelH - bottomBarH - columnGaps - areaVPad,
   );
   const availH = mobile && box.h > 0 ? box.h : estimatedH;
+  // Centre roll die: the hero die's size (80 × 2.5), smaller only if the card area is.
+  const rollDieSize = Math.max(110, Math.min(200, box.w * 0.62, box.h * 0.6));
   const byWidth = (availW - (COLS - 1) * GAP) / COLS;
   const maxCardH = (availH - (ROWS - 1) * GAP) / ROWS;
   const byHeight = maxCardH / RATIO;
@@ -1422,7 +1432,7 @@ const MultiplayerGameView: React.FC<Props> = ({
           mobile={mobile}
         />
       ) : null}
-      {rollInCardArea || (rollLaunched && !heroActive) ? (
+      {rollInCardArea || (rollLaunched && !heroActive) || watchRoll ? (
         <div
           data-testid="your-roll-center"
           className="ww-ui-modal-backdrop"
@@ -1435,15 +1445,16 @@ const MultiplayerGameView: React.FC<Props> = ({
             borderRadius: "inherit",
           }}
         >
+          {/* Someone else's roll: only the wash, the cards fade back. */}
+          {rollAtCenter || rollLaunched ? (
           <div className="ww-ui-modal-panel" style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
             <div
               className={rollLaunched ? undefined : "ww-roll-nudge"}
               style={{ display: "flex", filter: `drop-shadow(${CARD_SHADOW})` }}
             >
               <RollFlick
-                // The hero die's size (80 × 2.5), smaller only if the card area is.
-                size={Math.max(110, Math.min(200, box.w * 0.62, box.h * 0.6))}
-                dieRef={rollDieRef}
+                size={rollDieSize}
+                dieRef={(el) => { rollDieRef.current = el; }}
                 onRoll={() => { setRollLaunched(true); onIntent({ type: "REQUEST_ROLL" }); }}
               />
             </div>
@@ -1457,6 +1468,7 @@ const MultiplayerGameView: React.FC<Props> = ({
               tap or flick it
             </div>
           </div>
+          ) : null}
         </div>
       ) : null}
       <div style={{

@@ -142,7 +142,9 @@ type ClipName =
   | "deselect"
   | "roundAdvance"
   | "subscribed"
-  | "confirm";
+  | "confirm"
+  | "dieGrab"
+  | "dieToss";
 
 /**
  * Single place to tune the mix. `correct` is the loudest thing in the app.
@@ -170,6 +172,8 @@ export const CLIP_GAIN: Record<ClipName, number> = {
   roundAdvance: 0.363,
   subscribed: 0.422,
   confirm: 0.25,
+  dieGrab: 0.17,
+  dieToss: 0.2,
 };
 
 
@@ -1031,6 +1035,36 @@ export function playDiceRoll(): void {
   });
 }
 
+/**
+ * Picking up the centre "Your Roll!" die: one soft muted wooden bar, the die
+ * lifting off the table. Quieter than a card flip.
+ */
+export function playDieGrab(): void {
+  if (FELT) { run("dieGrab", (b) => felt_pat(b.ctx, b.t0, FELT_GAIN.dieGrab, { level: 0.8, freq: 520, dur: 0.05 })); return; }
+  run("dieGrab", (b) => bar(b.ctx, b.t0, CLIP_GAIN.dieGrab, G3, { level: 0.6, muted: true, hard: 0.15 }));
+}
+
+/**
+ * Letting go of the die (tap or flick): a quick soft run up, C-E-A, the toss
+ * leaving the hand. It sits just ahead of the roll's knocks (the roll starts
+ * ~150 ms later), so the two read as one gesture.
+ */
+export function playDieToss(): void {
+  if (FELT) {
+    run("dieToss", (b) => {
+      felt_pat(b.ctx, b.t0, FELT_GAIN.dieToss, { level: 0.7, freq: 700, dur: 0.04 });
+      felt_pat(b.ctx, b.t0, FELT_GAIN.dieToss, { at: 0.05, level: 0.8, freq: 950, dur: 0.04 });
+    });
+    return;
+  }
+  run("dieToss", (b) => {
+    const g = CLIP_GAIN.dieToss;
+    bar(b.ctx, b.t0, g, C4, { level: 0.4, ring: 0.14, hard: 0.2 });
+    bar(b.ctx, b.t0, g, E4, { at: 0.035, level: 0.48, ring: 0.16, hard: 0.25 });
+    bar(b.ctx, b.t0, g, A4, { at: 0.07, level: 0.55, ring: 0.3, hard: 0.3 });
+  });
+}
+
 /** The die coming to rest: one low A, muted, with a little ring left in it. */
 export function playDieLand(): void {
   if (FELT) { feltDieLand(); return; }
@@ -1182,6 +1216,8 @@ const FELT_GAIN: Record<ClipName, number> = {
   roundAdvance: 1.0,
   subscribed: 1.1,
   confirm: 0.36,
+  dieGrab: 0.36,
+  dieToss: 0.4,
 };
 
 

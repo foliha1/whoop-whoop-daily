@@ -30,6 +30,8 @@ import { useDismiss } from "@/hooks/useDismiss";
 import { useIsMobile } from "@/hooks/use-mobile";
 import GameCard from "@/components/GameCard";
 import RollHeroOverlay, { TUMBLE_MS } from "@/components/RollHeroOverlay";
+import { DieFace } from "@/components/RollFlick";
+import { CARD_SHADOW } from "@/lib/togetherViewConstants";
 import { ActionButton, ChipCell, DieBox, type ButtonKind, type DerivedChip } from "@/components/MultiplayerGameView";
 import CloseButton from "@/components/CloseButton";
 import DemoSpotlight from "@/components/DemoSpotlight";
@@ -46,6 +48,8 @@ import {
   playDeal,
   playDiceRoll,
   playDieLand,
+  playDieGrab,
+  playDieToss,
   playFlip,
   playSelect,
   playWhoopCall,
@@ -158,6 +162,10 @@ interface Scene {
   rule: RollAttribute | null;
   /** Number of rolls so far; drives the tumble's accumulated turns. */
   rolls: number;
+  /** The "Your Roll!" die waiting in the middle of the board, as in the game. */
+  centerDie: boolean;
+  /** The demo's finger pressing the centre die. */
+  diePressed: boolean;
   myScore: number;
   whoopScore: number;
   myChip: ChipKindName;
@@ -182,6 +190,8 @@ const BASE: Scene = {
   pulsing: false,
   rule: null,
   rolls: 0,
+  centerDie: false,
+  diePressed: false,
   myScore: 0,
   whoopScore: 0,
   myChip: "IDLE",
@@ -222,6 +232,20 @@ const dealAll = (): Scene["deal"] =>
 const dealNine = () => playDeal(9, { startMs: DEAL_LAND_MS, stepMs: DEAL_STAGGER_MS });
 const dealTwo = () => playDeal(2, { startMs: DEAL_LAND_MS, stepMs: DEAL_STAGGER_MS });
 
+/**
+ * A scripted roll from the centre die: it waits a beat, the finger presses it
+ * (grab), lets go (toss), and the roll hero picks it up from the same spot.
+ * The die leaves the board just after the hero has taken it.
+ */
+const DIE_PRESS_AT = DEMO_BEAT_MS + 400;
+const DIE_ROLL_AT = DIE_PRESS_AT + 160;
+const rollBeats = (rule: RollAttribute, rolls: number): Beat[] => [
+  { at: DIE_PRESS_AT, patch: { diePressed: true }, sound: playDieGrab },
+  { at: DIE_ROLL_AT, patch: { diePressed: false, rule, rolls }, sound: () => { playDieToss(); playDiceRoll(); } },
+  { at: DIE_ROLL_AT + 120, patch: { centerDie: false } },
+  { at: DIE_ROLL_AT + DIE_SETTLE_MS, patch: {}, sound: playDieLand },
+];
+
 const SCRIPT: Step[] = [
   // 1 — The table.
   {
@@ -234,15 +258,14 @@ const SCRIPT: Step[] = [
   },
   // 2 — The die decides.
   {
-    header: "The Die Decides",
-    copy: "The die decides what is important. This round it says COLOR, so you are trying to find two cards that share the same color. What is important changes every round.",
-    anchor: "die",
-    enter: { spot: ["die"], lit: [] },
+    header: "Roll the Die",
+    copy: "When it is your roll, the die waits in the middle of the table. Tap it or flick it. The die decides what is important. This round it says COLOR, so you are trying to find two cards that share the same color. What is important changes every round.",
+    anchor: "grid",
+    enter: { spot: ["grid"], lit: [], centerDie: true },
     beats: [
-      { at: DEMO_BEAT_MS, patch: { rule: "COLOR", rolls: 1 }, sound: playDiceRoll },
-      { at: DEMO_BEAT_MS + DIE_SETTLE_MS, patch: {}, sound: playDieLand },
+      ...rollBeats("COLOR", 1),
     ],
-    settlesAt: DEMO_BEAT_MS + ROLL_HERO_MS,
+    settlesAt: DIE_ROLL_AT + ROLL_HERO_MS,
   },
   // 3 — Your first flip.
   {
@@ -389,15 +412,14 @@ const SCRIPT: Step[] = [
   // 10 — You take the die.
   {
     header: "The Rule Just Changed",
-    copy: "A good match hands you the die. Your roll sets the next rule, and you flip first. The cards did not change, but what makes a match did change. It was COLOR, now it is SHAPE.",
-    anchor: "die",
-    enter: { spot: ["die"], lit: [], myChip: "ROLLING" },
+    copy: "A good match hands you the die, right in the middle of the table. Tap or flick it: your roll sets the next rule, and you flip first. The cards did not change, but what makes a match did change. It was COLOR, now it is SHAPE.",
+    anchor: "grid",
+    enter: { spot: ["grid"], lit: [], myChip: "ROLLING", centerDie: true },
     beats: [
-      { at: DEMO_BEAT_MS, patch: { rule: "SHAPE", rolls: 2 }, sound: playDiceRoll },
-      { at: DEMO_BEAT_MS + DIE_SETTLE_MS, patch: {}, sound: playDieLand },
-      { at: DEMO_BEAT_MS + TUMBLE_MS, patch: { myChip: "IDLE" } },
+      ...rollBeats("SHAPE", 2),
+      { at: DIE_ROLL_AT + TUMBLE_MS, patch: { myChip: "IDLE" } },
     ],
-    settlesAt: DEMO_BEAT_MS + ROLL_HERO_MS,
+    settlesAt: DIE_ROLL_AT + ROLL_HERO_MS,
   },
   // 11 — Getting it wrong.
   {
@@ -651,7 +673,10 @@ const ClassicDemo: React.FC<ClassicDemoProps> = ({
   const [gridRef, cardW] = useCardWidth();
   const dieHomeRef = useRef<HTMLDivElement | null>(null);
   const [rollCommit, setRollCommit] = useState<RollCommitPayload | null>(null);
-  const [rollRects, setRollRects] = useState<{ home: DOMRect; target: DOMRect } | null>(null);
+  const [rollRects, setRollRects] = useState<{ home: DOMRect; target: DOMRect; launch?: DOMRect | null; launchSize?: number } | null>(null);
+  const demoDieRef = useRef<HTMLDivElement | null>(null);
+  // Smaller than the game's 200px die: the demo board is shorter.
+  const demoDieSize = 140;
   const previousRollRef = useRef(0);
   const timers = useRef<number[]>([]);
 
@@ -757,7 +782,9 @@ const ClassicDemo: React.FC<ClassicDemoProps> = ({
     const home = dieHomeRef.current?.getBoundingClientRect();
     const target = document.querySelector<HTMLElement>('[data-testid="classic-demo-board"]')?.getBoundingClientRect();
     if (!home || !target) return;
-    setRollRects({ home, target });
+    // Start the roll on the centre die, the way the game does.
+    const die = demoDieRef.current;
+    setRollRects({ home, target, launch: die?.getBoundingClientRect() ?? null, launchSize: die?.offsetWidth });
     setRollCommit({
       roundId: `demo-${scene.rolls}`,
       attribute: scene.rule,
@@ -1159,7 +1186,33 @@ const ClassicDemo: React.FC<ClassicDemoProps> = ({
             overflow: "hidden",
           }}
         >
-          <div data-testid="classic-demo-board" style={{ width: "100%", height: "100%" }}>{grid}</div>
+          <div data-testid="classic-demo-board" style={{ width: "100%", height: "100%", position: "relative" }}>
+            {grid}
+            {scene.centerDie && (
+              <div aria-hidden="true" style={{
+                position: "absolute", inset: 0, zIndex: 5,
+                display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
+                background: `color-mix(in srgb, ${COLORS.panel} 55%, transparent)`,
+              }}>
+                <div className={reduce ? undefined : "ww-roll-nudge"} style={{ display: "flex", filter: `drop-shadow(${CARD_SHADOW})` }}>
+                  <DieFace
+                    ref={demoDieRef}
+                    size={demoDieSize}
+                    style={{
+                      scale: scene.diePressed ? "0.96" : "1",
+                      transition: "scale 80ms cubic-bezier(0.33, 0, 0.2, 1)",
+                    }}
+                  />
+                </div>
+                <div style={{
+                  marginTop: SPACE[3], fontFamily: FONT_FAMILY, fontStyle: "italic", fontSize: 18, lineHeight: "20px",
+                  background: COLORS.panel, borderRadius: 999, padding: "4px 12px", color: COLORS.inkMuted,
+                }}>
+                  tap or flick it
+                </div>
+              </div>
+            )}
+          </div>
         </DemoSpotlight>
 
         {/* ON reserves separate rows for gameplay and explanation. OFF retains
@@ -1322,6 +1375,9 @@ const ClassicDemo: React.FC<ClassicDemoProps> = ({
             commit={rollCommit}
             homeRect={rollRects.home}
             targetRect={rollRects.target}
+            launchRect={rollRects.launch}
+            launchSize={rollRects.launchSize}
+            launchRotate={-3.65}
             parentRect={new DOMRect(0, 0, window.innerWidth, window.innerHeight)}
             onComplete={() => {
               setRollCommit(null);
