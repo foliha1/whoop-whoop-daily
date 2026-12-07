@@ -59,6 +59,7 @@ import { setSpookGhostPaused } from "@/components/SpookGhost";
 import { useTogetherStatsRecorder } from "@/hooks/useTogetherStatsRecorder";
 import type { BotLevel } from "@/lib/whoopBrain";
 import SoloStartCard from "@/components/SoloStartCard";
+import RollFlick from "@/components/RollFlick";
 import { prefersReducedMotion, INK, PANEL, CARD_SHADOW, IDLE_HINT_MS, R_CARD, R_BOX, BORDER_HEAVY, SEAT_COLORS } from "@/lib/togetherViewConstants";
 import { wrongPairFromGrowth, gameOutcome, matchGhostIndices } from "@/lib/togetherView";
 import { deriveChips, type DerivedChip } from "@/lib/togetherChips";
@@ -1425,11 +1426,14 @@ const MultiplayerGameView: React.FC<Props> = ({
                 filter: `drop-shadow(${CARD_SHADOW})`,
               }}
             >
-              <ActionButton
-                kind="YOUR_ROLL"
-                label="Your Roll!"
-                onClick={() => onIntent({ type: "REQUEST_ROLL" })}
-              />
+              <RollFlick onRoll={() => onIntent({ type: "REQUEST_ROLL" })} />
+            </div>
+            <div aria-hidden="true" style={{
+              marginTop: SPACE[3], textAlign: "center",
+              fontFamily: FONT_FAMILY, fontStyle: "italic", fontSize: 18, lineHeight: "20px",
+              color: INK, opacity: 0.7, userSelect: "none", pointerEvents: "none",
+            }}>
+              tap or flick it
             </div>
           </div>
         </div>
