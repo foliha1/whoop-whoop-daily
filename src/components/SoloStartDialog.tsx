@@ -141,6 +141,9 @@ const SoloStartDialog: React.FC<{
                   color: ink,
                   ["--ww-button-hover" as string]: active ? tone.bg : COLORS.surface,
                   border: BORDER.heavy,
+                  // Inline overflow: hidden is the snow skin's opt-out (src/styles/snow.css):
+                  // no snow caps on the mood rows.
+                  overflow: "hidden",
                   flexDirection: "column",
                   alignItems: "stretch",
                   justifyContent: "center",
