@@ -134,5 +134,7 @@ describe("Daily Solo prompt", () => {
     expect(avatar.style.width).toBe(avatar.style.height);
     expect(portrait.style.width).toBe("72px");
     expect(portrait.dataset.mood).toBe("focused");
+    // A perfect Daily gets FELIX's impressed reaction.
+    expect(portrait.dataset.reaction).toBe("wow");
   });
 });

@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Home } from "lucide-react";
 import { BORDER, COLORS, FONT_FAMILY, RADIUS, RAW, SPACE, buttonStyle, textStyle } from "@/lib/tokens";
 import AnimatedFelix from "@/components/AnimatedFelix";
-import type { FelixMood } from "@/lib/felixRig";
+import type { FelixReaction } from "@/lib/felixRig";
 
 export interface FelixContext {
   streak?: number | null;
@@ -79,18 +79,32 @@ export function felixDailyComment(
   ], seed);
 }
 
+/** FELIX's face for the saved Daily outcome; follows the same cases as his comment. */
+export function felixDailyReaction(
+  roundsSolved: number,
+  totalMisses: number,
+  { streak = null, peekUsed = false, seed = 0 }: FelixContext = {},
+): FelixReaction {
+  const allSolved = roundsSolved >= 3;
+  if (peekUsed) return "sideeye";
+  if (streak !== null && streak >= 10 && roundsSolved >= 2) return "wow";
+  if (streak !== null && streak >= 3 && roundsSolved >= 2 && seed % 2 === 0) return "nod";
+  if (allSolved && totalMisses === 0) return "wow";
+  if (allSolved) return "nod";
+  if (roundsSolved === 2) return "challenge";
+  return "laugh";
+}
+
 const DailySoloPrompt: React.FC<{
   roundsSolved: number;
   totalMisses: number;
   streak?: number | null;
   peekUsed?: boolean;
   seed?: number;
-  /** FELIX's mood; follows the Daily level the player picked. */
-  mood?: FelixMood;
   mobile: boolean;
   onDone?: () => void;
   doneDisabled?: boolean;
-}> = ({ roundsSolved, totalMisses, streak = null, peekUsed = false, seed = 0, mood = "focused", mobile, onDone, doneDisabled = false }) => {
+}> = ({ roundsSolved, totalMisses, streak = null, peekUsed = false, seed = 0, mobile, onDone, doneDisabled = false }) => {
   const quoteRef = useRef<HTMLDivElement>(null);
   const floor = mobile ? 72 : 84;
   const ceiling = mobile ? 108 : 132;
@@ -137,7 +151,11 @@ const DailySoloPrompt: React.FC<{
           aria-label="FELIX"
           style={{ width: portraitSize, height: portraitSize, flex: "0 0 auto" }}
         >
-          <AnimatedFelix size={portraitSize} mood={mood} />
+          <AnimatedFelix
+            size={portraitSize}
+            mood="focused"
+            reaction={felixDailyReaction(roundsSolved, totalMisses, { streak, peekUsed, seed })}
+          />
         </div>
         <div
           ref={quoteRef}
