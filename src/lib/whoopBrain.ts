@@ -68,7 +68,11 @@ export const BOT_LEVELS: Record<BotLevel, BotTuning> = {
     reactionMinMs: REACTION_MIN_MS,
     reactionMaxMs: REACTION_MAX_MS,
   },
-  hard: { decayRate: 0.98, corruptChance: 0.1, threshold: 0.5, reactionMinMs: 520, reactionMaxMs: 1200 },
+  // Intense FELIX, made harder 7 Dec 2026 (Felix): sharper memory, fewer
+  // mix-ups, quicker hands. soloSim (1000 games): wins ~81% vs the default
+  // human probe (was ~69%) and ~76% vs a sharp one, HUMAN_MEMORY=7
+  // HUMAN_ACCURACY=0.95 (was ~57%), so a strong player can still beat it.
+  hard: { decayRate: 0.985, corruptChance: 0.07, threshold: 0.5, reactionMinMs: 500, reactionMaxMs: 1150 },
 };
 
 export function isBotLevel(v: unknown): v is BotLevel {

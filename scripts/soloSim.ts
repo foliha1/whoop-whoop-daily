@@ -39,7 +39,17 @@ const WHOOP_FLIP_DELAY_MS = 1400;
 
 // LEVEL=easy|normal|hard picks FELIX's tuning (default normal).
 const LEVEL = isBotLevel(process.env.LEVEL) ? process.env.LEVEL : "normal";
-const TUNING = BOT_LEVELS[LEVEL];
+// Optional overrides for retuning a level without editing it:
+// DECAY, CORRUPT, THRESHOLD, BOT_RMIN, BOT_RMAX.
+const envNum = (k: string, fallback: number) => (process.env[k] ? Number(process.env[k]) : fallback);
+const BASE = BOT_LEVELS[LEVEL];
+const TUNING = {
+  decayRate: envNum("DECAY", BASE.decayRate),
+  corruptChance: envNum("CORRUPT", BASE.corruptChance),
+  threshold: envNum("THRESHOLD", BASE.threshold),
+  reactionMinMs: envNum("BOT_RMIN", BASE.reactionMinMs),
+  reactionMaxMs: envNum("BOT_RMAX", BASE.reactionMaxMs),
+};
 
 // human probe pacing
 const R_MIN = Number(process.env.R_MIN ?? 1500);
