@@ -12,7 +12,7 @@ const LEVEL_LINE: Record<BotLevel, string> = {
   normal: "May the best memory win.",
   hard: "Three espressos in. I don't miss.",
 };
-/** Each mood wears a brand colour: Chill blue, Classic orange, Wired red.
+/** Each mood wears a brand colour: Chill blue, Focused orange, Wired red.
  *  Rows stay quiet with coloured pips; the pick fills with it. */
 const LEVEL_BUTTON: Record<BotLevel, ButtonVariant> = {
   easy: "secondary",
@@ -26,7 +26,7 @@ const LEVEL_PIPS: Record<BotLevel, number> = { easy: 1, normal: 2, hard: 3 };
 const FOCUSABLE = '[data-testid="solo-level"], [data-testid="solo-start"], [data-testid="solo-start-home"]';
 
 /**
- * Solo's start card: which mood of FELIX you play (Chill / Classic / Wired =
+ * Solo's start card: which mood of FELIX you play (Chill / Focused / Wired =
  * easy / normal / hard), then Play Solo!.
  * Shown before the first roll of every Solo game (rematches too), so the level
  * can never change mid-game. Same modal pattern as the Daily start dialog.
