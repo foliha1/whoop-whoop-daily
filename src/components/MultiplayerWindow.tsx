@@ -1,6 +1,7 @@
 import LaunchAnnouncement, { shouldShowLaunchNote } from "@/components/LaunchAnnouncement";
 import LevelsAnnouncement, { shouldShowLevelsNote } from "@/components/LevelsAnnouncement";
 import { dailyTitle } from "@/lib/daily100";
+import { LEADERBOARDS_ENABLED } from "@/lib/featureFlags";
 import React, { useEffect, useState, useCallback, useMemo, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
@@ -34,7 +35,7 @@ import { ACTIVE_TABLE_KEY, hostLiveness, registerSeatsWithRetry, skippableSeats 
 
 
 import SettingsSheet from "@/components/SettingsSheet";
-import { BarChart3, HelpCircle, Settings as SettingsIcon } from "lucide-react";
+import { BarChart3, HelpCircle, Settings as SettingsIcon, Trophy } from "lucide-react";
 import { useViewportHeight, compressionFactor, lerpCompress } from "@/hooks/useViewportHeight";
 import { preloadGameArt } from "@/lib/preloadArt";
 import { useClassicResultRecorder } from "@/hooks/useClassicResultRecorder";
@@ -1206,6 +1207,18 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
         >
           <BarChart3 size={16} aria-hidden="true" />
           Your Stats
+        </button>
+      ) : null}
+      {umbrella && LEADERBOARDS_ENABLED ? (
+        <button
+          type="button"
+          className="ww-press daily-btn-howto"
+          onClick={() => navigate("/leaderboard")}
+          data-testid="home-leaderboard-chip"
+          style={chipButtonBase}
+        >
+          <Trophy size={16} aria-hidden="true" />
+          Leaderboard
         </button>
       ) : null}
       <button

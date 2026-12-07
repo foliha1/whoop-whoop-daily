@@ -11,6 +11,7 @@ import CurrentTierBadge from "@/components/CurrentTierBadge";
 import Daily100Badge from "@/components/Daily100Badge";
 import { KEEPSAKE_NAME } from "@/lib/daily100";
 import MaterialIcon from "@/components/MaterialIcon";
+import { LEADERBOARDS_ENABLED } from "@/lib/featureFlags";
 import { formatPoints, type WhoopPoints } from "@/lib/whoopPoints";
 import { SCORE_LABEL, badgeArt, tierName } from "@/lib/whoopTiers";
 import { BORDER, COLORS, FONT_SIZE, RADIUS, RAW, SPACE, buttonStyle, textStyle } from "@/lib/tokens";
@@ -200,6 +201,18 @@ const WhoopPointsChange: React.FC<{
           )}
           {shareAction}
         </div>
+      )}
+      {showStatsLink && LEADERBOARDS_ENABLED && (
+        <Link
+          to="/leaderboard"
+          state={{ wwReturn: "results" }}
+          data-testid="result-leaderboard-link"
+          className="ww-press"
+          style={{ ...buttonStyle("secondary", "md", { mobile, fullWidth: true }), gap: SPACE[2] }}
+        >
+          <MaterialIcon name="emoji_events" size={16} />
+          Today's Leaderboard
+        </Link>
       )}
       {tierUp && !newBadge && (
         <span
