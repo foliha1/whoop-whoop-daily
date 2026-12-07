@@ -37,7 +37,13 @@ const SoloStartDialog: React.FC<{
   onStart: () => void;
   onHome: () => void;
   mobile?: boolean;
-}> = ({ level, onPick, onStart, onHome, mobile = false }) => {
+  /** Drawn inside the empty card area (filling its parent) instead of as a
+   *  modal over the board. */
+  inline?: boolean;
+  /** Short screens: inline card drops the portrait and tightens spacing. */
+  compact?: boolean;
+}> = ({ level, onPick, onStart, onHome, mobile = false, inline = false, compact = false }) => {
+  const tight = inline && compact;
   const startedRef = React.useRef(false);
   const timerRef = React.useRef<number | null>(null);
   const [exiting, setExiting] = React.useState(false);
@@ -54,8 +60,9 @@ const SoloStartDialog: React.FC<{
     if (timerRef.current !== null) window.clearTimeout(timerRef.current);
   }, []);
 
-  // Keep keyboard focus inside the card.
+  // Keep keyboard focus inside the card (modal only).
   React.useEffect(() => {
+    if (inline) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Tab") return;
       const items = Array.from(document.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
@@ -71,17 +78,27 @@ const SoloStartDialog: React.FC<{
     };
     window.addEventListener("keydown", onKeyDown, true);
     return () => window.removeEventListener("keydown", onKeyDown, true);
-  }, []);
+  }, [inline]);
 
-  return createPortal(
+  const content = (
     <div
-      role="dialog"
-      aria-modal="true"
+      role={inline ? "group" : "dialog"}
+      aria-modal={inline ? undefined : "true"}
       aria-labelledby="solo-start-title"
       data-testid="solo-start-dialog"
       className="ww-ui-modal-backdrop"
       data-motion-exit={exiting ? "true" : undefined}
-      style={{
+      style={inline ? {
+        // Fills the card area (its positioned parent) and covers the empty slots.
+        position: "absolute",
+        inset: 0,
+        zIndex: 5,
+        display: "flex",
+        overflowY: "auto",
+        padding: tight ? SPACE[2] : mobile ? SPACE[4] : SPACE[6],
+        background: "inherit",
+        borderRadius: "inherit",
+      } : {
         position: "fixed",
         inset: 0,
         zIndex: 55,
@@ -96,19 +113,19 @@ const SoloStartDialog: React.FC<{
         className="ww-ui-modal-panel"
         data-motion-exit={exiting ? "true" : undefined}
         style={{
-          ...panelStyle("surface", mobile ? 6 : 8),
+          ...(inline ? { margin: "auto" } : panelStyle("surface", mobile ? 6 : 8)),
           width: "100%",
           maxWidth: 360,
-          maxHeight: "100%",
-          overflowY: "auto",
+          maxHeight: inline ? undefined : "100%",
+          overflowY: inline ? undefined : "auto",
           display: "flex",
           flexDirection: "column",
-          gap: mobile ? SPACE[5] : SPACE[6],
+          gap: tight ? SPACE[3] : mobile ? SPACE[5] : SPACE[6],
           textAlign: "center",
         }}
       >
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: SPACE[3] }}>
-          <FelixPortrait size={64} background={BUTTON_PALETTE[LEVEL_BUTTON[level]].bg} />
+          {tight ? null : <FelixPortrait size={64} background={BUTTON_PALETTE[LEVEL_BUTTON[level]].bg} />}
           <h1 id="solo-start-title" style={{ ...textStyle("title", mobile), color: COLORS.ink, margin: 0 }}>
             How's FELIX feeling?
           </h1>
@@ -149,10 +166,10 @@ const SoloStartDialog: React.FC<{
                   justifyContent: "center",
                   textAlign: "left",
                   gap: 2,
-                  paddingBlock: SPACE[3],
                   paddingInline: SPACE[4],
                   height: "auto",
-                  minHeight: 64,
+                  minHeight: tight ? 52 : 64,
+                  paddingBlock: tight ? SPACE[2] : SPACE[3],
                 }}
               >
                 <span style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: SPACE[3], width: "100%" }}>
@@ -201,7 +218,7 @@ const SoloStartDialog: React.FC<{
           >
             Play Solo!
           </button>
-          <button
+          {tight ? null : <button
             type="button"
             data-testid="solo-start-home"
             disabled={exiting}
@@ -210,12 +227,12 @@ const SoloStartDialog: React.FC<{
             style={{ ...buttonStyle("quiet", "md", { mobile, fullWidth: true, disabled: exiting }), width: "100%" }}
           >
             Home
-          </button>
+          </button>}
         </div>
       </div>
-    </div>,
-    document.body,
+    </div>
   );
+  return inline ? content : createPortal(content, document.body);
 };
 
 export default SoloStartDialog;

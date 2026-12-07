@@ -37,7 +37,7 @@ import { COLORS, CONTROL_H, FONT_FAMILY, SPACE, textStyle, buttonStyle, applySel
 import type { PublicState } from "@/lib/publicState";
 import type { IntentAction, RollCommitPayload, TransientEvent } from "@/lib/multiplayer";
 import { ROLL_HERO_MS } from "@/lib/multiplayer";
-import { CARD_FLIP_MS, DEAL_LAND_MS, DEAL_STAGGER_MS, DIE_SETTLE_MS, MUSIC_LOBBY_OUT_MS, MUSIC_PLAY_IN_MS, MUSIC_PLAY_FADE_MS, MUSIC_PLAY_OUT_MS, MUSIC_RESULTS_IN_MS, MUSIC_RESULTS_FADE_MS } from "@/lib/animationTiming";
+import { CARD_FLIP_MS, DEAL_LAND_MS, DEAL_MOVE_MS, DEAL_STAGGER_MS, DIE_SETTLE_MS, MUSIC_LOBBY_OUT_MS, MUSIC_PLAY_IN_MS, MUSIC_PLAY_FADE_MS, MUSIC_PLAY_OUT_MS, MUSIC_RESULTS_IN_MS, MUSIC_RESULTS_FADE_MS } from "@/lib/animationTiming";
 import { flipStartAngle } from "@/lib/flipStartAngle";
 import { GREAT_MATCH_DELAY_MS, WRONG_ANIM_MS, SETTLE_REVEAL_HOLD_MS, DAILY_MATCH_REVEAL_MS, applyAnimationTimingVars, CLAIM_ABANDON_MS, JOINER_TAP_ACK_TIMEOUT_MS } from "@/lib/animationTiming";
 import { claimWindowLive, presentationElapsed, shouldClearTapAck, type TapAck } from "@/lib/classicResponsiveness";
@@ -276,6 +276,36 @@ const MultiplayerGameView: React.FC<Props> = ({
     return () => clearTimeout(t);
   }, [s.phase, s.claimWindowEndsAt]);
   const isMyTurnToRoll = mySeat !== null && s.roller === mySeat && s.phase === "AWAITING_ROLL" && !s.rolling;
+  // Solo start card: sits in the empty card area before the first roll of a
+  // fresh board (rematches too, so a level never changes mid-game). The cards
+  // stay off the table until a FELIX mood is picked, then deal in, then the
+  // first roll starts.
+  const [soloPicked, setSoloPicked] = React.useState(false);
+  const [soloDealing, setSoloDealing] = React.useState(false);
+  const soloRollTimerRef = React.useRef<number | null>(null);
+  React.useEffect(() => {
+    if (s.phase === "GAME_OVER") setSoloPicked(false);
+  }, [s.phase]);
+  React.useEffect(() => () => {
+    if (soloRollTimerRef.current !== null) window.clearTimeout(soloRollTimerRef.current);
+  }, []);
+  const awaitingSoloPick =
+    !soloPicked && soloMode && !!onSoloLevel && !!soloLevel &&
+    isMyTurnToRoll && s.roundNum === 1 && !heroActive &&
+    s.scores.every((v) => v === 0);
+  const holdForSolo = awaitingSoloPick || soloDealing;
+  const occupiedCount = s.grid.filter((g) => g.occupied).length;
+  const startSolo = React.useCallback(() => {
+    setSoloPicked(true);
+    setSoloDealing(true);
+    // Roll once the last card has landed.
+    const ms = prefersReducedMotion() ? 0 : DEAL_MOVE_MS + Math.max(0, occupiedCount - 1) * DEAL_STAGGER_MS;
+    soloRollTimerRef.current = window.setTimeout(() => {
+      soloRollTimerRef.current = null;
+      setSoloDealing(false);
+      onIntent({ type: "REQUEST_ROLL" });
+    }, ms);
+  }, [occupiedCount, onIntent]);
   const isMyTurnToFlip = mySeat !== null && s.flipper === mySeat && s.phase === "FLIPPING" && s.peekingCard === null;
   // ON-only idle nudge: after IDLE_HINT_MS of waiting on my roll/flip, show a
   // hint. The key changes on every new turn (face-up count moves on a flip), so
@@ -621,7 +651,8 @@ const MultiplayerGameView: React.FC<Props> = ({
   });
   const dealInfo = React.useMemo(() => {
     const st = dealRef.current;
-    const occ = s.grid.map((sl) => sl.occupied);
+    // Cards held back by the Solo start card count as not yet dealt.
+    const occ = s.grid.map((sl) => sl.occupied && !awaitingSoloPick);
     const newly: number[] = [];
     for (let i = 0; i < occ.length; i++) if (occ[i] && !st.occ[i]) newly.push(i);
     // Match settling deliberately keeps occupied=true while the flying copies
@@ -644,7 +675,7 @@ const MultiplayerGameView: React.FC<Props> = ({
     st.occ = occ;
     st.matched = [...s.matchedCards];
     return { keys: [...st.keys], idx: [...st.idx], dealt: st.dealt, batch: st.seq };
-  }, [s.grid, s.matchedCards]);
+  }, [s.grid, s.matchedCards, awaitingSoloPick]);
 
   // Deal sound for every batch of cards the deal-in animation plays: the
   // opening deal and each refill after a claim. Driven by the same detection
@@ -1047,12 +1078,6 @@ const MultiplayerGameView: React.FC<Props> = ({
   // roll can never fire a claim or earn a wrong-claim penalty. The roller's
   // YOUR_ROLL button is preserved (they need to tap to roll).
   const isRolling = s.rolling;
-  // Solo difficulty picker: only on a fresh board, before the player's first
-  // roll, so a level can never change mid-game.
-  const showLevelPicker =
-    soloMode && !!onSoloLevel && !!soloLevel &&
-    isMyTurnToRoll && s.roundNum === 1 && !heroActive &&
-    s.scores.every((v) => v === 0);
   const dimForRoll = (s.phase === "AWAITING_ROLL" || isRolling) && !isMyTurnToRoll;
   if (dimForRoll) {
     buttonKind = "WHOOP";
@@ -1120,14 +1145,14 @@ const MultiplayerGameView: React.FC<Props> = ({
           handler above. */}
       <div style={{
         flex: "1 1 0", display: "flex", minWidth: 0, alignSelf: "stretch",
-        opacity: dimForRoll ? 0.4 : 1,
-        pointerEvents: dimForRoll ? "none" : "auto",
+        opacity: dimForRoll || holdForSolo ? 0.4 : 1,
+        pointerEvents: dimForRoll || holdForSolo ? "none" : "auto",
         transition: "opacity 250ms ease",
       }}>
         <ActionButton
           kind={buttonKind}
-          disabled={dimForRoll || buttonKind === "DISABLED" || (!buttonOnClick && buttonKind !== "SELECT_MATCH")}
-          onClick={dimForRoll ? undefined : buttonOnClick}
+          disabled={dimForRoll || holdForSolo || buttonKind === "DISABLED" || (!buttonOnClick && buttonKind !== "SELECT_MATCH")}
+          onClick={dimForRoll || holdForSolo ? undefined : buttonOnClick}
           label={buttonLabel}
         />
       </div>
@@ -1263,7 +1288,7 @@ const MultiplayerGameView: React.FC<Props> = ({
           transition: prefersReducedMotion() ? "none" : "opacity 1200ms cubic-bezier(0.22, 0.61, 0.36, 1)",
         }}
       />
-      {idleHint && !showLevelPicker ? (
+      {idleHint && !holdForSolo ? (
         <div
           role="status"
           data-testid="idle-hint"
@@ -1354,11 +1379,13 @@ const MultiplayerGameView: React.FC<Props> = ({
         transition: "opacity 250ms ease",
       }}
     >
-      {showLevelPicker && soloLevel && onSoloLevel ? (
+      {awaitingSoloPick && soloLevel && onSoloLevel ? (
         <SoloStartDialog
+          inline
+          compact={compact}
           level={soloLevel}
           onPick={onSoloLevel}
-          onStart={() => onIntent({ type: "REQUEST_ROLL" })}
+          onStart={startSolo}
           onHome={onLeave}
           mobile={mobile}
         />
@@ -1376,7 +1403,7 @@ const MultiplayerGameView: React.FC<Props> = ({
             // card, no green treatment — the panel shows through and the
             // flying copy carries the whole animation.
             const leaving = matchSettling && s.matchedCards.includes(i);
-            if (!slot.occupied || leaving) {
+            if (!slot.occupied || leaving || awaitingSoloPick) {
               return (
                 <div key={`empty-${i}`}
                   ref={(el) => { cellRefs.current[i] = el; }}
