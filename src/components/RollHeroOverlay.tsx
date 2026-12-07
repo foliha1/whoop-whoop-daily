@@ -37,7 +37,7 @@ import type { RollCommitPayload } from "@/lib/multiplayer";
 import { ROLL_HERO_MS } from "@/lib/multiplayer";
 import { serverNow } from "@/hooks/useServerClock";
 import { useUmbrella } from "@/lib/launch";
-import { YourRollLetters } from "@/components/RollFlick";
+import { DieLetters } from "@/components/RollFlick";
 import { RAW } from "@/lib/tokens";
 
 const HOME_SIZE = 80;         // 80×80 cream home box
@@ -91,6 +91,8 @@ interface Props {
   launchRect?: DOMRect | null;
   launchSize?: number;
   launchRotate?: number;
+  /** Face lettering while the launched die waits for the tumble ([top, bottom]). */
+  launchLabel?: [string, string];
   onComplete: () => void;
 }
 
@@ -102,6 +104,7 @@ export const RollHeroOverlay: React.FC<Props> = ({
   launchRect,
   launchSize,
   launchRotate,
+  launchLabel,
   onComplete,
 }) => {
   const umbrella = useUmbrella();
@@ -329,7 +332,7 @@ export const RollHeroOverlay: React.FC<Props> = ({
           background: RAW.cream, border: `2px solid ${RAW.warmBlack}`, borderRadius: 8,
           display: "flex", alignItems: "center", justifyContent: "center",
         }}>
-          <YourRollLetters size={renderSize} />
+          <DieLetters size={renderSize} top={launchLabel?.[0]} bottom={launchLabel?.[1]} />
         </div>
         </div>
       )}
