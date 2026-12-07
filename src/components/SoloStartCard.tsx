@@ -15,7 +15,7 @@ const LEVEL_LINE: Record<BotLevel, string> = {
 const LEVEL_MOOD: Record<BotLevel, Mood> = { easy: "relaxed", normal: "focused", hard: "intense" };
 /** FELIX portrait size range on the start card (px). */
 const FELIX_MIN = 56;
-const FELIX_MAX = 320;
+const FELIX_MAX = 230;
 
 /**
  * Solo's start card: which mood of FELIX you play (Relaxed / Focused / Intense =
