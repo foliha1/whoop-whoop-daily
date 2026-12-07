@@ -13,6 +13,9 @@ const LEVEL_LINE: Record<BotLevel, string> = {
 };
 /** Solo levels are the three moods of FELIX (colours and pips in MoodLevelRow). */
 const LEVEL_MOOD: Record<BotLevel, Mood> = { easy: "relaxed", normal: "focused", hard: "intense" };
+/** FELIX portrait size range on the start card (px). */
+const FELIX_MIN = 56;
+const FELIX_MAX = 320;
 
 /**
  * Solo's start card: which mood of FELIX you play (Relaxed / Focused / Intense =
@@ -27,8 +30,38 @@ const SoloStartCard: React.FC<{
   mobile?: boolean;
   /** Short screens: smaller portrait, tighter spacing. */
   compact?: boolean;
-}> = ({ level, onPick, exiting = false, mobile = false, compact = false }) => (
+}> = ({ level, onPick, exiting = false, mobile = false, compact = false }) => {
+  // FELIX takes whatever height is left once the title and mood rows fit, so the
+  // whole card stays inside the card area with top/bottom padding equal to the
+  // sides. He shrinks on short screens and caps out on tall ones.
+  const pad = compact ? SPACE[5] : SPACE[8];
+  const boxRef = React.useRef<HTMLDivElement>(null);
+  const panelRef = React.useRef<HTMLDivElement>(null);
+  const [felixSize, setFelixSize] = React.useState(compact ? 84 : 160);
+  React.useLayoutEffect(() => {
+    const box = boxRef.current, panel = panelRef.current;
+    if (!box || !panel) return;
+    const fit = () => {
+      const felix = panel.querySelector<HTMLElement>('[data-testid="animated-felix"]');
+      const current = felix ? felix.offsetHeight : 0;
+      // Natural content height (the panel itself stretches to fill the box).
+      const kids = Array.from(panel.children) as HTMLElement[];
+      const gap = parseFloat(getComputedStyle(panel).rowGap) || 0;
+      const natural = kids.reduce((h, k) => h + k.offsetHeight, 0) + gap * Math.max(0, kids.length - 1);
+      const rest = natural - current; // title, rows and gaps
+      const avail = box.clientHeight - pad * 2;
+      const next = Math.round(Math.max(FELIX_MIN, Math.min(FELIX_MAX, panel.clientWidth, avail - rest)));
+      setFelixSize((s) => (Math.abs(s - next) > 1 ? next : s));
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(box);
+    return () => ro.disconnect();
+  }, [pad, mobile, compact]);
+
+  return (
   <div
+    ref={boxRef}
     role="group"
     aria-labelledby="solo-start-title"
     data-testid="solo-start-card"
@@ -42,26 +75,31 @@ const SoloStartCard: React.FC<{
       display: "flex",
       overflowY: "auto",
       // Same inset as the cards on the board (card area padding).
-      padding: compact ? SPACE[5] : SPACE[8],
+      padding: pad,
       background: "inherit",
       borderRadius: "inherit",
     }}
   >
       <div
+        ref={panelRef}
         className="ww-ui-modal-panel"
         data-motion-exit={exiting ? "true" : undefined}
         style={{
-          margin: "auto",
+          margin: "0 auto",
           width: "100%",
           maxWidth: 360,
+          // Fill the height so top/bottom inset equals the side inset; any
+          // space FELIX can't use goes between the header and the rows.
+          minHeight: "100%",
           display: "flex",
           flexDirection: "column",
+          justifyContent: "space-between",
           gap: compact ? SPACE[3] : mobile ? SPACE[5] : SPACE[6],
           textAlign: "center",
         }}
       >
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: SPACE[3] }}>
-          <AnimatedFelix size={compact ? 84 : 160} mood={LEVEL_MOOD[level]} />
+          <AnimatedFelix size={felixSize} mood={LEVEL_MOOD[level]} />
           <h1 id="solo-start-title" style={{ ...textStyle("title", mobile), color: COLORS.ink, margin: 0 }}>
             Which FELIX are you up against?
           </h1>
@@ -92,6 +130,7 @@ const SoloStartCard: React.FC<{
 
       </div>
   </div>
-);
+  );
+};
 
 export default SoloStartCard;
