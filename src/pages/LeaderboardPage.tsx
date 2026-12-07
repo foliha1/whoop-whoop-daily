@@ -3,7 +3,7 @@
 // Ranking, trust rules and names all come from SQL (src/lib/leaderboards.ts);
 // this page only presents them. Rows reuse the group board look: panel tile,
 // heavy border, your own row in brand blue, pinned at the bottom when you are
-// outside the top 50.
+// outside the top 20.
 // ============================================================================
 
 import React from "react";
@@ -145,7 +145,7 @@ const LeaderboardPage: React.FC = () => {
   const rows = tab === "today" ? today : week;
   const total = rows && rows.length > 0 ? rows[0].total_ranked : 0;
   const myRow = rows?.find((r) => r.is_me) ?? null;
-  // The server sends the top 50, plus your own row after them when you are further down.
+  // The server sends the top 20, plus your own row after them when you are further down.
   const topRows = (rows ?? []).slice(0, BOARD_SIZE);
   const pinned = rows && rows.length > BOARD_SIZE ? rows[BOARD_SIZE] : null;
   const noName = myRow !== null && !myRow.display_name;

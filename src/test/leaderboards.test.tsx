@@ -48,8 +48,8 @@ describe("Leaderboard page", () => {
     rpc.mockReset();
   });
 
-  it("shows the top 50 and pins my row underneath", async () => {
-    const top = Array.from({ length: 50 }, (_, i) => dailyRow(i));
+  it("shows the top 20 and pins my row underneath", async () => {
+    const top = Array.from({ length: 20 }, (_, i) => dailyRow(i));
     const me = dailyRow(57, { rank_position: 58, is_me: true, display_name: null });
     rpc.mockImplementation(async (name: string) => {
       if (name === "get_daily_board") return { data: [...top, me], error: null };
@@ -60,10 +60,10 @@ describe("Leaderboard page", () => {
     render(
       <HelmetProvider><MemoryRouter><LeaderboardPage /></MemoryRouter></HelmetProvider>,
     );
-    await waitFor(() => expect(screen.getAllByTestId("board-today-row")).toHaveLength(51));
+    await waitFor(() => expect(screen.getAllByTestId("board-today-row")).toHaveLength(21));
     const rows = screen.getAllByTestId("board-today-row");
-    expect(rows[50]).toHaveAttribute("data-pinned", "1");
-    expect(rows[50]).toHaveAttribute("data-me", "1");
+    expect(rows[20]).toHaveAttribute("data-pinned", "1");
+    expect(rows[20]).toHaveAttribute("data-me", "1");
     expect(rows[1]).toHaveTextContent("Player ABC0");
     expect(screen.getByTestId("board-subtitle")).toHaveTextContent("60 players");
     expect(screen.getByTestId("board-name-nudge")).toBeInTheDocument();

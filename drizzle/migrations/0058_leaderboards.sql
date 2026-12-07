@@ -141,7 +141,7 @@ $function$;
 REVOKE ALL ON FUNCTION public.board_is_me(text, text) FROM PUBLIC, anon, authenticated;
 
 -- ---------------------------------------------------------------------------
--- Today: top 50 for one puzzle, plus the caller's own row when outside it.
+-- Today: top 20 for one puzzle, plus the caller's own row when outside it.
 -- Ranked by rounds solved, fewest misses, no Peek, harder level, then server
 -- time. Exact ties share a rank.
 -- ---------------------------------------------------------------------------
@@ -170,7 +170,7 @@ AS $function$
   SELECT k.pos, public.board_row_key(k.identity), public.board_name_for(k.user_id, k.visitor_id),
          k.rounds_solved, k.total_misses, k.peek_used, k.study_level, k.server_ms, k.me, k.total
   FROM ranked k
-  WHERE k.rn <= 50 OR k.me
+  WHERE k.rn <= 20 OR k.me
   ORDER BY k.rn
 $function$;
 REVOKE ALL ON FUNCTION public.get_daily_board(integer, text) FROM PUBLIC;
@@ -178,7 +178,7 @@ GRANT EXECUTE ON FUNCTION public.get_daily_board(integer, text) TO anon, authent
 
 -- ---------------------------------------------------------------------------
 -- This week: Whoop Points earned on ticketed results, Monday to Sunday of the
--- week that holds p_puzzle_number (puzzle #1 = 2026-08-11). Top 50 plus the
+-- week that holds p_puzzle_number (puzzle #1 = 2026-08-11). Top 20 plus the
 -- caller. Equal points share a rank.
 -- ---------------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION public.get_weekly_board(p_puzzle_number integer, p_visitor_id text)
@@ -210,7 +210,7 @@ AS $function$
   SELECT k.pos, public.board_row_key(k.identity), public.board_name_for(k.user_id, k.visitor_id),
          k.points, k.days, k.me, k.total, (SELECT start FROM nums)
   FROM ranked k
-  WHERE k.rn <= 50 OR k.me
+  WHERE k.rn <= 20 OR k.me
   ORDER BY k.rn
 $function$;
 REVOKE ALL ON FUNCTION public.get_weekly_board(integer, text) FROM PUBLIC;

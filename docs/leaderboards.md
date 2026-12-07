@@ -7,7 +7,7 @@
 
 - **Today**: the first result per player for today's Daily. Ranked by rounds
   solved, fewest misses, no Peek, harder level (Intense > Focused > Relaxed),
-  then server time. Top 50 plus your own row.
+  then server time. Top 20 plus your own row.
 - **This week**: Whoop Points (with the Intense bonus) earned Monday to Sunday.
 
 ## Trust rules

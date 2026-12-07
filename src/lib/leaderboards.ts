@@ -11,7 +11,7 @@ import { validateDisplayName } from "@/lib/displayName";
 import { normalizeStudyLevel, type StudyLevel } from "@/lib/studyLevels";
 import type { Mood } from "@/components/MoodLevelRow";
 
-export const BOARD_SIZE = 50;
+export const BOARD_SIZE = 20;
 
 export type DailyBoardRow = {
   rank_position: number;
