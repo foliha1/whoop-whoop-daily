@@ -23,7 +23,10 @@ export const DailyBoard: React.FC<{
   /** The status bar (exit, round, rule, misses, Peek) travels with the grid. */
   header?: React.ReactNode;
   children: React.ReactNode;
-}> = ({ rows, header, children }) => {
+  /** Covers the grid (cards stay out of it): the Daily start card. Gets the
+   *  grid's size so it can tighten itself on short screens. */
+  overlay?: (size: { w: number; h: number }) => React.ReactNode;
+}> = ({ rows, header, children, overlay }) => {
   const ref = React.useRef<HTMLDivElement | null>(null);
   const [box, setBox] = useState({ w: 0, h: 0 });
 
@@ -66,6 +69,7 @@ export const DailyBoard: React.FC<{
   );
   const cardH = Math.round(cardW * BOARD_RATIO);
   const gridW = cardW * BOARD_COLS + (BOARD_COLS - 1) * BOARD_GAP;
+  const gridH = cardH * rows + (rows - 1) * BOARD_GAP;
 
   return (
     <div
@@ -95,9 +99,11 @@ export const DailyBoard: React.FC<{
             gridTemplateColumns: `repeat(${BOARD_COLS}, ${cardW}px)`,
             gridAutoRows: `${cardH}px`,
             gap: BOARD_GAP,
+            position: "relative",
           }}
         >
           {children}
+          {overlay ? overlay({ w: gridW, h: gridH }) : null}
         </div>
       </div>
     </div>

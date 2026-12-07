@@ -36,7 +36,7 @@ export const DAILY_DEMO_CARDS: Card[] = IDS.map((id) => {
 
 export const DAILY_DEMO_STEPS = [
   { title: "9 Cards on Deck", body: "Nine cards, face down. One board to remember. Let's take a look.", region: "board" },
-  { title: "Study, Study, Study", body: `${STUDY_MS / 1000} seconds to remember each card's shape, number, and color. The die hasn't rolled yet.`, region: "board" },
+  { title: "Study, Study, Study", body: "Pick your time: Relaxed 15s, Focused 10s, or Intense 5s (+0.5 per round solved). Remember each card's shape, number, and color. The die hasn't rolled yet.", region: "board" },
   { title: "The Die Decides", body: `Match the shape, number, or color on the die. ${DAILY_ROUNDS} rounds. Same board, a new roll each round.`, region: "readout" },
   { title: "Find Your Match", body: "Tap a card to pick it. Tap it again to change your mind. Your second selection locks the pair. These two stars match the SHAPE rule.", region: "board" },
   { title: "Match or Miss", body: `A match removes the pair. A miss keeps the cards and fills a dot. ${MISSES_PER_ROUND} misses ends that round, not the whole game. Here, a circle and a square don't match.`, region: "misses" },

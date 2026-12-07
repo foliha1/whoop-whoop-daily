@@ -48,7 +48,7 @@ import {
 } from "@/lib/animationTiming";
 
 
-const DEAL_MS = 700;      // deal-in settles before the reveal
+export const DEAL_MS = 700;      // deal-in settles before the reveal
 const FLIP_MS = 500;      // card flip duration (matches GameCard)
 // The Daily's wrong pair is already on screen when it shakes, so its window is
 // the treatment alone — not multiplayer's reveal + hold + treatment total.

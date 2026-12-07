@@ -1,12 +1,10 @@
 import React from "react";
 import { dailyTitle } from "@/lib/daily100";
-import { createPortal } from "react-dom";
 import { DAILY_SCREEN_FADE_MS } from "@/lib/animationTiming";
-import { COLORS, SPACE, buttonStyle, panelStyle, textStyle } from "@/lib/tokens";
+import { BUTTON_PALETTE, COLORS, FONT_FAMILY_UI, FONT_WEIGHT, RADIUS, SPACE, buttonStyle, textStyle } from "@/lib/tokens";
 import { STUDY_LEVELS_ENABLED } from "@/lib/featureFlags";
-import { DEFAULT_STUDY_LEVEL, STUDY_LEVELS, type StudyLevel } from "@/lib/studyLevels";
-
-const FOCUSABLE = '[data-testid="home-control"], [data-testid="daily-start"], [data-testid="daily-start-howto"], [data-testid="daily-study-level"]';
+import { DEFAULT_STUDY_LEVEL, STUDY_LEVELS, getDailyStudyLevel, setDailyStudyLevel, studyMsFor, type StudyLevel } from "@/lib/studyLevels";
+import MoodLevelRow from "@/components/MoodLevelRow";
 
 /** Returning-player welcome lines; one per puzzle, cycling by puzzle number. */
 export const DAILY_WELCOME_LINES = [
@@ -27,20 +25,47 @@ export const DAILY_WELCOME_LINES = [
 export const dailyWelcomeLine = (puzzleNumber: number): readonly [string, string] =>
   DAILY_WELCOME_LINES[((puzzleNumber % DAILY_WELCOME_LINES.length) + DAILY_WELCOME_LINES.length) % DAILY_WELCOME_LINES.length];
 
+/** Felix's pick, 7 Dec 2026. The puzzle name sits in the status bar above. */
+export const DAILY_LEVEL_QUESTION = "How long do you need?";
+/** Only Intense (key blink) earns a bonus: +0.5 per solved round, server-side
+ *  (public.whoop_points_study_bonus, mirrored by studyLevelBonus). */
+const BONUS_LEVEL: StudyLevel = "blink";
+const BONUS_PER_ROUND = 0.5;
+/** The tag matches the Start button: ink fill (black by day, cream at night). */
+const BONUS_TONE = BUTTON_PALETTE.ink;
+
+/** Below this card-area height the start card tightens its rows and spacing. */
+const COMPACT_BELOW_H = 470;
+
+/**
+ * The Daily start card. Like Solo's start card it fills the empty card area
+ * (its positioned parent: the board grid) before the run; the cards are not
+ * dealt until Start is tapped. It picks the study level (Relaxed / Focused /
+ * Intense, the same mood rows as Solo's FELIX picker), then fades out and hands
+ * the level to onStart.
+ */
 const DailyStartDialog: React.FC<{
   puzzleNumber: number;
   mobile?: boolean;
   busy?: boolean;
+  /** Height of the card area it covers; short areas get tighter rows. */
+  areaHeight?: number;
   onStart: (level: StudyLevel) => void;
   onHowTo?: () => void;
-}> = ({ puzzleNumber, mobile = false, busy = false, onStart, onHowTo }) => {
-  const panelRef = React.useRef<HTMLDivElement>(null);
+}> = ({ puzzleNumber, mobile = false, busy = false, areaHeight, onStart, onHowTo }) => {
   const startedRef = React.useRef(false);
+  const startRef = React.useRef<HTMLButtonElement>(null);
+  // Focus Start without scrolling the card, so a short screen still opens
+  // at the question rather than scrolled down to the button.
+  React.useEffect(() => {
+    startRef.current?.focus({ preventScroll: true });
+  }, []);
   const timerRef = React.useRef<number | null>(null);
   const [exiting, setExiting] = React.useState(false);
-  const [level, setLevel] = React.useState<StudyLevel>(DEFAULT_STUDY_LEVEL);
+  const [level, setLevel] = React.useState<StudyLevel>(() => (STUDY_LEVELS_ENABLED ? getDailyStudyLevel() : DEFAULT_STUDY_LEVEL));
   const levelRef = React.useRef(level);
   levelRef.current = level;
+  const compact = areaHeight !== undefined && areaHeight > 0 && areaHeight < COMPACT_BELOW_H;
 
   const start = React.useCallback(() => {
     if (busy || startedRef.current) return;
@@ -50,6 +75,7 @@ const DailyStartDialog: React.FC<{
     // Flag off: the picker is not shown, so the run studies for the standard
     // 10s (Look), exactly as it did before the trial.
     const chosen = STUDY_LEVELS_ENABLED ? levelRef.current : DEFAULT_STUDY_LEVEL;
+    if (STUDY_LEVELS_ENABLED) setDailyStudyLevel(chosen);
     timerRef.current = window.setTimeout(() => onStart(chosen), reduced ? 0 : DAILY_SCREEN_FADE_MS);
   }, [busy, onStart]);
 
@@ -57,142 +83,153 @@ const DailyStartDialog: React.FC<{
     if (timerRef.current !== null) window.clearTimeout(timerRef.current);
   }, []);
 
-  React.useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        event.stopImmediatePropagation();
-        return;
-      }
-      if (event.key !== "Tab") return;
-      const items = Array.from(document.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
-        (item) => !item.hasAttribute("disabled") && item.offsetParent !== null,
-      );
-      if (items.length < 2) return;
-      const current = items.indexOf(document.activeElement as HTMLElement);
-      const next = event.shiftKey
-        ? (current <= 0 ? items.length - 1 : current - 1)
-        : (current < 0 || current === items.length - 1 ? 0 : current + 1);
-      event.preventDefault();
-      items[next]?.focus();
-    };
-    window.addEventListener("keydown", onKeyDown, true);
-    return () => window.removeEventListener("keydown", onKeyDown, true);
-  }, []);
-
-  return createPortal(
+  return (
     <div
-      role="dialog"
-      aria-modal="true"
+      role="group"
       aria-labelledby="daily-start-title"
       aria-describedby="daily-start-body"
       data-testid="daily-start-dialog"
       className="ww-ui-modal-backdrop"
       data-motion-exit={exiting ? "true" : undefined}
       style={{
-        position: "fixed",
+        // Fills the card area (the board grid) and covers the empty slots.
+        position: "absolute",
         inset: 0,
-        zIndex: 55,
+        zIndex: 5,
         display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: SPACE[8],
-        background: "rgba(35, 31, 32, 0.6)",
+        overflowY: "auto",
+        boxSizing: "border-box",
+        padding: compact ? SPACE[6] : SPACE[8],
+        background: COLORS.surface,
+        borderRadius: RADIUS.md,
       }}
-      onClick={(event) => event.stopPropagation()}
     >
       <div
-        ref={panelRef}
         className="ww-ui-modal-panel"
         data-motion-exit={exiting ? "true" : undefined}
         style={{
-          ...panelStyle("surface", 8),
+          margin: "auto",
           width: "100%",
-          maxWidth: 340,
           display: "flex",
           flexDirection: "column",
-          gap: SPACE[8],
+          gap: compact ? SPACE[8] : SPACE[12],
           textAlign: "center",
         }}
       >
-        <h1 id="daily-start-title" style={{ ...textStyle("title", mobile), color: COLORS.ink, margin: 0 }}>
-          {dailyTitle(puzzleNumber)}
-        </h1>
         {STUDY_LEVELS_ENABLED ? (
           <>
-            <div style={{ display: "flex", flexDirection: "column", gap: SPACE[2] }}>
-              <h2 style={{ ...textStyle("subhead", mobile), color: COLORS.ink, margin: 0 }}>
-                How long do you want to look?
-              </h2>
-              <p id="daily-start-body" style={{ ...textStyle("body", mobile), color: COLORS.inkMuted, margin: 0 }}>
-                Less time, more points.
+            <div style={{ display: "flex", flexDirection: "column", gap: compact ? SPACE[2] : SPACE[4] }}>
+              <h1 id="daily-start-title" style={{ ...textStyle(compact ? "title" : "hero", mobile), color: COLORS.ink, margin: 0 }}>
+                {DAILY_LEVEL_QUESTION}
+              </h1>
+              <p id="daily-start-body" style={{ ...textStyle("caption", mobile), color: COLORS.inkMuted, margin: 0 }}>
+                Intense = Bonus +{BONUS_PER_ROUND} per round solved
               </p>
             </div>
             <div
               role="radiogroup"
               aria-label="Study time"
-              style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: SPACE[2], marginTop: -SPACE[4] }}
+              style={{ display: "flex", flexDirection: "column", gap: compact ? SPACE[3] : SPACE[4] }}
             >
-              {STUDY_LEVELS.map((opt) => {
-                const active = level === opt.key;
-                return (
-                  <button
-                    key={opt.key}
-                    type="button"
-                    role="radio"
-                    aria-checked={active}
-                    data-testid="daily-study-level"
-                    data-level={opt.key}
-                    disabled={busy || exiting}
-                    onClick={() => setLevel(opt.key)}
-                    className="ww-press"
-                    style={{
-                      ...buttonStyle("quiet", "md", { mobile, selected: active }),
-                      padding: `${SPACE[2]}px 0`,
-                      flexDirection: "column",
-                      gap: 2,
-                      minWidth: 0,
-                    }}
-                  >
-                    <span>{opt.name}</span>
-                    <span style={{ ...textStyle("caption", mobile), color: "inherit" }}>{opt.ms / 1000}s</span>
-                  </button>
-                );
-              })}
+              {STUDY_LEVELS.map((opt) => (
+                <MoodLevelRow
+                  key={opt.key}
+                  mood={opt.mood}
+                  trailing={
+                    <span
+                      data-testid="daily-level-seconds"
+                      style={{ ...textStyle("title", mobile), lineHeight: 1, fontVariantNumeric: "tabular-nums" }}
+                    >
+                      {opt.ms / 1000}s
+                    </span>
+                  }
+                  label={
+                    <span style={{ display: "inline-flex", alignItems: "center", gap: SPACE[4] }}>
+                      {opt.name}
+                      {opt.key === BONUS_LEVEL ? (
+                        // Same size as Solo's score chips (TogetherChips ChipCell):
+                        // 22px tall, 4px radius, filled black (cream at night), set in Geist.
+                        <span
+                          data-testid="daily-bonus-tag"
+                          style={{
+                            display: "inline-flex",
+                            alignItems: "center",
+                            height: 22,
+                            padding: `0 ${SPACE[4]}px`,
+                            borderRadius: 4,
+                            boxSizing: "border-box",
+                            fontFamily: FONT_FAMILY_UI,
+                            fontWeight: FONT_WEIGHT.medium,
+                            fontStyle: "normal",
+                            fontSize: 13,
+                            lineHeight: 1,
+                            whiteSpace: "nowrap",
+                            background: BONUS_TONE.bg,
+                            color: BONUS_TONE.fg,
+                          }}
+                        >
+                          +{BONUS_PER_ROUND} / round
+                        </span>
+                      ) : null}
+                    </span>
+                  }
+                  line={opt.line}
+                  active={level === opt.key}
+                  onPick={() => setLevel(opt.key)}
+                  disabled={busy || exiting}
+                  mobile={mobile}
+                  compact={compact}
+                  testId="daily-study-level"
+                  dataLevel={opt.key}
+                />
+              ))}
             </div>
           </>
         ) : (
-          <p id="daily-start-body" style={{ ...textStyle("body", mobile), color: COLORS.ink, margin: 0 }}>
-            {dailyWelcomeLine(puzzleNumber)[0]}<br />{dailyWelcomeLine(puzzleNumber)[1]}
-          </p>
+          <>
+            <h1 id="daily-start-title" style={{ ...textStyle("title", mobile), color: COLORS.ink, margin: 0 }}>
+              {dailyTitle(puzzleNumber)}
+            </h1>
+            <p id="daily-start-body" style={{ ...textStyle("body", mobile), color: COLORS.ink, margin: 0 }}>
+              {dailyWelcomeLine(puzzleNumber)[0]}<br />{dailyWelcomeLine(puzzleNumber)[1]}
+            </p>
+          </>
         )}
-        <button
-          type="button"
-          autoFocus
-          data-testid="daily-start"
-          disabled={busy || exiting}
-          aria-busy={busy || exiting || undefined}
-          onClick={start}
-          className="ww-press"
-          style={{ ...buttonStyle("primary", "lg", { mobile, fullWidth: true, disabled: busy || exiting }), width: "100%" }}
-        >
-          {busy ? "Dealing…" : "Start"}
-        </button>
-        {onHowTo ? (
+        <div style={{ display: "flex", flexDirection: "column", gap: SPACE[1] }}>
           <button
+            ref={startRef}
             type="button"
-            data-testid="daily-start-howto"
+            data-testid="daily-start"
             disabled={busy || exiting}
-            onClick={onHowTo}
+            aria-busy={busy || exiting || undefined}
+            onClick={start}
             className="ww-press"
-            style={{ ...buttonStyle("quiet", "md", { mobile, fullWidth: true, disabled: busy || exiting }), width: "100%", marginTop: -SPACE[4] }}
+            style={{ ...buttonStyle("ink", "lg", { mobile, fullWidth: true, disabled: busy || exiting }), width: "100%" }}
           >
-            How to Play
+            {busy ? "Dealing…" : STUDY_LEVELS_ENABLED ? `Start (you have ${studyMsFor(level) / 1000}s)` : "Start"}
           </button>
-        ) : null}
+          {onHowTo ? (
+            <button
+              type="button"
+              data-testid="daily-start-howto"
+              disabled={busy || exiting}
+              onClick={onHowTo}
+              className="ww-press"
+              style={{
+                ...buttonStyle("quiet", "sm", { mobile, fullWidth: true, disabled: busy || exiting }),
+                width: "100%",
+                background: "transparent",
+                border: "none",
+                boxShadow: "none",
+                textDecoration: "underline",
+              }}
+            >
+              How to Play
+            </button>
+          ) : null}
+        </div>
       </div>
-    </div>,
-    document.body,
+    </div>
   );
 };
 

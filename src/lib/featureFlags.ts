@@ -10,14 +10,14 @@
 export const SIGN_IN_ENABLED = true;
 
 /**
- * Daily study levels (trial): the Blink / Glance / Look / Study picker on the
- * Daily start screen, the level line on the results screen, and the level in
+ * Daily study levels: the Relaxed 15s / Focused 10s / Intense 5s picker on the
+ * Daily start screen (same mood rows as Solo's FELIX picker), the level line on the results screen, and the level in
  * the share image and share text.
  * Off: the start screen shows the welcome line again, every run studies for
  * 10s (Look), and no level is shown to players. The level is still saved with
  * each result and event, so switching this back on needs no other change.
  */
-export const STUDY_LEVELS_ENABLED = false;
+export const STUDY_LEVELS_ENABLED = true;
 
 /**
  * Together on the table server (PartyKit plan, step 5).

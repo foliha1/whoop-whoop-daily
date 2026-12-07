@@ -25,7 +25,7 @@ describe("Daily study levels switch (off)", () => {
     expect(screen.getByTestId("daily-start-dialog").textContent).toContain(first);
     expect(screen.queryByRole("radiogroup", { name: "Study time" })).toBeNull();
     expect(screen.queryByTestId("daily-study-level")).toBeNull();
-    expect(screen.queryByText("How long do you want to look?")).toBeNull();
+    expect(screen.queryByText("How long do you need?")).toBeNull();
   });
 
   it("starts a plain 10s (Look) run with no picker touched", () => {
@@ -39,8 +39,8 @@ describe("Daily study levels switch (off)", () => {
 
   it("keeps the level out of the share text", () => {
     expect(formatDailyShare(result("blink"))).toContain("3 of 3 · Clean\n");
-    expect(formatDailyShare(result("blink"))).not.toContain("Blink 3s");
-    expect(formatDailyShare(result("blink"))).not.toContain("Look 10s");
+    expect(formatDailyShare(result("blink"))).not.toContain("Intense 5s");
+    expect(formatDailyShare(result("blink"))).not.toContain("Focused 10s");
   });
 
   it("keeps the level out of the share image score line", () => {

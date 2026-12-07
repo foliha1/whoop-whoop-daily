@@ -96,11 +96,13 @@ const DailyStatusBar: React.FC<{
       <div
         aria-live="polite"
         data-testid={titleTestId}
-        style={{ width: "100%", display: "flex", justifyContent: "center", minHeight: `${26 * TITLE_LINE}px` }}
+        // Side padding keeps long titles ("Whoop! Whoop! Daily #119") clear of
+        // the Home and Peek controls; AutoFitText shrinks inside it.
+        style={{ width: "100%", boxSizing: "border-box", paddingInline: SPACE[4], display: "flex", justifyContent: "center", minHeight: `${26 * TITLE_LINE}px` }}
       >
         {fitTitle ? (
           <AutoFitText
-            minScale={0.7}
+            minScale={0.5}
             style={{
               ...textStyle("title", false),
               lineHeight: TITLE_LINE,
