@@ -57,6 +57,15 @@ export interface BotTuning {
   threshold: number;
   reactionMinMs: number;
   reactionMaxMs: number;
+  /**
+   * Optional "the pair is right there" reflex. When set, FELIX reads a card
+   * the moment it turns face up (not only after it turns back down), and when
+   * that face-up card completes a pair he reacts within this faster band,
+   * even while the card is still showing. Levels without it keep the old
+   * behaviour exactly.
+   */
+  snapMinMs?: number;
+  snapMaxMs?: number;
 }
 
 export const BOT_LEVELS: Record<BotLevel, BotTuning> = {
@@ -72,7 +81,24 @@ export const BOT_LEVELS: Record<BotLevel, BotTuning> = {
   // mix-ups, quicker hands. soloSim (1000 games): wins ~81% vs the default
   // human probe (was ~69%) and ~76% vs a sharp one, HUMAN_MEMORY=7
   // HUMAN_ACCURACY=0.95 (was ~57%), so a strong player can still beat it.
-  hard: { decayRate: 0.985, corruptChance: 0.07, threshold: 0.5, reactionMinMs: 500, reactionMaxMs: 1150 },
+  // Later 7 Dec (Felix): Intense was too slow when a pair is obvious. He used
+  // to learn a flipped card only after it turned back down (2s), could not
+  // call while it showed, then waited 500-1150ms more: ~3s for a pair sitting
+  // face up, while a player can call mid-flip. Now he reads the card as it
+  // turns and calls a face-up pair in 650-1100ms, even mid-flip. soloSim
+  // (600 games, probe calls mid-flip, 0.7-1.6s reactions): wins ~85% vs the
+  // default probe, ~76% vs a sharp one (HUMAN_MEMORY=7 HUMAN_ACCURACY=0.95).
+  // Without the snap that same probe beat him 99.5% of the time. 300-650ms
+  // won 100%, so the band is kept at quick-human speed on purpose.
+  hard: {
+    decayRate: 0.985,
+    corruptChance: 0.07,
+    threshold: 0.5,
+    reactionMinMs: 500,
+    reactionMaxMs: 1150,
+    snapMinMs: 650,
+    snapMaxMs: 1100,
+  },
 };
 
 export function isBotLevel(v: unknown): v is BotLevel {
@@ -213,4 +239,45 @@ export function pickReactionDelay(
   tuning: BotTuning = BOT_LEVELS.normal,
 ): number {
   return tuning.reactionMinMs + rng() * (tuning.reactionMaxMs - tuning.reactionMinMs);
+}
+
+/** True when this level has the face-up "snap" reflex. */
+export function hasSnap(tuning: BotTuning): boolean {
+  return tuning.snapMinMs !== undefined && tuning.snapMaxMs !== undefined;
+}
+
+/** Reaction delay for a pair that includes the card currently face up. */
+export function pickSnapDelay(rng: () => number = Math.random, tuning: BotTuning): number {
+  if (!hasSnap(tuning)) return pickReactionDelay(rng, tuning);
+  const lo = tuning.snapMinMs!;
+  const hi = tuning.snapMaxMs!;
+  return lo + rng() * (hi - lo);
+}
+
+/**
+ * Remember a card that is face up right now. Nothing to misread while it is
+ * showing, so it is stored exactly (no corruption); memory still decays.
+ */
+export function observeFaceUp(brain: Brain, position: number, card: Card): Brain {
+  const entries = new Map(brain.entries);
+  entries.set(position, { card, confidence: 1 });
+  return { entries };
+}
+
+/**
+ * The face-up card just turned back down: from now on FELIX holds it in
+ * memory, so it can be misremembered (corruptChance), like any other card.
+ * Confidence is kept, not reset.
+ */
+export function settleFaceDown(
+  brain: Brain,
+  position: number,
+  rng: () => number = Math.random,
+  tuning: BotTuning = BOT_LEVELS.normal,
+): Brain {
+  const m = brain.entries.get(position);
+  if (!m || rng() >= tuning.corruptChance) return brain;
+  const entries = new Map(brain.entries);
+  entries.set(position, { card: corruptCard(m.card, rng), confidence: m.confidence });
+  return { entries };
 }

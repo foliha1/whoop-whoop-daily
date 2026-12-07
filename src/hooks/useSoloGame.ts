@@ -34,6 +34,10 @@ import {
   findClaim,
   pickFlipTarget,
   pickReactionDelay,
+  pickSnapDelay,
+  hasSnap,
+  observeFaceUp,
+  settleFaceDown,
   POST_ROLL_BUFFER_MS,
   type Brain,
   BOT_LEVELS,
@@ -149,7 +153,19 @@ export function useSoloGame(gridSize: "3x2" | "3x3" = "3x3"): UseSoloGameResult 
   useEffect(() => {
     const prev = prevPeekRef.current;
     prevPeekRef.current = state.peekingCard;
-    if (prev !== null && state.peekingCard === null) {
+    const live = hasSnap(tuningRef.current);
+    // Levels with the snap reflex read the card the moment it turns face up.
+    if (live && state.peekingCard !== null && state.peekingCard !== prev) {
+      const card = state.grid[state.peekingCard];
+      if (card) {
+        brainRef.current = decay(brainRef.current, tuningRef.current);
+        brainRef.current = observeFaceUp(brainRef.current, state.peekingCard, card);
+      }
+    }
+    if (live && prev !== null && state.peekingCard !== prev) {
+      brainRef.current = settleFaceDown(brainRef.current, prev, Math.random, tuningRef.current);
+    }
+    if (!live && prev !== null && state.peekingCard === null) {
       const card = state.grid[prev];
       if (card) {
         brainRef.current = decay(brainRef.current, tuningRef.current);
@@ -267,6 +283,7 @@ export function useSoloGame(gridSize: "3x2" | "3x3" = "3x3"): UseSoloGameResult 
   // round (and therefore the rule) changes.
   const fireAtRef = useRef<number | null>(null);
   const armedRoundRef = useRef<number>(-1);
+  const snapPeekRef = useRef<number | null>(null);
   useEffect(() => {
     const claimable = (p: string) => p === "FLIPPING" || p === "CLAIM_WINDOW";
     const tick = () => {
@@ -275,6 +292,7 @@ export function useSoloGame(gridSize: "3x2" | "3x3" = "3x3"): UseSoloGameResult 
       if (armedRoundRef.current !== s.roundNum) {
         armedRoundRef.current = s.roundNum;
         fireAtRef.current = null;
+        snapPeekRef.current = null;
       }
       if (s.disconnected[WHOOP_SEAT]) return;
       if (!Number.isFinite(postRollClaimAtRef.current)) return;
@@ -292,6 +310,23 @@ export function useSoloGame(gridSize: "3x2" | "3x3" = "3x3"): UseSoloGameResult 
         fireAtRef.current = null;
         return;
       }
+      // A pair that includes the card face up right now is "obvious": levels
+      // with the snap reflex react faster to it, and may call it while the
+      // card is still showing (a person can hit WHOOP! mid-flip too).
+      const obvious =
+        hasSnap(tuningRef.current) &&
+        s.peekingCard !== null &&
+        (best.a === s.peekingCard || best.b === s.peekingCard);
+      if (obvious && snapPeekRef.current !== s.peekingCard) {
+        snapPeekRef.current = s.peekingCard;
+        const snapAt = Math.max(
+          Date.now() + pickSnapDelay(Math.random, tuningRef.current),
+          postRollClaimAtRef.current,
+        );
+        fireAtRef.current = fireAtRef.current === null ? snapAt : Math.min(fireAtRef.current, snapAt);
+        return;
+      }
+      if (s.peekingCard === null) snapPeekRef.current = null;
       // Start reacting as soon as the pair is believed, even mid-animation.
       if (fireAtRef.current === null) {
         fireAtRef.current = Math.max(
@@ -303,8 +338,10 @@ export function useSoloGame(gridSize: "3x2" | "3x3" = "3x3"): UseSoloGameResult 
       if (Date.now() < fireAtRef.current) return;
       if (Date.now() < postRollClaimAtRef.current) return;
       // Reaction elapsed — only the board's own legality gates it now.
-      if (!claimable(s.phase) || s.inFlight || s.claimBy !== null) return;
+      const flipShowing = s.inFlight?.kind === "flip";
+      if (!claimable(s.phase) || (s.inFlight && !(obvious && flipShowing)) || s.claimBy !== null) return;
       fireAtRef.current = null;
+      snapPeekRef.current = null;
       const token = nextToken();
       dispatch({ type: "CLAIM_START", by: WHOOP_SEAT, a: best.a, b: best.b, token });
       setTimeout(() => dispatch({ type: "CLAIM_RESOLVE", token }), 1600);
