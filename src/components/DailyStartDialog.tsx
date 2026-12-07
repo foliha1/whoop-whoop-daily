@@ -4,7 +4,8 @@ import { createPortal } from "react-dom";
 import { DAILY_SCREEN_FADE_MS } from "@/lib/animationTiming";
 import { COLORS, SPACE, buttonStyle, panelStyle, textStyle } from "@/lib/tokens";
 import { STUDY_LEVELS_ENABLED } from "@/lib/featureFlags";
-import { DEFAULT_STUDY_LEVEL, STUDY_LEVELS, type StudyLevel } from "@/lib/studyLevels";
+import { DEFAULT_STUDY_LEVEL, STUDY_LEVELS, getDailyStudyLevel, setDailyStudyLevel, type StudyLevel } from "@/lib/studyLevels";
+import MoodLevelRow from "@/components/MoodLevelRow";
 
 const FOCUSABLE = '[data-testid="home-control"], [data-testid="daily-start"], [data-testid="daily-start-howto"], [data-testid="daily-study-level"]';
 
@@ -38,7 +39,10 @@ const DailyStartDialog: React.FC<{
   const startedRef = React.useRef(false);
   const timerRef = React.useRef<number | null>(null);
   const [exiting, setExiting] = React.useState(false);
-  const [level, setLevel] = React.useState<StudyLevel>(DEFAULT_STUDY_LEVEL);
+  // Short screens: tighter rows and spacing so the level picker clears the
+  // Home control above the panel.
+  const compact = STUDY_LEVELS_ENABLED && typeof window !== "undefined" && window.innerHeight < 720;
+  const [level, setLevel] = React.useState<StudyLevel>(() => (STUDY_LEVELS_ENABLED ? getDailyStudyLevel() : DEFAULT_STUDY_LEVEL));
   const levelRef = React.useRef(level);
   levelRef.current = level;
 
@@ -50,6 +54,7 @@ const DailyStartDialog: React.FC<{
     // Flag off: the picker is not shown, so the run studies for the standard
     // 10s (Look), exactly as it did before the trial.
     const chosen = STUDY_LEVELS_ENABLED ? levelRef.current : DEFAULT_STUDY_LEVEL;
+    if (STUDY_LEVELS_ENABLED) setDailyStudyLevel(chosen);
     timerRef.current = window.setTimeout(() => onStart(chosen), reduced ? 0 : DAILY_SCREEN_FADE_MS);
   }, [busy, onStart]);
 
@@ -106,12 +111,12 @@ const DailyStartDialog: React.FC<{
         className="ww-ui-modal-panel"
         data-motion-exit={exiting ? "true" : undefined}
         style={{
-          ...panelStyle("surface", 8),
+          ...panelStyle("surface", compact ? 6 : 8),
           width: "100%",
-          maxWidth: 340,
+          maxWidth: STUDY_LEVELS_ENABLED ? 360 : 340,
           display: "flex",
           flexDirection: "column",
-          gap: SPACE[8],
+          gap: compact ? SPACE[5] : SPACE[8],
           textAlign: "center",
         }}
       >
@@ -125,40 +130,29 @@ const DailyStartDialog: React.FC<{
                 How long do you want to look?
               </h2>
               <p id="daily-start-body" style={{ ...textStyle("body", mobile), color: COLORS.inkMuted, margin: 0 }}>
-                Less time, more points.
+                Go Wired for bonus points.
               </p>
             </div>
             <div
               role="radiogroup"
               aria-label="Study time"
-              style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: SPACE[2], marginTop: -SPACE[4] }}
+              style={{ display: "flex", flexDirection: "column", gap: SPACE[2], marginTop: -SPACE[2] }}
             >
-              {STUDY_LEVELS.map((opt) => {
-                const active = level === opt.key;
-                return (
-                  <button
-                    key={opt.key}
-                    type="button"
-                    role="radio"
-                    aria-checked={active}
-                    data-testid="daily-study-level"
-                    data-level={opt.key}
-                    disabled={busy || exiting}
-                    onClick={() => setLevel(opt.key)}
-                    className="ww-press"
-                    style={{
-                      ...buttonStyle("quiet", "md", { mobile, selected: active }),
-                      padding: `${SPACE[2]}px 0`,
-                      flexDirection: "column",
-                      gap: 2,
-                      minWidth: 0,
-                    }}
-                  >
-                    <span>{opt.name}</span>
-                    <span style={{ ...textStyle("caption", mobile), color: "inherit" }}>{opt.ms / 1000}s</span>
-                  </button>
-                );
-              })}
+              {STUDY_LEVELS.map((opt) => (
+                <MoodLevelRow
+                  key={opt.key}
+                  mood={opt.mood}
+                  label={<>{opt.name} <span style={{ opacity: 0.7 }}>· {opt.ms / 1000}s</span></>}
+                  line={opt.line}
+                  active={level === opt.key}
+                  onPick={() => setLevel(opt.key)}
+                  disabled={busy || exiting}
+                  mobile={mobile}
+                  compact={compact}
+                  testId="daily-study-level"
+                  dataLevel={opt.key}
+                />
+              ))}
             </div>
           </>
         ) : (

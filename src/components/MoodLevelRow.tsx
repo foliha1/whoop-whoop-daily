@@ -1,0 +1,99 @@
+import React from "react";
+import { BORDER, BUTTON_PALETTE, COLORS, SPACE, buttonStyle, textStyle, type ButtonVariant } from "@/lib/tokens";
+
+/** The three moods share one look everywhere: Chill blue, Focused orange,
+ *  Wired red, with 1, 2 or 3 sharpness pips. */
+export type Mood = "chill" | "focused" | "wired";
+export const MOOD_ORDER: readonly Mood[] = ["chill", "focused", "wired"];
+export const MOOD_BUTTON: Record<Mood, ButtonVariant> = {
+  chill: "secondary",
+  focused: "accent",
+  wired: "primary",
+};
+export const MOOD_PIPS: Record<Mood, number> = { chill: 1, focused: 2, wired: 3 };
+
+/**
+ * One mood row: a radio button with the name, sharpness pips and a one-line
+ * caption. Rows stay quiet with coloured pips; the pick fills with its colour.
+ * Used by the Solo start card (moods of FELIX) and the Daily start dialog
+ * (how long the player studies), so both pickers feel the same.
+ */
+const MoodLevelRow: React.FC<{
+  mood: Mood;
+  label: React.ReactNode;
+  line: string;
+  active: boolean;
+  onPick: () => void;
+  disabled?: boolean;
+  mobile?: boolean;
+  compact?: boolean;
+  testId: string;
+  dataLevel: string;
+}> = ({ mood, label, line, active, onPick, disabled = false, mobile = false, compact = false, testId, dataLevel }) => {
+  const tone = BUTTON_PALETTE[MOOD_BUTTON[mood]];
+  const ink = active ? tone.fg : COLORS.ink;
+  const pipInk = active ? tone.fg : tone.bg;
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={active}
+      data-testid={testId}
+      data-level={dataLevel}
+      disabled={disabled}
+      onClick={onPick}
+      className="ww-press"
+      style={{
+        ...buttonStyle("quiet", "lg", { mobile, fullWidth: true }),
+        background: active ? tone.bg : COLORS.surface,
+        color: ink,
+        ["--ww-button-hover" as string]: active ? tone.bg : COLORS.surface,
+        border: BORDER.heavy,
+        // Inline overflow: hidden is the snow skin's opt-out (src/styles/snow.css):
+        // no snow caps on the mood rows.
+        overflow: "hidden",
+        flexDirection: "column",
+        alignItems: "stretch",
+        justifyContent: "center",
+        textAlign: "left",
+        gap: 2,
+        paddingInline: SPACE[8],
+        height: "auto",
+        minHeight: compact ? 52 : 64,
+        paddingBlock: compact ? SPACE[4] : SPACE[5],
+      }}
+    >
+      <span style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: SPACE[3], width: "100%" }}>
+        <span>{label}</span>
+        <span aria-hidden="true" style={{ display: "flex", gap: 4, flex: "0 0 auto" }}>
+          {[1, 2, 3].map((i) => (
+            <span
+              key={i}
+              style={{
+                width: 10,
+                height: 10,
+                borderRadius: "50%",
+                border: `2px solid ${pipInk}`,
+                background: i <= MOOD_PIPS[mood] ? pipInk : "transparent",
+                boxSizing: "border-box",
+              }}
+            />
+          ))}
+        </span>
+      </span>
+      <span
+        style={{
+          ...textStyle("caption", mobile),
+          color: "inherit",
+          opacity: active ? 0.9 : 0.7,
+          whiteSpace: "normal",
+          width: "100%",
+        }}
+      >
+        {line}
+      </span>
+    </button>
+  );
+};
+
+export default MoodLevelRow;

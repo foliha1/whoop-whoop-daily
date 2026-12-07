@@ -1,6 +1,7 @@
 import React from "react";
 import FelixPortrait from "@/components/FelixPortrait";
-import { BORDER, BUTTON_PALETTE, COLORS, SPACE, buttonStyle, textStyle, type ButtonVariant } from "@/lib/tokens";
+import MoodLevelRow, { MOOD_BUTTON, type Mood } from "@/components/MoodLevelRow";
+import { BUTTON_PALETTE, COLORS, SPACE, textStyle } from "@/lib/tokens";
 import { BOT_LEVEL_ORDER, type BotLevel } from "@/lib/whoopBrain";
 import { SOLO_LEVEL_LABEL } from "@/lib/soloLevel";
 
@@ -10,16 +11,8 @@ const LEVEL_LINE: Record<BotLevel, string> = {
   normal: "May the best memory win.",
   hard: "I don't miss.",
 };
-/** Each mood wears a brand colour: Chill blue, Focused orange, Wired red.
- *  Rows stay quiet with coloured pips; the pick fills with it. */
-const LEVEL_BUTTON: Record<BotLevel, ButtonVariant> = {
-  easy: "secondary",
-  normal: "accent",
-  hard: "primary",
-};
-
-/** Sharpness pips: 1, 2 or 3 of 3 filled. */
-const LEVEL_PIPS: Record<BotLevel, number> = { easy: 1, normal: 2, hard: 3 };
+/** Solo levels are the three moods of FELIX (colours and pips in MoodLevelRow). */
+const LEVEL_MOOD: Record<BotLevel, Mood> = { easy: "chill", normal: "focused", hard: "wired" };
 
 /**
  * Solo's start card: which mood of FELIX you play (Chill / Focused / Wired =
@@ -68,7 +61,7 @@ const SoloStartCard: React.FC<{
         }}
       >
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: SPACE[3] }}>
-          <FelixPortrait size={compact ? 44 : 64} background={BUTTON_PALETTE[LEVEL_BUTTON[level]].bg} />
+          <FelixPortrait size={compact ? 44 : 64} background={BUTTON_PALETTE[MOOD_BUTTON[LEVEL_MOOD[level]]].bg} />
           <h1 id="solo-start-title" style={{ ...textStyle("title", mobile), color: COLORS.ink, margin: 0 }}>
             Which FELIX are you up against?
           </h1>
@@ -79,74 +72,21 @@ const SoloStartCard: React.FC<{
           aria-labelledby="solo-start-title"
           style={{ display: "flex", flexDirection: "column", gap: SPACE[2] }}
         >
-          {BOT_LEVEL_ORDER.map((key) => {
-            const active = level === key;
-            const tone = BUTTON_PALETTE[LEVEL_BUTTON[key]];
-            const ink = active ? tone.fg : COLORS.ink;
-            const pipInk = active ? tone.fg : tone.bg;
-            return (
-              <button
-                key={key}
-                type="button"
-                role="radio"
-                aria-checked={active}
-                data-testid="solo-level"
-                data-level={key}
-                disabled={exiting}
-                onClick={() => onPick(key)}
-                className="ww-press"
-                style={{
-                  ...buttonStyle("quiet", "lg", { mobile, fullWidth: true }),
-                  background: active ? tone.bg : COLORS.surface,
-                  color: ink,
-                  ["--ww-button-hover" as string]: active ? tone.bg : COLORS.surface,
-                  border: BORDER.heavy,
-                  // Inline overflow: hidden is the snow skin's opt-out (src/styles/snow.css):
-                  // no snow caps on the mood rows.
-                  overflow: "hidden",
-                  flexDirection: "column",
-                  alignItems: "stretch",
-                  justifyContent: "center",
-                  textAlign: "left",
-                  gap: 2,
-                  paddingInline: SPACE[8],
-                  height: "auto",
-                  minHeight: compact ? 52 : 64,
-                  paddingBlock: compact ? SPACE[4] : SPACE[5],
-                }}
-              >
-                <span style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: SPACE[3], width: "100%" }}>
-                  <span>{SOLO_LEVEL_LABEL[key]}</span>
-                  <span aria-hidden="true" style={{ display: "flex", gap: 4, flex: "0 0 auto" }}>
-                    {[1, 2, 3].map((i) => (
-                      <span
-                        key={i}
-                        style={{
-                          width: 10,
-                          height: 10,
-                          borderRadius: "50%",
-                          border: `2px solid ${pipInk}`,
-                          background: i <= LEVEL_PIPS[key] ? pipInk : "transparent",
-                          boxSizing: "border-box",
-                        }}
-                      />
-                    ))}
-                  </span>
-                </span>
-                <span
-                  style={{
-                    ...textStyle("caption", mobile),
-                    color: "inherit",
-                    opacity: active ? 0.9 : 0.7,
-                    whiteSpace: "normal",
-                    width: "100%",
-                  }}
-                >
-                  {LEVEL_LINE[key]}
-                </span>
-              </button>
-            );
-          })}
+          {BOT_LEVEL_ORDER.map((key) => (
+            <MoodLevelRow
+              key={key}
+              mood={LEVEL_MOOD[key]}
+              label={SOLO_LEVEL_LABEL[key]}
+              line={LEVEL_LINE[key]}
+              active={level === key}
+              onPick={() => onPick(key)}
+              disabled={exiting}
+              mobile={mobile}
+              compact={compact}
+              testId="solo-level"
+              dataLevel={key}
+            />
+          ))}
         </div>
 
       </div>
