@@ -13,7 +13,7 @@ const LEVEL_LINE: Record<BotLevel, string> = {
   hard: "Three espressos in. I don't miss.",
 };
 /** Each mood wears a brand colour: Chill blue, Classic orange, Wired red.
- *  Rows stay quiet with coloured pips; the pick and Play Solo! fill with it. */
+ *  Rows stay quiet with coloured pips; the pick fills with it. */
 const LEVEL_BUTTON: Record<BotLevel, ButtonVariant> = {
   easy: "secondary",
   normal: "accent",
@@ -200,7 +200,7 @@ const SoloStartDialog: React.FC<{
             disabled={exiting}
             onClick={start}
             className="ww-press"
-            style={{ ...buttonStyle(LEVEL_BUTTON[level], "lg", { mobile, fullWidth: true, disabled: exiting }), width: "100%" }}
+            style={{ ...buttonStyle("ink", "lg", { mobile, fullWidth: true, disabled: exiting }), width: "100%" }}
           >
             Play Solo!
           </button>
