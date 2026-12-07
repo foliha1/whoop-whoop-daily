@@ -37,7 +37,7 @@ import { COLORS, CONTROL_H, FONT_FAMILY, SPACE, textStyle, buttonStyle, applySel
 import type { PublicState } from "@/lib/publicState";
 import type { IntentAction, RollCommitPayload, TransientEvent } from "@/lib/multiplayer";
 import { ROLL_HERO_MS } from "@/lib/multiplayer";
-import { CARD_FLIP_MS, DEAL_LAND_MS, DEAL_MOVE_MS, DEAL_STAGGER_MS, DIE_SETTLE_MS, MUSIC_LOBBY_OUT_MS, MUSIC_PLAY_IN_MS, MUSIC_PLAY_FADE_MS, MUSIC_PLAY_OUT_MS, MUSIC_RESULTS_IN_MS, MUSIC_RESULTS_FADE_MS } from "@/lib/animationTiming";
+import { CARD_FLIP_MS, DAILY_SCREEN_FADE_MS, DEAL_LAND_MS, DEAL_MOVE_MS, DEAL_STAGGER_MS, DIE_SETTLE_MS, MUSIC_LOBBY_OUT_MS, MUSIC_PLAY_IN_MS, MUSIC_PLAY_FADE_MS, MUSIC_PLAY_OUT_MS, MUSIC_RESULTS_IN_MS, MUSIC_RESULTS_FADE_MS } from "@/lib/animationTiming";
 import { flipStartAngle } from "@/lib/flipStartAngle";
 import { GREAT_MATCH_DELAY_MS, WRONG_ANIM_MS, SETTLE_REVEAL_HOLD_MS, DAILY_MATCH_REVEAL_MS, applyAnimationTimingVars, CLAIM_ABANDON_MS, JOINER_TAP_ACK_TIMEOUT_MS } from "@/lib/animationTiming";
 import { claimWindowLive, presentationElapsed, shouldClearTapAck, type TapAck } from "@/lib/classicResponsiveness";
@@ -58,7 +58,7 @@ import { screenMusic } from "@/lib/screenMusic";
 import { setSpookGhostPaused } from "@/components/SpookGhost";
 import { useTogetherStatsRecorder } from "@/hooks/useTogetherStatsRecorder";
 import type { BotLevel } from "@/lib/whoopBrain";
-import SoloStartDialog from "@/components/SoloStartDialog";
+import SoloStartCard from "@/components/SoloStartCard";
 import { prefersReducedMotion, INK, PANEL, IDLE_HINT_MS, R_CARD, R_BOX, BORDER_HEAVY, SEAT_COLORS } from "@/lib/togetherViewConstants";
 import { wrongPairFromGrowth, gameOutcome, matchGhostIndices } from "@/lib/togetherView";
 import { deriveChips, type DerivedChip } from "@/lib/togetherChips";
@@ -278,9 +278,10 @@ const MultiplayerGameView: React.FC<Props> = ({
   const isMyTurnToRoll = mySeat !== null && s.roller === mySeat && s.phase === "AWAITING_ROLL" && !s.rolling;
   // Solo start card: sits in the empty card area before the first roll of a
   // fresh board (rematches too, so a level never changes mid-game). The cards
-  // stay off the table until a FELIX mood is picked, then deal in, then the
-  // first roll starts.
+  // stay off the table until the player taps Play!: the card fades, the cards
+  // deal in, then the first roll starts.
   const [soloPicked, setSoloPicked] = React.useState(false);
+  const [soloExiting, setSoloExiting] = React.useState(false);
   const [soloDealing, setSoloDealing] = React.useState(false);
   const soloRollTimerRef = React.useRef<number | null>(null);
   React.useEffect(() => {
@@ -293,18 +294,25 @@ const MultiplayerGameView: React.FC<Props> = ({
     !soloPicked && soloMode && !!onSoloLevel && !!soloLevel &&
     isMyTurnToRoll && s.roundNum === 1 && !heroActive &&
     s.scores.every((v) => v === 0);
-  const holdForSolo = awaitingSoloPick || soloDealing;
+  // Between Play! and the first roll the bottom button is held.
+  const holdForSolo = soloExiting || soloDealing;
   const occupiedCount = s.grid.filter((g) => g.occupied).length;
   const startSolo = React.useCallback(() => {
-    setSoloPicked(true);
-    setSoloDealing(true);
-    // Roll once the last card has landed.
-    const ms = prefersReducedMotion() ? 0 : DEAL_MOVE_MS + Math.max(0, occupiedCount - 1) * DEAL_STAGGER_MS;
+    if (soloRollTimerRef.current !== null) return;
+    const reduced = prefersReducedMotion();
+    setSoloExiting(true);
+    // Card fades out, then the cards deal in, then the roll once the last lands.
     soloRollTimerRef.current = window.setTimeout(() => {
-      soloRollTimerRef.current = null;
-      setSoloDealing(false);
-      onIntent({ type: "REQUEST_ROLL" });
-    }, ms);
+      setSoloExiting(false);
+      setSoloPicked(true);
+      setSoloDealing(true);
+      const dealMs = reduced ? 0 : DEAL_MOVE_MS + Math.max(0, occupiedCount - 1) * DEAL_STAGGER_MS;
+      soloRollTimerRef.current = window.setTimeout(() => {
+        soloRollTimerRef.current = null;
+        setSoloDealing(false);
+        onIntent({ type: "REQUEST_ROLL" });
+      }, dealMs);
+    }, reduced ? 0 : DAILY_SCREEN_FADE_MS);
   }, [occupiedCount, onIntent]);
   const isMyTurnToFlip = mySeat !== null && s.flipper === mySeat && s.phase === "FLIPPING" && s.peekingCard === null;
   // ON-only idle nudge: after IDLE_HINT_MS of waiting on my roll/flip, show a
@@ -989,7 +997,8 @@ const MultiplayerGameView: React.FC<Props> = ({
     }
   } else if (isMyTurnToRoll) {
     buttonKind = "YOUR_ROLL";
-    buttonOnClick = () => onIntent({ type: "REQUEST_ROLL" });
+    // Solo's first Play! starts the game from the FELIX start card.
+    buttonOnClick = awaitingSoloPick ? startSolo : () => onIntent({ type: "REQUEST_ROLL" });
     buttonLabel = s.roundNum === 1 ? "Play!" : "Your Roll!";
   } else if (canClaim && s.phase !== "GAME_OVER") {
     buttonKind = "WHOOP";
@@ -1288,7 +1297,7 @@ const MultiplayerGameView: React.FC<Props> = ({
           transition: prefersReducedMotion() ? "none" : "opacity 1200ms cubic-bezier(0.22, 0.61, 0.36, 1)",
         }}
       />
-      {idleHint && !holdForSolo ? (
+      {idleHint && !holdForSolo && !awaitingSoloPick ? (
         <div
           role="status"
           data-testid="idle-hint"
@@ -1380,13 +1389,11 @@ const MultiplayerGameView: React.FC<Props> = ({
       }}
     >
       {awaitingSoloPick && soloLevel && onSoloLevel ? (
-        <SoloStartDialog
-          inline
+        <SoloStartCard
           compact={compact}
           level={soloLevel}
           onPick={onSoloLevel}
-          onStart={startSolo}
-          onHome={onLeave}
+          exiting={soloExiting}
           mobile={mobile}
         />
       ) : null}

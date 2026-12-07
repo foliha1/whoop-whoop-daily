@@ -260,6 +260,9 @@ export const TEXT_ROLES = {
   resultButton:  { step: "4.5xl", mobileStep: "4xl", family: "display", weight: FONT_WEIGHT.regular, italic: false, lineHeight: LINE_HEIGHT.tight },
   /** Primary CTA lettering ("Let's Play!", table code). Italic needs descender room. */
   action:        { step: "4xl", mobileStep: "3xl", family: "display", weight: FONT_WEIGHT.regular, italic: true,  lineHeight: LINE_HEIGHT.snug },
+  /** In-game action button (Play! / Your Roll! / Whoop! Whoop!). AutoFitText
+   *  shrinks the longer labels to fit narrow phones. */
+  gameAction:    { step: "6xl", mobileStep: "6xl", family: "display", weight: FONT_WEIGHT.regular, italic: true,  lineHeight: LINE_HEIGHT.tight },
   display:       { step: "5xl", mobileStep: "4xl", family: "display", weight: FONT_WEIGHT.regular, italic: false, lineHeight: LINE_HEIGHT.tight, letterSpacing: "-0.02em", fontVariantNumeric: "tabular-nums" },
   /** Responsive total-score hero: components may fluidly scale below this ceiling. */
   scoreTotal:    { step: "8xl", mobileStep: "7xl", family: "display", weight: FONT_WEIGHT.regular, italic: false, lineHeight: LINE_HEIGHT.tight, letterSpacing: "-0.02em", fontVariantNumeric: "tabular-nums" },
