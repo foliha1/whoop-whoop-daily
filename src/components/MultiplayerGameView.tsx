@@ -59,7 +59,7 @@ import { setSpookGhostPaused } from "@/components/SpookGhost";
 import { useTogetherStatsRecorder } from "@/hooks/useTogetherStatsRecorder";
 import type { BotLevel } from "@/lib/whoopBrain";
 import SoloStartCard from "@/components/SoloStartCard";
-import RollFlick, { DieFace, rollOwnerLabel } from "@/components/RollFlick";
+import RollFlick from "@/components/RollFlick";
 import { prefersReducedMotion, INK, PANEL, CARD_SHADOW, IDLE_HINT_MS, R_CARD, R_BOX, BORDER_HEAVY, SEAT_COLORS } from "@/lib/togetherViewConstants";
 import { wrongPairFromGrowth, gameOutcome, matchGhostIndices } from "@/lib/togetherView";
 import { deriveChips, type DerivedChip } from "@/lib/togetherChips";
@@ -239,8 +239,6 @@ const MultiplayerGameView: React.FC<Props> = ({
   // The centre "Your Roll!" die (roller only). Once pushed it stays where it
   // was let go until the roll hero takes over from that exact spot.
   const rollDieRef = React.useRef<HTMLElement | null>(null);
-  // Lettering on the centre die right now, handed to the roll hero with it.
-  const rollDieLabelRef = React.useRef<[string, string]>(["Your", "Roll!"]);
   const [rollLaunched, setRollLaunched] = React.useState(false);
   React.useEffect(() => {
     if (!rollCommit) return;
@@ -256,7 +254,7 @@ const MultiplayerGameView: React.FC<Props> = ({
     const launch = dieEl ? dieEl.getBoundingClientRect() : null;
     // Current tilt of the pushed die (motion writes it into the transform).
     const tilt = dieEl ? Number(/rotate\((-?[\d.]+)deg\)/.exec(dieEl.style.transform)?.[1] ?? 0) : 0;
-    setHeroRects({ home, target, parent, launch, launchSize: dieEl?.offsetWidth, launchRotate: tilt, launchLabel: rollDieLabelRef.current });
+    setHeroRects({ home, target, parent, launch, launchSize: dieEl?.offsetWidth, launchRotate: tilt });
     setActiveCommit(rollCommit);
     playDiceRoll();
     // The cube looks settled at DIE_SETTLE_MS (the tumble's tail runs on to
@@ -322,13 +320,11 @@ const MultiplayerGameView: React.FC<Props> = ({
   const rollRoundOnDie = s.roundNum > 1 || !soloMode;
   const rollAtCenter = isMyTurnToRoll && rollRoundOnDie;
   const rollInCardArea = rollAtCenter && !heroActive;
-  // Everyone else sees the same die, greyed, with the roller's name on it.
+  // Everyone else just sees the cards fade back while someone else rolls
+  // (Felix, 8 Dec 2026: a die with the roller's name read as confusing).
   const watchRoll =
     !rollAtCenter && !heroActive && rollRoundOnDie &&
     s.phase === "AWAITING_ROLL" && s.roller !== null && s.roller !== mySeat;
-  const rollerName = watchRoll
-    ? (s.seatMap.find((entry) => entry.seat === s.roller)?.display_name ?? "Player")
-    : null;
   // Between Play! and the first roll the bottom button is held.
   const holdForSolo = soloExiting || soloDealing;
   const occupiedCount = s.grid.filter((g) => g.occupied).length;
@@ -1449,33 +1445,18 @@ const MultiplayerGameView: React.FC<Props> = ({
             borderRadius: "inherit",
           }}
         >
+          {/* Someone else's roll: only the wash, the cards fade back. */}
+          {rollAtCenter || rollLaunched ? (
           <div className="ww-ui-modal-panel" style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
             <div
-              className={rollLaunched || !rollAtCenter ? undefined : "ww-roll-nudge"}
+              className={rollLaunched ? undefined : "ww-roll-nudge"}
               style={{ display: "flex", filter: `drop-shadow(${CARD_SHADOW})` }}
             >
-              {rollAtCenter || rollLaunched ? (
-                <RollFlick
-                  size={rollDieSize}
-                  dieRef={(el) => {
-                    rollDieRef.current = el;
-                    if (el) rollDieLabelRef.current = ["Your", "Roll!"];
-                  }}
-                  onRoll={() => { setRollLaunched(true); onIntent({ type: "REQUEST_ROLL" }); }}
-                />
-              ) : (
-                <DieFace
-                  testId="roll-watch-die"
-                  size={rollDieSize}
-                  top={rollOwnerLabel(rollerName ?? "Player")}
-                  bottom="Roll"
-                  ref={(el) => {
-                    rollDieRef.current = el;
-                    if (el) rollDieLabelRef.current = [rollOwnerLabel(rollerName ?? "Player"), "Roll"];
-                  }}
-                  muted
-                />
-              )}
+              <RollFlick
+                size={rollDieSize}
+                dieRef={(el) => { rollDieRef.current = el; }}
+                onRoll={() => { setRollLaunched(true); onIntent({ type: "REQUEST_ROLL" }); }}
+              />
             </div>
             <div aria-hidden="true" style={{
               marginTop: SPACE[3], textAlign: "center",
@@ -1484,9 +1465,10 @@ const MultiplayerGameView: React.FC<Props> = ({
               background: PANEL, borderRadius: 999, padding: "4px 12px",
               color: COLORS.inkMuted, userSelect: "none", pointerEvents: "none",
             }}>
-              {rollAtCenter || rollLaunched ? "tap or flick it" : `waiting for ${rollerName ?? "their roll"}`}
+              tap or flick it
             </div>
           </div>
+          ) : null}
         </div>
       ) : null}
       <div style={{

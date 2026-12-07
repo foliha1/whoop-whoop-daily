@@ -2,7 +2,7 @@ import React from "react";
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "motion/react";
 import { hapticImpact } from "@/lib/haptics";
 import { playDieGrab, playDieToss } from "@/lib/sounds";
-import { COLORS, FONT_FAMILY, RAW } from "@/lib/tokens";
+import { FONT_FAMILY, RAW } from "@/lib/tokens";
 
 // Centre "Your Roll!": the match die itself (cream face, ink border, the
 // hero die's size and the tray's tilt) with "Your Roll!" on its face. Tap it,
@@ -172,11 +172,10 @@ export const RollFlick: React.FC<{
   );
 };
 
-/** Lettering for the centre die's face: "Your / Roll!" by default, or
- *  "Sam's / Roll" while someone else rolls. Shared with the roll hero, which
+/** Lettering for the centre die's face: "Your / Roll!". Shared with the roll hero, which
  *  shows it until the tumble starts so the hand-off is seamless. */
-export const DieLetters: React.FC<{ size: number; top?: string; bottom?: string; muted?: boolean }> = ({
-  size, top = "Your", bottom = "Roll!", muted = false,
+export const DieLetters: React.FC<{ size: number; top?: string; bottom?: string }> = ({
+  size, top = "Your", bottom = "Roll!",
 }) => {
   // Long names step the type down so they stay on one line.
   const longest = Math.max(top.length, bottom.length, 5);
@@ -184,7 +183,7 @@ export const DieLetters: React.FC<{ size: number; top?: string; bottom?: string;
   return (
     <span style={{
       display: "flex", flexDirection: "column", alignItems: "center",
-      color: RAW.warmBlack, opacity: muted ? 0.5 : 1, fontFamily: FONT_FAMILY,
+      color: RAW.warmBlack, fontFamily: FONT_FAMILY,
       fontSize: Math.round(size * 0.27 * fit), lineHeight: 0.92,
       letterSpacing: "-0.01em", textAlign: "center", whiteSpace: "nowrap",
       userSelect: "none", pointerEvents: "none",
@@ -195,34 +194,24 @@ export const DieLetters: React.FC<{ size: number; top?: string; bottom?: string;
   );
 };
 
-/** "Sam's" (or "FELIX's") for a name, cut to fit a die face. */
-export const rollOwnerLabel = (name: string): string => {
-  const n = name.trim() || "Player";
-  const short = n.length > 12 ? `${n.slice(0, 11)}…` : n;
-  return `${short}'s`;
-};
-
-/** The centre die face, static: what everyone else sees while someone rolls,
- *  and the How to Play demo's die. Same face, border, size and tilt as RollFlick. */
+/** The centre die face, static: the How to Play demo's die. Same face, border, size and tilt as RollFlick. */
 export const DieFace = React.forwardRef<HTMLDivElement, {
   size: number; top?: string; bottom?: string; style?: React.CSSProperties; testId?: string;
-  /** Someone else's roll: same die, greyed and not for tapping. */
-  muted?: boolean;
-}>(({ size, top, bottom, style, testId, muted = false }, ref) => (
+}>(({ size, top, bottom, style, testId }, ref) => (
   <div
     ref={ref}
     data-testid={testId}
     style={{
       width: size, height: size, flex: "none", boxSizing: "border-box",
-      background: muted ? `color-mix(in srgb, ${RAW.cream} 70%, ${COLORS.panel})` : RAW.cream,
-      border: `2px solid ${muted ? `color-mix(in srgb, ${RAW.warmBlack} 45%, transparent)` : RAW.warmBlack}`,
+      background: RAW.cream,
+      border: `2px solid ${RAW.warmBlack}`,
       borderRadius: 8,
       display: "flex", alignItems: "center", justifyContent: "center",
       transform: `rotate(${BASE_TILT}deg)`,
       ...style,
     }}
   >
-    <DieLetters size={size} top={top} bottom={bottom} muted={muted} />
+    <DieLetters size={size} top={top} bottom={bottom} />
   </div>
 ));
 DieFace.displayName = "DieFace";
