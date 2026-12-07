@@ -37,12 +37,20 @@ import type { RollCommitPayload } from "@/lib/multiplayer";
 import { ROLL_HERO_MS } from "@/lib/multiplayer";
 import { serverNow } from "@/hooks/useServerClock";
 import { useUmbrella } from "@/lib/launch";
+import { YourRollLetters } from "@/components/RollFlick";
+import { RAW } from "@/lib/tokens";
 
 const HOME_SIZE = 80;         // 80×80 cream home box
 const LIFT_SCALE = 2.5;
 export const TUMBLE_MS = 800;
 const LAND_START = ROLL_HERO_MS - 250; // 1750
 const LAND_MS = 250;
+// Pushed "Your Roll!" die → lifted spot. Well inside the tumble, so the cube
+// is centred long before it lands.
+const LAUNCH_GLIDE_MS = 380;
+// MatchDie's scene perspective; its front face is translateZ(size / 2).
+const DIE_PERSPECTIVE = 420;
+const frontFaceScale = (size: number) => DIE_PERSPECTIVE / (DIE_PERSPECTIVE - size / 2);
 
 // cubic-bezier(0.16, 1, 0.3, 1) — the same curve CSS would apply. Solved
 // numerically: bisect x(t) for the parameter t, then evaluate y(t).
@@ -76,6 +84,13 @@ interface Props {
   targetRect: DOMRect;
   // Rect of the overlay's positioning parent, so we can convert to local px.
   parentRect: DOMRect;
+  // Roller only: where the "Your Roll!" die was when it was tapped or flicked
+  // (viewport rect, untilted size in launchSize). The cube starts there at
+  // that size and glides into the lifted spot while it tumbles, so the die
+  // the player pushed is the die that rolls. Other seats start lifted.
+  launchRect?: DOMRect | null;
+  launchSize?: number;
+  launchRotate?: number;
   onComplete: () => void;
 }
 
@@ -84,6 +99,9 @@ export const RollHeroOverlay: React.FC<Props> = ({
   homeRect,
   targetRect,
   parentRect,
+  launchRect,
+  launchSize,
+  launchRotate,
   onComplete,
 }) => {
   const umbrella = useUmbrella();
@@ -208,17 +226,53 @@ export const RollHeroOverlay: React.FC<Props> = ({
     }
   };
 
+  // Launch: start on the pushed "Your Roll!" die, then glide to the lifted
+  // spot on the next frame (the tumble is already running underneath).
+  const launch = React.useMemo(() => {
+    if (!launchRect || initialSkip) return null;
+    const lx = launchRect.left + launchRect.width / 2 - homeCenterX;
+    const ly = launchRect.top + launchRect.height / 2 - homeCenterY;
+    // The cube's front face sits half a die closer to the camera, so it looks
+    // bigger than renderSize; match the FACE to the pushed die, not the box.
+    const ls = (launchSize ?? launchRect.width) / (renderSize * frontFaceScale(renderSize));
+    return `translate(${lx}px, ${ly}px) rotate(${launchRotate ?? 0}deg) scale(${ls})`;
+    // One-shot per commit, like initialSkip.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const [launching, setLaunching] = useState(launch !== null);
+  // Until the tumble starts (the roll is scheduled a beat ahead), a launched
+  // die keeps its "Your Roll!" face, so the roll is never given away early
+  // and the pushed die never blinks.
+  const [coverOn, setCoverOn] = useState(launch !== null && serverNow() < startAt);
+  useEffect(() => {
+    if (!coverOn) return;
+    const t = setTimeout(() => setCoverOn(false), Math.max(0, startAt - serverNow()));
+    return () => clearTimeout(t);
+  }, [coverOn, startAt]);
+  useEffect(() => {
+    if (!launching) return;
+    let r2 = 0;
+    const r1 = requestAnimationFrame(() => { r2 = requestAnimationFrame(() => setLaunching(false)); });
+    return () => { cancelAnimationFrame(r1); cancelAnimationFrame(r2); };
+  }, [launching]);
+
   // Outer transform: lifted → home. Only the transform animates, never left/top.
   const outerTransform = landing
     ? (umbrella ? `translate(0px, 0px) scale(${1 / LIFT_SCALE})` : "translate(0px, 0px) scale(1)")
-    : `translate(${dx}px, ${dy}px) scale(${umbrella ? 1 : LIFT_SCALE})`;
+    : launching && launch
+      ? launch
+      : `translate(${dx}px, ${dy}px) scale(${umbrella ? 1 : LIFT_SCALE})`;
 
   // When we're skipping (reduced-motion, late arrival, or tap), disable all
   // CSS transitions so the jump is instant. Otherwise use the normal bezier
   // land transition.
   const outerTransition = skipped
     ? "none"
-    : (landing ? `transform ${LAND_MS}ms cubic-bezier(0.34, 1.56, 0.64, 1)` : "none");
+    : landing
+      ? `transform ${LAND_MS}ms cubic-bezier(0.34, 1.56, 0.64, 1)`
+      : launch && !launching
+        ? `transform ${LAUNCH_GLIDE_MS}ms cubic-bezier(0.22, 1, 0.36, 1)`
+        : "none";
 
   const cubeRotationStr = `rotateX(${cubeRot.x}deg) rotateY(${cubeRot.y}deg)`;
 
@@ -265,6 +319,20 @@ export const RollHeroOverlay: React.FC<Props> = ({
           cubeRef={cubeRef}
         />
       </div>
+      {coverOn && (
+        // Drawn on the cube's front-face plane (same perspective and depth),
+        // so it lines up exactly with the face it hides.
+        <div style={{ position: "absolute", inset: 0, perspective: DIE_PERSPECTIVE, perspectiveOrigin: "50% 50%" }}>
+        <div style={{
+          position: "absolute", inset: 0, boxSizing: "border-box",
+          transform: `translateZ(${renderSize / 2}px)`,
+          background: RAW.cream, border: `2px solid ${RAW.warmBlack}`, borderRadius: 8,
+          display: "flex", alignItems: "center", justifyContent: "center",
+        }}>
+          <YourRollLetters size={renderSize} />
+        </div>
+        </div>
+      )}
     </div>
   );
 };

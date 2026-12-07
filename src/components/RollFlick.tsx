@@ -7,18 +7,19 @@ import { FONT_FAMILY, RAW } from "@/lib/tokens";
 // hero die's size and the tray's tilt) with "Your Roll!" on its face. Tap it,
 // or grab it and flick it like tossing the die.
 // A drag follows the finger (with a little resistance); letting go fast
-// enough, or far enough, throws the button off in that direction and rolls.
-// A slow, short drag springs back and rolls nothing, so a nervous thumb never
-// rolls by accident. A plain tap still rolls, for mice and anyone who can't
-// swipe.
+// enough, or far enough, rolls at once and the die keeps sliding the way it
+// was pushed until the roll hero picks it up from that spot and tumbles it
+// into the middle. A slow, short drag springs back and rolls nothing, so a
+// nervous thumb never rolls by accident. A plain tap still rolls, for mice
+// and anyone who can't swipe.
 
 const DRAG_START_PX = 8;      // movement before a press counts as a drag
 const FOLLOW = 0.75;          // how much of the finger's travel the button follows
 const MAX_PULL_PX = 140;      // follow cap, so it never leaves the card area mid-drag
 const FLICK_SPEED = 0.45;     // px/ms at release that counts as a flick
 const FLICK_DIST_PX = 70;     // or a long enough drag
-const THROW_PX = 420;         // how far the button flies when thrown
-const THROW_MS = 0.26;        // seconds
+const SLIDE_MAX_PX = 110;     // how far a pushed die keeps sliding
+const SLIDE_S = 0.6;          // seconds
 const SPRING_BACK = { type: "spring", stiffness: 520, damping: 30 } as const;
 const BASE_TILT = -3.65;      // same resting tilt as the die in the tray
 const PRESS = { duration: 0.08, ease: [0.33, 0, 0.2, 1] as const };
@@ -26,11 +27,14 @@ const RELEASE = { type: "spring", stiffness: 520, damping: 22, mass: 0.6 } as co
 
 type Sample = { x: number; y: number; t: number };
 
-export const RollFlick: React.FC<{ onRoll: () => void; size: number }> = ({ onRoll, size }) => {
+export const RollFlick: React.FC<{
+  onRoll: () => void;
+  size: number;
+  dieRef?: React.Ref<HTMLButtonElement>;
+}> = ({ onRoll, size, dieRef }) => {
   const reduceMotion = useReducedMotion();
   const x = useMotionValue(0);
   const y = useMotionValue(0);
-  const opacity = useMotionValue(1);
   // Tilts a little with sideways travel, like a die leaving the hand.
   const rotate = useTransform(x, [-MAX_PULL_PX, 0, MAX_PULL_PX], [BASE_TILT - 12, BASE_TILT, BASE_TILT + 12]);
   // Sinks a little under the finger, like the cards and buttons do.
@@ -95,24 +99,23 @@ export const RollFlick: React.FC<{ onRoll: () => void; size: number }> = ({ onRo
       return;
     }
     hapticImpact();
-    if (reduceMotion) {
-      roll();
-      return;
-    }
-    // Throw along the release direction (or the drag direction if the finger
-    // stopped before letting go).
+    // Roll the moment it leaves the hand: the roll hero picks the die up from
+    // wherever it is and tumbles it into the middle. Until the hero arrives
+    // (a network round trip in Together) it keeps sliding the way it was
+    // pushed, slowing down, never fading.
+    roll();
+    if (reduceMotion) return;
     const [ux, uy] = speed > 0.05 ? [vx / speed, vy / speed] : [dx / dist, dy / dist];
-    const ease = [0.2, 0.6, 0.35, 1] as const;
-    animate(x, x.get() + ux * THROW_PX, { duration: THROW_MS, ease });
-    animate(y, y.get() + uy * THROW_PX, { duration: THROW_MS, ease });
-    animate(opacity, 0, { duration: THROW_MS, ease: "easeIn" });
-    // Roll as it leaves the hand, so the die hero starts while it flies.
-    window.setTimeout(roll, THROW_MS * 1000 * 0.5);
+    const slide = Math.min(SLIDE_MAX_PX, 40 + speed * 60);
+    const ease = [0.22, 1, 0.36, 1] as const;
+    animate(x, x.get() + ux * slide, { duration: SLIDE_S, ease });
+    animate(y, y.get() + uy * slide, { duration: SLIDE_S, ease });
   };
 
   return (
     <motion.button
       type="button"
+      ref={dieRef}
       data-testid="roll-flick"
       className="ww-no-press"
       aria-label="Your roll. Tap or flick the die to roll it."
@@ -128,7 +131,7 @@ export const RollFlick: React.FC<{ onRoll: () => void; size: number }> = ({ onRo
       }}
       style={{
         all: "unset",
-        x, y, rotate, opacity, scale,
+        x, y, rotate, scale,
         width: size, height: size, flex: "none",
         boxSizing: "border-box",
         background: RAW.cream,
@@ -136,12 +139,6 @@ export const RollFlick: React.FC<{ onRoll: () => void; size: number }> = ({ onRo
         borderRadius: 8,
         display: "flex", flexDirection: "column",
         alignItems: "center", justifyContent: "center",
-        color: RAW.warmBlack,
-        fontFamily: FONT_FAMILY,
-        fontSize: Math.round(size * 0.27),
-        lineHeight: 0.92,
-        letterSpacing: "-0.01em",
-        textAlign: "center",
         userSelect: "none",
         WebkitTapHighlightColor: "transparent",
         // The page must not scroll or zoom while the die is being thrown.
@@ -149,10 +146,24 @@ export const RollFlick: React.FC<{ onRoll: () => void; size: number }> = ({ onRo
         cursor: "grab",
       }}
     >
-      <span>Your</span>
-      <span>Roll!</span>
+      <YourRollLetters size={size} />
     </motion.button>
   );
 };
+
+/** "Your Roll!" lettering for a die face of `size` px. Shared with the roll
+ *  hero, which shows it until the tumble starts so the hand-off is seamless. */
+export const YourRollLetters: React.FC<{ size: number }> = ({ size }) => (
+  <span style={{
+    display: "flex", flexDirection: "column", alignItems: "center",
+    color: RAW.warmBlack, fontFamily: FONT_FAMILY,
+    fontSize: Math.round(size * 0.27), lineHeight: 0.92,
+    letterSpacing: "-0.01em", textAlign: "center",
+    userSelect: "none", pointerEvents: "none",
+  }}>
+    <span>Your</span>
+    <span>Roll!</span>
+  </span>
+);
 
 export default RollFlick;

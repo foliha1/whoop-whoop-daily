@@ -234,7 +234,12 @@ const MultiplayerGameView: React.FC<Props> = ({
   const [activeCommit, setActiveCommit] = React.useState<RollCommitPayload | null>(null);
   const [heroRects, setHeroRects] = React.useState<{
     home: DOMRect; target: DOMRect; parent: DOMRect;
+    launch?: DOMRect | null; launchSize?: number; launchRotate?: number;
   } | null>(null);
+  // The centre "Your Roll!" die (roller only). Once pushed it stays where it
+  // was let go until the roll hero takes over from that exact spot.
+  const rollDieRef = React.useRef<HTMLButtonElement | null>(null);
+  const [rollLaunched, setRollLaunched] = React.useState(false);
   React.useEffect(() => {
     if (!rollCommit) return;
     // Ignore repeats of the same commit (state updates after we've completed).
@@ -245,7 +250,11 @@ const MultiplayerGameView: React.FC<Props> = ({
     const target = cardAreaRef.current?.getBoundingClientRect() ?? null;
     const parent = rootRef.current?.getBoundingClientRect() ?? null;
     if (!home || !target || !parent) return;
-    setHeroRects({ home, target, parent });
+    const dieEl = rollDieRef.current;
+    const launch = dieEl ? dieEl.getBoundingClientRect() : null;
+    // Current tilt of the pushed die (motion writes it into the transform).
+    const tilt = dieEl ? Number(/rotate\((-?[\d.]+)deg\)/.exec(dieEl.style.transform)?.[1] ?? 0) : 0;
+    setHeroRects({ home, target, parent, launch, launchSize: dieEl?.offsetWidth, launchRotate: tilt });
     setActiveCommit(rollCommit);
     playDiceRoll();
     // The cube looks settled at DIE_SETTLE_MS (the tumble's tail runs on to
@@ -260,6 +269,13 @@ const MultiplayerGameView: React.FC<Props> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rollCommit]);
   const heroActive = activeCommit !== null;
+  React.useEffect(() => {
+    if (heroActive) { setRollLaunched(false); return; }
+    if (!rollLaunched) return;
+    // Safety: never leave a pushed die on the table if no roll arrives.
+    const t = setTimeout(() => setRollLaunched(false), 3000);
+    return () => clearTimeout(t);
+  }, [heroActive, rollLaunched]);
   // Last-flip claim window: no timer is ever shown. The host's server-clock
   // end only decides the exact moment the Whoop! Whoop! button stops being
   // live, so a late or returning client never offers a dead claim.
@@ -299,7 +315,8 @@ const MultiplayerGameView: React.FC<Props> = ({
   // area, where the eyes already are; the bottom button stays Whoop! Whoop!,
   // dimmed like everyone else's while the roll is pending. Round 1's Play!
   // keeps the bottom button (Solo starts the game from there).
-  const rollInCardArea = isMyTurnToRoll && s.roundNum > 1 && !heroActive;
+  const rollAtCenter = isMyTurnToRoll && s.roundNum > 1;
+  const rollInCardArea = rollAtCenter && !heroActive;
   // Between Play! and the first roll the bottom button is held.
   const holdForSolo = soloExiting || soloDealing;
   const occupiedCount = s.grid.filter((g) => g.occupied).length;
@@ -1003,7 +1020,7 @@ const MultiplayerGameView: React.FC<Props> = ({
     if (mySelCount >= 2) {
       buttonOnClick = undefined;
     }
-  } else if (isMyTurnToRoll && !rollInCardArea) {
+  } else if (isMyTurnToRoll && !rollAtCenter) {
     buttonKind = "YOUR_ROLL";
     // Solo's first Play! starts the game from the FELIX start card.
     buttonOnClick = awaitingSoloPick ? startSolo : () => onIntent({ type: "REQUEST_ROLL" });
@@ -1095,7 +1112,7 @@ const MultiplayerGameView: React.FC<Props> = ({
   // roll can never fire a claim or earn a wrong-claim penalty. The roller's
   // YOUR_ROLL button is preserved (they need to tap to roll).
   const isRolling = s.rolling;
-  const dimForRoll = (s.phase === "AWAITING_ROLL" || isRolling) && (!isMyTurnToRoll || rollInCardArea);
+  const dimForRoll = (s.phase === "AWAITING_ROLL" || isRolling) && (!isMyTurnToRoll || rollAtCenter);
   if (dimForRoll) {
     buttonKind = "WHOOP";
     buttonOnClick = undefined;
@@ -1405,7 +1422,7 @@ const MultiplayerGameView: React.FC<Props> = ({
           mobile={mobile}
         />
       ) : null}
-      {rollInCardArea ? (
+      {rollInCardArea || (rollLaunched && !heroActive) ? (
         <div
           data-testid="your-roll-center"
           className="ww-ui-modal-backdrop"
@@ -1420,13 +1437,14 @@ const MultiplayerGameView: React.FC<Props> = ({
         >
           <div className="ww-ui-modal-panel" style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
             <div
-              className="ww-roll-nudge"
+              className={rollLaunched ? undefined : "ww-roll-nudge"}
               style={{ display: "flex", filter: `drop-shadow(${CARD_SHADOW})` }}
             >
               <RollFlick
                 // The hero die's size (80 × 2.5), smaller only if the card area is.
                 size={Math.max(110, Math.min(200, box.w * 0.62, box.h * 0.6))}
-                onRoll={() => onIntent({ type: "REQUEST_ROLL" })}
+                dieRef={rollDieRef}
+                onRoll={() => { setRollLaunched(true); onIntent({ type: "REQUEST_ROLL" }); }}
               />
             </div>
             <div aria-hidden="true" style={{
