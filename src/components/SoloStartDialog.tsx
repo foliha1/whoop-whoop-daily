@@ -1,6 +1,6 @@
 import React from "react";
 import { createPortal } from "react-dom";
-import felixPortrait from "@/assets/felix-portrait-red.svg.asset.json";
+import FelixPortrait from "@/components/FelixPortrait";
 import { DAILY_SCREEN_FADE_MS } from "@/lib/animationTiming";
 import { BORDER, BUTTON_PALETTE, COLORS, SPACE, buttonStyle, panelStyle, textStyle, type ButtonVariant } from "@/lib/tokens";
 import { BOT_LEVEL_ORDER, type BotLevel } from "@/lib/whoopBrain";
@@ -12,7 +12,7 @@ const LEVEL_LINE: Record<BotLevel, string> = {
   normal: "May the best memory win.",
   hard: "Three espressos in. I don't miss.",
 };
-/** Each mood wears a brand colour: Chill blue, Classic orange, Wired red.
+/** Each mood wears a brand colour: Chill blue, Focused orange, Wired red.
  *  Rows stay quiet with coloured pips; the pick fills with it. */
 const LEVEL_BUTTON: Record<BotLevel, ButtonVariant> = {
   easy: "secondary",
@@ -26,7 +26,7 @@ const LEVEL_PIPS: Record<BotLevel, number> = { easy: 1, normal: 2, hard: 3 };
 const FOCUSABLE = '[data-testid="solo-level"], [data-testid="solo-start"], [data-testid="solo-start-home"]';
 
 /**
- * Solo's start card: which mood of FELIX you play (Chill / Classic / Wired =
+ * Solo's start card: which mood of FELIX you play (Chill / Focused / Wired =
  * easy / normal / hard), then Play Solo!.
  * Shown before the first roll of every Solo game (rematches too), so the level
  * can never change mid-game. Same modal pattern as the Daily start dialog.
@@ -108,15 +108,9 @@ const SoloStartDialog: React.FC<{
         }}
       >
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: SPACE[3] }}>
-          <img
-            src={felixPortrait.url}
-            alt=""
-            width={64}
-            height={64}
-            style={{ width: 64, height: 64, borderRadius: "50%", objectFit: "cover", border: `2px solid ${COLORS.ink}` }}
-          />
+          <FelixPortrait size={64} background={BUTTON_PALETTE[LEVEL_BUTTON[level]].bg} />
           <h1 id="solo-start-title" style={{ ...textStyle("title", mobile), color: COLORS.ink, margin: 0 }}>
-            Which FELIX shows up?
+            How's FELIX feeling?
           </h1>
         </div>
 
@@ -147,6 +141,9 @@ const SoloStartDialog: React.FC<{
                   color: ink,
                   ["--ww-button-hover" as string]: active ? tone.bg : COLORS.surface,
                   border: BORDER.heavy,
+                  // Inline overflow: hidden is the snow skin's opt-out (src/styles/snow.css):
+                  // no snow caps on the mood rows.
+                  overflow: "hidden",
                   flexDirection: "column",
                   alignItems: "stretch",
                   justifyContent: "center",
