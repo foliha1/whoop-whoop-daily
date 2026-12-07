@@ -46,9 +46,12 @@ class Spring {
 type Offsets = {
   hx: number; hy: number; hr: number; hsx: number; hsy: number; ty: number; ts: number; msx: number; msy: number;
   dx: number; blink: number; lid: number; glint: number; gy: number; tw: number; anger: number; angerS: number;
-  shade: number; focus: number;
+  shade: number; focus: number; mw: number; mt: number[] | null;
 };
 type Emote = { d: number; go?: (sp: Record<string, Spring>) => void; f: (p: number, o: Offsets) => void };
+/** Rises fast, holds, then eases out: weight for held expressions. */
+const hold = (p: number, a = 0.12, b = 0.78) => (p < a ? p / a : p < b ? 1 : Math.max(0, 1 - (p - b) / (1 - b)));
+const MOUTH_O = [288, 388, 288, 403, 312, 403, 312, 388, 312, 375, 288, 375, 288, 388];
 
 const EMOTES: Record<string, Emote> = {
   laugh: { d: 1000, go: (sp) => sp.hy.kick(-60), f: (p, o) => { o.hy += 5 * Math.sin(p * Math.PI * 4) * (1 - p); o.hr += 3 * Math.sin(p * Math.PI * 4) * (1 - p); o.msy += 0.6 * bump(p * 1.2); o.msx += 0.12 * bump(p); } },
@@ -62,6 +65,11 @@ const EMOTES: Record<string, Emote> = {
   blink: { d: 200, f: (p, o) => { o.blink *= 1 - 0.95 * bump(p); } },
   glint: { d: 900, f: (p, o) => { o.glint = p; } },
   anger: { d: 1500, go: (sp) => sp.hy.kick(-50), f: (p, o) => { o.anger = p < 0.08 ? p / 0.08 : p < 0.8 ? 1 : 1 - (p - 0.8) / 0.2; o.angerS = 1 + 0.28 * Math.abs(Math.sin(p * Math.PI * 5)); } },
+  // Result reactions (Daily results "FELIX says").
+  wow: { d: 1700, go: (sp) => { sp.hy.kick(-140); sp.ty.kick(-70); }, f: (p, o) => { const h = hold(p, 0.08, 0.7); o.hy += -7 * h; o.blink *= 1 + 0.3 * h; o.mw = h; o.mt = MOUTH_O; o.tw = bump(Math.min(1, p * 1.6)); } },
+  nod: { d: 1300, f: (p, o) => { o.hy += 10 * bump((p * 2) % 1) * (1 - 0.35 * p); o.lid += 4 * bump(p); } },
+  sideeye: { d: 2400, f: (p, o) => { const h = hold(p, 0.1, 0.8); o.lid += 9 * h; o.blink *= 1 - 0.35 * h; o.dx += 13 * (p < 0.45 ? h : -h); o.hr += 3 * h; } },
+  challenge: { d: 1400, f: (p, o) => { const h = hold(p, 0.15, 0.7); o.hy += 6 * h; o.hr += -4 * h; o.msx += 0.15 * h; o.dx += -9 * h; o.lid += 4 * h; } },
   glare: { d: 1800, f: (p, o) => { const h = p < 0.12 ? p / 0.12 : p < 0.82 ? 1 : 1 - (p - 0.82) / 0.18; o.shade += 0.45 * h; o.hy += 6 * h; o.focus += 0.35 * h; } },
 };
 const MENU: Record<FelixMood, string[]> = {
@@ -86,7 +94,18 @@ function flame(r0: number, amp: number, n: number) {
 
 export interface FelixRig { setMood: (m: FelixMood) => void; destroy: () => void }
 
-export function startFelixRig(root: Element, initial: FelixMood): FelixRig {
+/** How FELIX reacts to a Daily result; plays on arrival, then now and then. */
+export type FelixReaction = "wow" | "nod" | "sideeye" | "challenge" | "laugh";
+const SMILE = MOODS.relaxed.mouth;
+const REACTIONS: Record<FelixReaction, { emote: string; rest?: number[] }> = {
+  wow: { emote: "wow", rest: SMILE },
+  nod: { emote: "nod", rest: SMILE },
+  sideeye: { emote: "sideeye" },
+  challenge: { emote: "challenge" },
+  laugh: { emote: "laugh", rest: SMILE },
+};
+
+export function startFelixRig(root: Element, initial: FelixMood, reaction?: FelixReaction): FelixRig {
   const q = (k: string) => root.querySelector(`[data-p="${k}"]`) as SVGElement;
   const A = (el: Element, k: string, v: string) => el.setAttribute(k, v);
   const els = Object.fromEntries(
@@ -128,6 +147,9 @@ export function startFelixRig(root: Element, initial: FelixMood): FelixRig {
   let hitStop = 0, shakeT = -1e9, flashT = -1e9, burstT = -1e9, burstScale = 1, auraT = -1e9, auraStep = 0;
   let emotes: { k: string; t: number }[] = [];
   let nextAt = performance.now() + 1400, lastPick = "";
+  const R = reaction ? REACTIONS[reaction] : null;
+  if (R && !reduced()) { const t = performance.now() + 450; emotes.push({ k: R.emote, t }); nextAt = t + EMOTES[R.emote].d + 1800; }
+  let kickPending = !!R && !reduced();
   let last = performance.now(), raf = 0;
   const snap = () => ({ bg: [...feat.bg], mouth: [...feat.mouth], pupil: feat.pupil, under: feat.under, lens: feat.lens });
 
@@ -166,14 +188,16 @@ export function startFelixRig(root: Element, initial: FelixMood): FelixRig {
     if (idle && !phase && now >= nextAt) {
       const list = MENU[mood];
       let k: string;
-      do { k = list[(Math.random() * list.length) | 0]; } while (k === lastPick && Math.random() < 0.75);
+      if (R && lastPick !== R.emote && Math.random() < 0.45) k = R.emote;
+      else do { k = list[(Math.random() * list.length) | 0]; } while ((k === lastPick || k === R?.emote) && Math.random() < 0.75);
       lastPick = k;
       emotes.push({ k, t: now });
       EMOTES[k].go?.(sp);
       nextAt = now + EMOTES[k].d + (mood === "intense" ? 700 : 1100) + Math.random() * 1600;
     }
+    if (kickPending && emotes[0] && now >= emotes[0].t) { kickPending = false; EMOTES[emotes[0].k].go?.(sp); }
     const M = MOODS[mood], P = M.pose, w = (Math.PI * 2) / M.beat, ts = now / 1000;
-    const o: Offsets = { hx: P.hx, hy: P.hy, hr: P.hr, hsx: P.hs, hsy: P.hs, ty: P.ty, ts: P.ts, msx: 1, msy: 1, dx: 0, blink: 1, lid: 0, glint: -1, gy: 0, tw: 0, anger: 0, angerS: 1, shade: 0, focus: 0 };
+    const o: Offsets = { hx: P.hx, hy: P.hy, hr: P.hr, hsx: P.hs, hsy: P.hs, ty: P.ty, ts: P.ts, msx: 1, msy: 1, dx: 0, blink: 1, lid: 0, glint: -1, gy: 0, tw: 0, anger: 0, angerS: 1, shade: 0, focus: 0, mw: 0, mt: null };
     if (idle) {
       if (mood === "relaxed") { o.hr += Math.sin(w * ts); o.hx += 2.5 * Math.sin(w * ts + 0.6); o.hy += 2.5 * Math.sin(2 * w * ts); o.ty += 2.5 * Math.sin(2 * w * ts + 0.4); o.ts += 0.012 * Math.sin(2 * w * ts); }
       if (mood === "focused") { o.hy += 1.5 * Math.sin(w * ts); o.ty += 2.5 * Math.sin(w * ts - 0.5); o.ts += 0.008 * Math.sin(w * ts - 0.5); }
@@ -195,7 +219,9 @@ export function startFelixRig(root: Element, initial: FelixMood): FelixRig {
     A(els.head, "transform", `translate(${v("hx").toFixed(2)} ${v("hy").toFixed(2)}) rotate(${v("hr").toFixed(2)} 300 470) translate(300 470) scale(${v("hsx").toFixed(4)} ${v("hsy").toFixed(4)}) translate(-300 -470)`);
     A(els.beanie, "transform", `translate(${(v("bx") - v("hx")).toFixed(2)} ${(v("by") - v("hy")).toFixed(2)}) rotate(${(v("br") - v("hr")).toFixed(2)} 300 200)`);
     A(els.glasses, "transform", `translate(${(v("gx") - v("hx")).toFixed(2)} ${(v("gy") - v("hy")).toFixed(2)}) rotate(${(v("gr") - v("hr")).toFixed(2)} 300 280)`);
-    const m = feat.mouth.map((x) => x.toFixed(2));
+    const base = R?.rest ?? feat.mouth;
+    const mt = o.mt;
+    const m = base.map((x, i) => (mt ? lerp(x, mt[i], o.mw) : x).toFixed(2));
     A(els.mouth, "d", `M${m[0]} ${m[1]}C${m[2]} ${m[3]} ${m[4]} ${m[5]} ${m[6]} ${m[7]}C${m[8]} ${m[9]} ${m[10]} ${m[11]} ${m[12]} ${m[13]}Z`);
     A(els.mouth, "transform", `translate(300 388) scale(${v("msx").toFixed(3)} ${Math.max(0.3, v("msy")).toFixed(3)}) translate(-300 -388)`);
     A(els.pupils, "opacity", feat.pupil.toFixed(3));

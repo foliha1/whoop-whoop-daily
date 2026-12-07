@@ -2,7 +2,8 @@ import React, { useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Home } from "lucide-react";
 import { BORDER, COLORS, FONT_FAMILY, RADIUS, RAW, SPACE, buttonStyle, textStyle } from "@/lib/tokens";
-import felixPortrait from "@/assets/felix-portrait-red.svg.asset.json";
+import AnimatedFelix from "@/components/AnimatedFelix";
+import type { FelixReaction } from "@/lib/felixRig";
 
 export interface FelixContext {
   streak?: number | null;
@@ -78,6 +79,22 @@ export function felixDailyComment(
   ], seed);
 }
 
+/** FELIX's face for the saved Daily outcome; follows the same cases as his comment. */
+export function felixDailyReaction(
+  roundsSolved: number,
+  totalMisses: number,
+  { streak = null, peekUsed = false, seed = 0 }: FelixContext = {},
+): FelixReaction {
+  const allSolved = roundsSolved >= 3;
+  if (peekUsed) return "sideeye";
+  if (streak !== null && streak >= 10 && roundsSolved >= 2) return "wow";
+  if (streak !== null && streak >= 3 && roundsSolved >= 2 && seed % 2 === 0) return "nod";
+  if (allSolved && totalMisses === 0) return "wow";
+  if (allSolved) return "nod";
+  if (roundsSolved === 2) return "challenge";
+  return "laugh";
+}
+
 const DailySoloPrompt: React.FC<{
   roundsSolved: number;
   totalMisses: number;
@@ -130,12 +147,14 @@ const DailySoloPrompt: React.FC<{
       <div style={{ display: "flex", alignItems: "center", gap: SPACE[3] }}>
         <div
           data-testid="results-felix-avatar"
+          role="img"
+          aria-label="FELIX"
           style={{ width: portraitSize, height: portraitSize, flex: "0 0 auto" }}
         >
-          <img
-            src={felixPortrait.url}
-            alt="FELIX"
-            className="h-full w-full rounded-full object-cover"
+          <AnimatedFelix
+            size={portraitSize}
+            mood="focused"
+            reaction={felixDailyReaction(roundsSolved, totalMisses, { streak, peekUsed, seed })}
           />
         </div>
         <div
