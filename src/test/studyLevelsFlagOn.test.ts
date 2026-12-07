@@ -16,7 +16,7 @@ const result = (studyLevel: string) =>
 
 describe("Daily study levels switch (on)", () => {
   it("shows the saved level as name plus time in the share text", () => {
-    expect(formatDailyShare(result("blink"))).toContain("3 of 3 · Clean · Wired 5s");
+    expect(formatDailyShare(result("blink"))).toContain("3 of 3 · Clean · Intense 5s");
   });
 
   it("shows an older result with no saved level as Focused 10s", () => {
@@ -25,6 +25,6 @@ describe("Daily study levels switch (on)", () => {
 
   it("adds the level to the share image score line", () => {
     const text = scoreSegments(result("blink"), 4).map((s) => s.text).join("");
-    expect(text).toBe("3 of 3 · Clean · Wired 5s · 4 day streak");
+    expect(text).toBe("3 of 3 · Clean · Intense 5s · 4 day streak");
   });
 });

@@ -1,16 +1,16 @@
 import React from "react";
 import { BORDER, BUTTON_PALETTE, COLORS, SPACE, buttonStyle, textStyle, type ButtonVariant } from "@/lib/tokens";
 
-/** The three moods share one look everywhere: Chill blue, Focused orange,
- *  Wired red, with 1, 2 or 3 sharpness pips. */
-export type Mood = "chill" | "focused" | "wired";
-export const MOOD_ORDER: readonly Mood[] = ["chill", "focused", "wired"];
+/** The three moods share one look everywhere: Relaxed blue, Focused orange,
+ *  Intense red, with 1, 2 or 3 sharpness pips. */
+export type Mood = "relaxed" | "focused" | "intense";
+export const MOOD_ORDER: readonly Mood[] = ["relaxed", "focused", "intense"];
 export const MOOD_BUTTON: Record<Mood, ButtonVariant> = {
-  chill: "secondary",
+  relaxed: "secondary",
   focused: "accent",
-  wired: "primary",
+  intense: "primary",
 };
-export const MOOD_PIPS: Record<Mood, number> = { chill: 1, focused: 2, wired: 3 };
+export const MOOD_PIPS: Record<Mood, number> = { relaxed: 1, focused: 2, intense: 3 };
 
 /**
  * One mood row: a radio button with the name, sharpness pips and a one-line

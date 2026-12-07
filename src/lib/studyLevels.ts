@@ -1,6 +1,6 @@
 // Daily study levels. The chosen level sets how long the nine cards stay face
-// up during STUDY, and Wired earns a small score bonus (server-side).
-// The three levels mirror Solo's moods of FELIX: Chill / Focused / Wired.
+// up during STUDY, and Intense earns a small score bonus (server-side).
+// The three levels mirror Solo's moods of FELIX: Relaxed / Focused / Intense.
 // Keys are the saved values (daily_results.study_level, checked by the DB),
 // so they stay as they were; only names and times are player-facing.
 import { STUDY_MS } from "@/lib/dailyEngine";
@@ -12,9 +12,9 @@ type LevelInfo = { key: StudyLevel; name: string; ms: number };
 
 /** The levels offered at Start, easiest first (same order as Solo). */
 export const STUDY_LEVELS: readonly (LevelInfo & { mood: Mood; line: string })[] = [
-  { key: "study", name: "Chill", ms: 15000, mood: "chill", line: "Take your sweet time." },
+  { key: "study", name: "Relaxed", ms: 15000, mood: "relaxed", line: "Take your sweet time." },
   { key: "look", name: "Focused", ms: STUDY_MS, mood: "focused", line: "The classic ten." },
-  { key: "blink", name: "Wired", ms: 5000, mood: "wired", line: "Blink and it's gone." },
+  { key: "blink", name: "Intense", ms: 5000, mood: "intense", line: "Blink and it's gone." },
 ];
 
 /** Glance was in the first trial only; kept so any saved result still reads. */
@@ -31,7 +31,7 @@ export function normalizeStudyLevel(value: unknown): StudyLevel {
 
 /**
  * Score bonus for a finished run; mirrors public.whoop_points_study_bonus.
- * Blink (Wired): +0.5 per solved round. Glance: the same, minus the first solved round.
+ * Blink (Intense): +0.5 per solved round. Glance: the same, minus the first solved round.
  */
 export function studyLevelBonus(level: unknown, roundsSolved: number): number {
   const solved = Math.max(0, Math.min(3, roundsSolved || 0));
@@ -46,7 +46,7 @@ export function studyMsFor(level: unknown): number {
   return ALL_LEVELS.find((l) => l.key === key)!.ms;
 }
 
-/** "Wired 5s": the level name plus its study time, for results and share. */
+/** "Intense 5s": the level name plus its study time, for results and share. */
 export function studyLevelLabel(level: unknown): string {
   const key = normalizeStudyLevel(level);
   const l = ALL_LEVELS.find((x) => x.key === key)!;

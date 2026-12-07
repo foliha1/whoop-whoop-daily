@@ -25,14 +25,21 @@ export const DAILY_WELCOME_LINES = [
 export const dailyWelcomeLine = (puzzleNumber: number): readonly [string, string] =>
   DAILY_WELCOME_LINES[((puzzleNumber % DAILY_WELCOME_LINES.length) + DAILY_WELCOME_LINES.length) % DAILY_WELCOME_LINES.length];
 
+/** Placeholder until Felix picks the line (Dec 7 2026 options in the PR). */
+export const DAILY_LEVEL_QUESTION = "How long do you want to look?";
+/** Only Intense (key blink) earns a bonus: +0.5 per solved round, server-side
+ *  (public.whoop_points_study_bonus, mirrored by studyLevelBonus). */
+const BONUS_LEVEL: StudyLevel = "blink";
+const BONUS_PER_ROUND = 0.5;
+
 /** Below this card-area height the start card tightens its rows and spacing. */
 const COMPACT_BELOW_H = 470;
 
 /**
  * The Daily start card. Like Solo's start card it fills the empty card area
  * (its positioned parent: the board grid) before the run; the cards are not
- * dealt until Start is tapped. It picks the study level (Chill / Focused /
- * Wired, the same mood rows as Solo's FELIX picker), then fades out and hands
+ * dealt until Start is tapped. It picks the study level (Relaxed / Focused /
+ * Intense, the same mood rows as Solo's FELIX picker), then fades out and hands
  * the level to onStart.
  */
 const DailyStartDialog: React.FC<{
@@ -103,12 +110,15 @@ const DailyStartDialog: React.FC<{
       >
         {STUDY_LEVELS_ENABLED ? (
           <>
-            <div style={{ display: "flex", flexDirection: "column", gap: SPACE[1] }}>
+            <div style={{ display: "flex", flexDirection: "column", gap: SPACE[2] }}>
               <h1 id="daily-start-title" style={{ ...textStyle("title", mobile), color: COLORS.ink, margin: 0 }}>
-                How long do you want to look?
+                {dailyTitle(puzzleNumber)}
               </h1>
+              <h2 style={{ ...textStyle("subhead", mobile), color: COLORS.ink, margin: 0 }}>
+                {DAILY_LEVEL_QUESTION}
+              </h2>
               <p id="daily-start-body" style={{ ...textStyle("caption", mobile), color: COLORS.inkMuted, margin: 0 }}>
-                {dailyTitle(puzzleNumber)}<br />Go Wired for bonus points.
+                Intense scores +{BONUS_PER_ROUND} for every round you solve.
               </p>
             </div>
             <div
@@ -120,7 +130,27 @@ const DailyStartDialog: React.FC<{
                 <MoodLevelRow
                   key={opt.key}
                   mood={opt.mood}
-                  label={<>{opt.name} <span style={{ opacity: 0.7 }}>· {opt.ms / 1000}s</span></>}
+                  label={
+                    <>
+                      {opt.name} <span style={{ opacity: 0.7 }}>· {opt.ms / 1000}s</span>
+                      {opt.key === BONUS_LEVEL ? (
+                        <span
+                          data-testid="daily-bonus-tag"
+                          style={{
+                            ...textStyle("caption", mobile),
+                            marginLeft: SPACE[4],
+                            padding: `0 ${SPACE[3]}px`,
+                            borderRadius: 999,
+                            border: "1.5px solid currentColor",
+                            whiteSpace: "nowrap",
+                            verticalAlign: "middle",
+                          }}
+                        >
+                          +{BONUS_PER_ROUND} / round
+                        </span>
+                      ) : null}
+                    </>
+                  }
                   line={opt.line}
                   active={level === opt.key}
                   onPick={() => setLevel(opt.key)}
@@ -152,9 +182,9 @@ const DailyStartDialog: React.FC<{
             aria-busy={busy || exiting || undefined}
             onClick={start}
             className="ww-press"
-            style={{ ...buttonStyle("primary", "lg", { mobile, fullWidth: true, disabled: busy || exiting }), width: "100%" }}
+            style={{ ...buttonStyle("ink", "lg", { mobile, fullWidth: true, disabled: busy || exiting }), width: "100%" }}
           >
-            {busy ? "Dealing…" : "Start"}
+            {busy ? "Dealing…" : STUDY_LEVELS_ENABLED && level === BONUS_LEVEL ? `Start · +${BONUS_PER_ROUND} a round` : "Start"}
           </button>
           {onHowTo ? (
             <button

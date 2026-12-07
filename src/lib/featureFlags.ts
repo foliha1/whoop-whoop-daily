@@ -10,7 +10,7 @@
 export const SIGN_IN_ENABLED = true;
 
 /**
- * Daily study levels: the Chill 15s / Focused 10s / Wired 5s picker on the
+ * Daily study levels: the Relaxed 15s / Focused 10s / Intense 5s picker on the
  * Daily start screen (same mood rows as Solo's FELIX picker), the level line on the results screen, and the level in
  * the share image and share text.
  * Off: the start screen shows the welcome line again, every run studies for

@@ -10,9 +10,9 @@ import { STUDY_LEVELS, normalizeStudyLevel, studyMsFor } from "@/lib/studyLevels
 afterEach(() => { cleanup(); vi.useRealTimers(); localStorage.clear(); });
 
 describe("Daily study levels", () => {
-  it("offers Chill 15s, Focused 10s, Wired 5s, like Solo's FELIX moods", () => {
+  it("offers Relaxed 15s, Focused 10s, Intense 5s, like Solo's FELIX moods", () => {
     expect(STUDY_LEVELS.map((l) => [l.key, l.name, l.ms, l.mood])).toEqual([
-      ["study", "Chill", 15000, "chill"], ["look", "Focused", 10000, "focused"], ["blink", "Wired", 5000, "wired"],
+      ["study", "Relaxed", 15000, "relaxed"], ["look", "Focused", 10000, "focused"], ["blink", "Intense", 5000, "intense"],
     ]);
   });
 
@@ -32,7 +32,7 @@ describe("Daily study levels", () => {
     const start = vi.fn();
     render(<DailyStartDialog puzzleNumber={5} onStart={start} />);
     expect(screen.getByRole("radio", { name: /Focused/ }).getAttribute("aria-checked")).toBe("true");
-    fireEvent.click(screen.getByRole("button", { name: "Start" }));
+    fireEvent.click(screen.getByTestId("daily-start"));
     act(() => { vi.runAllTimers(); });
     expect(start).toHaveBeenCalledWith("look");
   });
@@ -41,8 +41,8 @@ describe("Daily study levels", () => {
     vi.useFakeTimers();
     const start = vi.fn();
     render(<DailyStartDialog puzzleNumber={5} onStart={start} />);
-    fireEvent.click(screen.getByRole("radio", { name: /Wired/ }));
-    fireEvent.click(screen.getByRole("button", { name: "Start" }));
+    fireEvent.click(screen.getByRole("radio", { name: /Intense/ }));
+    fireEvent.click(screen.getByTestId("daily-start"));
     act(() => { vi.runAllTimers(); });
     expect(start).toHaveBeenCalledWith("blink");
   });
@@ -50,11 +50,19 @@ describe("Daily study levels", () => {
   it("remembers the last pick on this device", () => {
     vi.useFakeTimers();
     render(<DailyStartDialog puzzleNumber={5} onStart={vi.fn()} />);
-    fireEvent.click(screen.getByRole("radio", { name: /Chill/ }));
-    fireEvent.click(screen.getByRole("button", { name: "Start" }));
+    fireEvent.click(screen.getByRole("radio", { name: /Relaxed/ }));
+    fireEvent.click(screen.getByTestId("daily-start"));
     act(() => { vi.runAllTimers(); });
     cleanup();
     render(<DailyStartDialog puzzleNumber={6} onStart={vi.fn()} />);
-    expect(screen.getByRole("radio", { name: /Chill/ }).getAttribute("aria-checked")).toBe("true");
+    expect(screen.getByRole("radio", { name: /Relaxed/ }).getAttribute("aria-checked")).toBe("true");
+  });
+
+  it("shows the Intense bonus on its row and on Start", () => {
+    render(<DailyStartDialog puzzleNumber={5} onStart={vi.fn()} />);
+    expect(screen.getByTestId("daily-bonus-tag").textContent).toBe("+0.5 / round");
+    expect(screen.getByTestId("daily-start").textContent).toBe("Start");
+    fireEvent.click(screen.getByRole("radio", { name: /Intense/ }));
+    expect(screen.getByTestId("daily-start").textContent).toBe("Start · +0.5 a round");
   });
 });

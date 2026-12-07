@@ -39,7 +39,7 @@ describe("Daily study levels switch (off)", () => {
 
   it("keeps the level out of the share text", () => {
     expect(formatDailyShare(result("blink"))).toContain("3 of 3 · Clean\n");
-    expect(formatDailyShare(result("blink"))).not.toContain("Wired 5s");
+    expect(formatDailyShare(result("blink"))).not.toContain("Intense 5s");
     expect(formatDailyShare(result("blink"))).not.toContain("Focused 10s");
   });
 

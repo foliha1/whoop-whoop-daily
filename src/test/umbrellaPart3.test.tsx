@@ -133,8 +133,8 @@ describe("ON Daily direct start", () => {
   it("announces the puzzle, focuses Start, and cannot dismiss from Escape or a tap on the card", () => {
     const start = vi.fn();
     render(<DailyStartDialog puzzleNumber={123} onStart={start} />);
-    const dialog = screen.getByRole("group", { name: "How long do you want to look?" });
-    expect(dialog.textContent).toContain("Whoop! Whoop! Daily #123");
+    const dialog = screen.getByRole("group", { name: "Whoop! Whoop! Daily #123" });
+    expect(dialog.textContent).toContain("How long do you want to look?");
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "Start" }));
     fireEvent.keyDown(window, { key: "Escape" });
     fireEvent.click(dialog);

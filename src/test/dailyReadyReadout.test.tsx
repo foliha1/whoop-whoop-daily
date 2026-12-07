@@ -115,9 +115,10 @@ describe("the Daily before the run starts", () => {
     await tick(50);
 
     // The pre-start state really is on screen: start card up, nothing dealt.
-    expect(screen.getByRole("heading", { name: "How long do you want to look?" })).toBeInTheDocument();
     // Title is "Whoop! Whoop! Daily #N", or "100 Days of Daily" on #100.
-    expect(screen.getByTestId("daily-start-dialog").textContent).toMatch(/Whoop! Whoop! Daily #|100 Days of Daily/i);
+    expect(
+      screen.getByRole("heading", { name: /Whoop! Whoop! Daily #|100 Days of Daily/i })
+    ).toBeInTheDocument();
     expect(screen.getByTestId("daily-start")).toBeInTheDocument();
 
     for (const rule of RULES) {

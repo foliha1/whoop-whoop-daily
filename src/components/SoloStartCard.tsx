@@ -12,10 +12,10 @@ const LEVEL_LINE: Record<BotLevel, string> = {
   hard: "I don't miss.",
 };
 /** Solo levels are the three moods of FELIX (colours and pips in MoodLevelRow). */
-const LEVEL_MOOD: Record<BotLevel, Mood> = { easy: "chill", normal: "focused", hard: "wired" };
+const LEVEL_MOOD: Record<BotLevel, Mood> = { easy: "relaxed", normal: "focused", hard: "intense" };
 
 /**
- * Solo's start card: which mood of FELIX you play (Chill / Focused / Wired =
+ * Solo's start card: which mood of FELIX you play (Relaxed / Focused / Intense =
  * easy / normal / hard). It fills the empty card area before the first roll of
  * every Solo game (rematches too), so the level can never change mid-game.
  * The board's own Play! button starts the game; `exiting` fades the card out.
