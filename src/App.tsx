@@ -1,3 +1,4 @@
+import { LEADERBOARDS_ENABLED } from "@/lib/featureFlags";
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { afterFirstContent } from "@/lib/deferredWork";
@@ -68,6 +69,7 @@ const PreorderPage = lazyPage(loadPreorderPage);
 const AdminPage = lazyPage(() => import("./pages/AdminPage.tsx"));
 const GroupsPage = lazyPage(() => import("./pages/GroupsPage.tsx"));
 const YouPage = lazyPage(() => import("./pages/YouPage.tsx"));
+const LeaderboardPage = lazyPage(() => import("./pages/LeaderboardPage.tsx"));
 const PrivacyPage = lazyPage(() => import("./pages/PrivacyPage.tsx"));
 const TermsPage = lazyPage(() => import("./pages/TermsPage.tsx"));
 const loadFaqPage = () => import("./pages/FaqPage.tsx");
@@ -235,6 +237,7 @@ const AnimatedRoutes: React.FC = () => {
           {/* Groups remains available for testing under ?debug=1 only. */}
           <Route path="/groups" element={<DebugOnlyRoute><Suspense fallback={<CardFlipLoader label="Loading Groups" layout="page" />}><GroupsPage /></Suspense></DebugOnlyRoute>} />
           {/* The player's long-term self. Not indexed, same as groups. */}
+          {LEADERBOARDS_ENABLED && <Route path="/leaderboard" element={<Suspense fallback={<CardFlipLoader label="Loading Leaderboard" layout="page" />}><LeaderboardPage /></Suspense>} />}
           <Route path="/you" element={<Suspense fallback={<CardFlipLoader label="Loading Your Stats" layout="page" />}><YouPage /></Suspense>} />
           <Route path="/about" element={<SupportPage />} />
           <Route path="/rules" element={<RulesPage />} />

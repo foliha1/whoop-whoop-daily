@@ -27,3 +27,9 @@ export const STUDY_LEVELS_ENABLED = true;
  * The host decides for the whole table; other phones follow the host.
  */
 export const TABLE_SERVER_MODE: "off" | "admins" | "everyone" = "everyone";
+
+/**
+ * Public leaderboards (/leaderboard): Today for the Daily and This week for
+ * Whoop Points. Off: the page, the Home chip and the results link are hidden.
+ */
+export const LEADERBOARDS_ENABLED = true;
