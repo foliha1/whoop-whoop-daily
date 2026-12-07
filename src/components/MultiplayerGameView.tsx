@@ -59,7 +59,7 @@ import { setSpookGhostPaused } from "@/components/SpookGhost";
 import { useTogetherStatsRecorder } from "@/hooks/useTogetherStatsRecorder";
 import type { BotLevel } from "@/lib/whoopBrain";
 import SoloStartCard from "@/components/SoloStartCard";
-import { prefersReducedMotion, INK, PANEL, IDLE_HINT_MS, R_CARD, R_BOX, BORDER_HEAVY, SEAT_COLORS } from "@/lib/togetherViewConstants";
+import { prefersReducedMotion, INK, PANEL, CARD_SHADOW, IDLE_HINT_MS, R_CARD, R_BOX, BORDER_HEAVY, SEAT_COLORS } from "@/lib/togetherViewConstants";
 import { wrongPairFromGrowth, gameOutcome, matchGhostIndices } from "@/lib/togetherView";
 import { deriveChips, type DerivedChip } from "@/lib/togetherChips";
 import { ChipCell, OpponentRow, CallerSignal } from "@/components/together/TogetherChips";
@@ -294,6 +294,11 @@ const MultiplayerGameView: React.FC<Props> = ({
     !soloPicked && soloMode && !!onSoloLevel && !!soloLevel &&
     isMyTurnToRoll && s.roundNum === 1 && !heroActive &&
     s.scores.every((v) => v === 0);
+  // From round 2 on, the roller's "Your Roll!" sits in the middle of the card
+  // area, where the eyes already are; the bottom button stays Whoop! Whoop!,
+  // dimmed like everyone else's while the roll is pending. Round 1's Play!
+  // keeps the bottom button (Solo starts the game from there).
+  const rollInCardArea = isMyTurnToRoll && s.roundNum > 1 && !heroActive;
   // Between Play! and the first roll the bottom button is held.
   const holdForSolo = soloExiting || soloDealing;
   const occupiedCount = s.grid.filter((g) => g.occupied).length;
@@ -997,7 +1002,7 @@ const MultiplayerGameView: React.FC<Props> = ({
     if (mySelCount >= 2) {
       buttonOnClick = undefined;
     }
-  } else if (isMyTurnToRoll) {
+  } else if (isMyTurnToRoll && !rollInCardArea) {
     buttonKind = "YOUR_ROLL";
     // Solo's first Play! starts the game from the FELIX start card.
     buttonOnClick = awaitingSoloPick ? startSolo : () => onIntent({ type: "REQUEST_ROLL" });
@@ -1089,7 +1094,7 @@ const MultiplayerGameView: React.FC<Props> = ({
   // roll can never fire a claim or earn a wrong-claim penalty. The roller's
   // YOUR_ROLL button is preserved (they need to tap to roll).
   const isRolling = s.rolling;
-  const dimForRoll = (s.phase === "AWAITING_ROLL" || isRolling) && !isMyTurnToRoll;
+  const dimForRoll = (s.phase === "AWAITING_ROLL" || isRolling) && (!isMyTurnToRoll || rollInCardArea);
   if (dimForRoll) {
     buttonKind = "WHOOP";
     buttonOnClick = undefined;
@@ -1299,7 +1304,7 @@ const MultiplayerGameView: React.FC<Props> = ({
           transition: prefersReducedMotion() ? "none" : "opacity 1200ms cubic-bezier(0.22, 0.61, 0.36, 1)",
         }}
       />
-      {idleHint && !holdForSolo && !awaitingSoloPick ? (
+      {idleHint && !holdForSolo && !awaitingSoloPick && !(idleHint === "roll" && rollInCardArea) ? (
         <div
           role="status"
           data-testid="idle-hint"
@@ -1398,6 +1403,36 @@ const MultiplayerGameView: React.FC<Props> = ({
           exiting={soloExiting}
           mobile={mobile}
         />
+      ) : null}
+      {rollInCardArea ? (
+        <div
+          data-testid="your-roll-center"
+          className="ww-ui-modal-backdrop"
+          style={{
+            position: "absolute", inset: 0, zIndex: 5,
+            display: "flex", alignItems: "center", justifyContent: "center",
+            padding: compact ? 10 : 16,
+            // A light wash keeps the face-down cards readable behind it.
+            background: `color-mix(in srgb, ${PANEL} 55%, transparent)`,
+            borderRadius: "inherit",
+          }}
+        >
+          <div className="ww-ui-modal-panel" style={{ width: "100%", maxWidth: 300 }}>
+            <div
+              className="ww-roll-nudge"
+              style={{
+                display: "flex", width: "100%", height: bottomBarH,
+                filter: `drop-shadow(${CARD_SHADOW})`,
+              }}
+            >
+              <ActionButton
+                kind="YOUR_ROLL"
+                label="Your Roll!"
+                onClick={() => onIntent({ type: "REQUEST_ROLL" })}
+              />
+            </div>
+          </div>
+        </div>
       ) : null}
       <div style={{
           display: "grid",
