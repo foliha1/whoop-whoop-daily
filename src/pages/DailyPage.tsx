@@ -6,6 +6,7 @@ import HomeControl from "@/components/HomeControl";
 import DailyStatusBar, { peekButtonStyle } from "@/components/DailyStatusBar";
 import DailyLeaveDialog from "@/components/DailyLeaveDialog";
 import DailyStartDialog from "@/components/DailyStartDialog";
+import LevelsAnnouncement, { shouldShowLevelsNote } from "@/components/LevelsAnnouncement";
 import { runInProgress } from "@/lib/dailyForfeit";
 import { Helmet } from "react-helmet-async";
 import GameCard from "@/components/GameCard";
@@ -412,6 +413,9 @@ const DailyPage: React.FC = () => {
   // and the nine cards only deal in once Start is tapped. The run starts as
   // the deal lands, so the cards flip up right after the last one arrives.
   const [cardsDealt, setCardsDealt] = useState(false);
+  // The levels "what's new" note, once per player, over the start card
+  // (or on Home, whichever comes first: they share one seen key).
+  const [levelsNoteOpen, setLevelsNoteOpen] = useState(() => shouldShowLevelsNote());
   const holdCards = directStart && phase === "READY" && !cardsDealt;
   const dealTimerRef = React.useRef<number | null>(null);
   useEffect(() => () => {
@@ -691,6 +695,9 @@ const DailyPage: React.FC = () => {
             navigate("/");
           }}
         />
+      ) : null}
+      {startDialogOpen && !cardsDealt && levelsNoteOpen ? (
+        <LevelsAnnouncement onClose={() => setLevelsNoteOpen(false)} />
       ) : null}
       {directStart && howTo && !awaitingRequestedResult ? (
         <DailyHowToSteps
