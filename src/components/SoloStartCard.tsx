@@ -6,9 +6,9 @@ import { SOLO_LEVEL_LABEL } from "@/lib/soloLevel";
 
 /** One line per mood, in FELIX's own voice. */
 const LEVEL_LINE: Record<BotLevel, string> = {
-  easy: "Here for a good time. Go easy on me.",
+  easy: "Here for a good time.",
   normal: "May the best memory win.",
-  hard: "Three espressos in. I don't miss.",
+  hard: "I don't miss.",
 };
 /** Each mood wears a brand colour: Chill blue, Focused orange, Wired red.
  *  Rows stay quiet with coloured pips; the pick fills with it. */
@@ -48,7 +48,8 @@ const SoloStartCard: React.FC<{
       zIndex: 5,
       display: "flex",
       overflowY: "auto",
-      padding: compact ? SPACE[2] : mobile ? SPACE[4] : SPACE[6],
+      // Same inset as the cards on the board (card area padding).
+      padding: compact ? SPACE[5] : SPACE[8],
       background: "inherit",
       borderRadius: "inherit",
     }}
@@ -69,7 +70,7 @@ const SoloStartCard: React.FC<{
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: SPACE[3] }}>
           <FelixPortrait size={compact ? 44 : 64} background={BUTTON_PALETTE[LEVEL_BUTTON[level]].bg} />
           <h1 id="solo-start-title" style={{ ...textStyle("title", mobile), color: COLORS.ink, margin: 0 }}>
-            How's FELIX feeling?
+            Which FELIX are you up against?
           </h1>
         </div>
 
@@ -108,10 +109,10 @@ const SoloStartCard: React.FC<{
                   justifyContent: "center",
                   textAlign: "left",
                   gap: 2,
-                  paddingInline: SPACE[4],
+                  paddingInline: SPACE[8],
                   height: "auto",
                   minHeight: compact ? 52 : 64,
-                  paddingBlock: compact ? SPACE[2] : SPACE[3],
+                  paddingBlock: compact ? SPACE[4] : SPACE[5],
                 }}
               >
                 <span style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: SPACE[3], width: "100%" }}>

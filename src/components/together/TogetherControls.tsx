@@ -145,7 +145,7 @@ export const ActionButton: React.FC<{
         position: "relative", overflow: "hidden",
       }}
     >
-      <AutoFitText minScale={0.55} style={{ position: "relative", zIndex: 1, width: "100%", minWidth: 0, textAlign: "center" }}>
+      <AutoFitText minScale={0.72} style={{ position: "relative", zIndex: 1, width: "100%", minWidth: 0, textAlign: "center" }}>
         {text}
       </AutoFitText>
 
