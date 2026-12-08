@@ -30,7 +30,7 @@ import { useDismiss } from "@/hooks/useDismiss";
 import { useIsMobile } from "@/hooks/use-mobile";
 import GameCard from "@/components/GameCard";
 import RollHeroOverlay, { TUMBLE_MS } from "@/components/RollHeroOverlay";
-import { DieFace } from "@/components/RollFlick";
+import { DieFace, readDieCube } from "@/components/RollFlick";
 import { CARD_SHADOW } from "@/lib/togetherViewConstants";
 import { ActionButton, ChipCell, DieBox, type ButtonKind, type DerivedChip } from "@/components/MultiplayerGameView";
 import CloseButton from "@/components/CloseButton";
@@ -673,7 +673,10 @@ const ClassicDemo: React.FC<ClassicDemoProps> = ({
   const [gridRef, cardW] = useCardWidth();
   const dieHomeRef = useRef<HTMLDivElement | null>(null);
   const [rollCommit, setRollCommit] = useState<RollCommitPayload | null>(null);
-  const [rollRects, setRollRects] = useState<{ home: DOMRect; target: DOMRect; launch?: DOMRect | null; launchSize?: number } | null>(null);
+  const [rollRects, setRollRects] = useState<{
+    home: DOMRect; target: DOMRect; launch?: DOMRect | null; launchSize?: number;
+    launchCube?: number; launchPose?: { x: number; y: number } | null;
+  } | null>(null);
   const demoDieRef = useRef<HTMLDivElement | null>(null);
   // Smaller than the game's 200px die: the demo board is shorter.
   const demoDieSize = 140;
@@ -784,7 +787,7 @@ const ClassicDemo: React.FC<ClassicDemoProps> = ({
     if (!home || !target) return;
     // Start the roll on the centre die, the way the game does.
     const die = demoDieRef.current;
-    setRollRects({ home, target, launch: die?.getBoundingClientRect() ?? null, launchSize: die?.offsetWidth });
+    setRollRects({ home, target, launch: die?.getBoundingClientRect() ?? null, launchSize: die?.offsetWidth, ...readDieCube(die) });
     setRollCommit({
       roundId: `demo-${scene.rolls}`,
       attribute: scene.rule,
@@ -1197,6 +1200,7 @@ const ClassicDemo: React.FC<ClassicDemoProps> = ({
                 <div className={reduce ? undefined : "ww-roll-nudge"} style={{ display: "flex", filter: `drop-shadow(${CARD_SHADOW})` }}>
                   <DieFace
                     ref={demoDieRef}
+                    flat={reduce}
                     size={demoDieSize}
                     style={{
                       scale: scene.diePressed ? "0.96" : "1",
@@ -1205,7 +1209,7 @@ const ClassicDemo: React.FC<ClassicDemoProps> = ({
                   />
                 </div>
                 <div style={{
-                  marginTop: SPACE[3], fontFamily: FONT_FAMILY, fontStyle: "italic", fontSize: 18, lineHeight: "20px",
+                  marginTop: SPACE[3] + (reduce ? 0 : Math.round(demoDieSize * 0.12)), fontFamily: FONT_FAMILY, fontStyle: "italic", fontSize: 18, lineHeight: "20px",
                   background: COLORS.panel, borderRadius: 999, padding: "4px 12px", color: COLORS.inkMuted,
                 }}>
                   tap or flick it
@@ -1378,6 +1382,8 @@ const ClassicDemo: React.FC<ClassicDemoProps> = ({
             launchRect={rollRects.launch}
             launchSize={rollRects.launchSize}
             launchRotate={-3.65}
+            launchCube={rollRects.launchCube}
+            launchPose={rollRects.launchPose}
             parentRect={new DOMRect(0, 0, window.innerWidth, window.innerHeight)}
             onComplete={() => {
               setRollCommit(null);

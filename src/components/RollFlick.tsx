@@ -3,10 +3,14 @@ import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 
 import { hapticImpact } from "@/lib/haptics";
 import { playDieGrab, playDieToss } from "@/lib/sounds";
 import { FONT_FAMILY, RAW } from "@/lib/tokens";
+import { MatchDie } from "@/components/MatchDie";
 
-// Centre "Your Roll!": the match die itself (cream face, ink border, the
-// hero die's size and the tray's tilt) with "Your Roll!" on its face. Tap it,
-// or grab it and flick it like tossing the die.
+// Centre "Your Roll!": the real match die (the same CSS cube the roll hero
+// tumbles) with "Your Roll!" on its front face, resting turned a little so its
+// top and side show. Dragging tilts it in 3D toward the finger. Tap it, or
+// grab it and flick it like tossing the die; the hero then tumbles this same
+// cube from this pose, so nothing swaps. With reduced motion it stays a flat
+// face. Tap it, or grab it and flick it like tossing the die.
 // A drag follows the finger (with a little resistance); letting go fast
 // enough, or far enough, rolls at once and the die keeps sliding the way it
 // was pushed until the roll hero picks it up from that spot and tumbles it
@@ -22,7 +26,15 @@ const FLICK_DIST_PX = 70;     // or a long enough drag
 const SLIDE_MAX_PX = 110;     // how far a pushed die keeps sliding
 const SLIDE_S = 0.6;          // seconds
 const SPRING_BACK = { type: "spring", stiffness: 520, damping: 30 } as const;
-const BASE_TILT = -3.65;      // same resting tilt as the die in the tray
+const BASE_TILT = -3.65;      // same resting tilt as the die in the tray (flat face)
+/** Resting pose of the 3D die: turned so the top and right faces show. */
+export const DIE_REST_POSE = { x: -16, y: -24 } as const;
+/** A cube's front face sits half a die nearer the camera (MatchDie's 420px
+ *  perspective), so it looks ~1.3× its size; this keeps the visible die the
+ *  size the layout asked for, 3D corners included. */
+export const cubeSizeFor = (visual: number) => Math.round(visual / 1.4);
+const TILT_X_PER_PX = 0.14;   // degrees of 3D tilt per px of drag
+const TILT_Y_PER_PX = 0.18;
 const PRESS = { duration: 0.08, ease: [0.33, 0, 0.2, 1] as const };
 const RELEASE = { type: "spring", stiffness: 520, damping: 22, mass: 0.6 } as const;
 
@@ -38,6 +50,25 @@ export const RollFlick: React.FC<{
   const y = useMotionValue(0);
   // Tilts a little with sideways travel, like a die leaving the hand.
   const rotate = useTransform(x, [-MAX_PULL_PX, 0, MAX_PULL_PX], [BASE_TILT - 12, BASE_TILT, BASE_TILT + 12]);
+  // 3D: the cube leans toward the drag (pulled up = top tips away).
+  const rx = useTransform(y, (v) => DIE_REST_POSE.x - v * TILT_X_PER_PX);
+  const ry = useTransform(x, (v) => DIE_REST_POSE.y + v * TILT_Y_PER_PX);
+  const cubeRef = React.useRef<HTMLDivElement | null>(null);
+  const btnRef = React.useRef<HTMLButtonElement | null>(null);
+  React.useEffect(() => {
+    const write = () => {
+      const a = rx.get(), b = ry.get();
+      if (cubeRef.current) cubeRef.current.style.transform = `rotateX(${a}deg) rotateY(${b}deg)`;
+      // The roll hero reads the pose it takes over from here.
+      if (btnRef.current) btnRef.current.dataset.pose = `${a.toFixed(2)},${b.toFixed(2)}`;
+    };
+    write();
+    const u1 = rx.on("change", write);
+    const u2 = ry.on("change", write);
+    return () => { u1(); u2(); };
+  }, [rx, ry]);
+  const flat = !!reduceMotion;
+  const cube = cubeSizeFor(size);
   // Sinks a little under the finger, like the cards and buttons do.
   const press = useMotionValue(0);
   const scale = useTransform(press, [0, 1], [1, 0.96]);
@@ -136,7 +167,12 @@ export const RollFlick: React.FC<{
   return (
     <motion.button
       type="button"
-      ref={dieRef}
+      ref={(el: HTMLButtonElement | null) => {
+        btnRef.current = el;
+        if (typeof dieRef === "function") dieRef(el);
+        else if (dieRef) (dieRef as React.MutableRefObject<HTMLButtonElement | null>).current = el;
+      }}
+      data-cube={flat ? undefined : cube}
       data-testid="roll-flick"
       className="ww-no-press"
       aria-label="Your roll. Tap or flick the die to roll it."
@@ -152,12 +188,15 @@ export const RollFlick: React.FC<{
       }}
       style={{
         all: "unset",
-        x, y, rotate, scale,
+        x, y, scale,
+        ...(flat ? {
+          rotate,
+          background: RAW.cream,
+          border: `2px solid ${RAW.warmBlack}`,
+          borderRadius: 8,
+        } : {}),
         width: size, height: size, flex: "none",
         boxSizing: "border-box",
-        background: RAW.cream,
-        border: `2px solid ${RAW.warmBlack}`,
-        borderRadius: 8,
         display: "flex", flexDirection: "column",
         alignItems: "center", justifyContent: "center",
         userSelect: "none",
@@ -167,7 +206,16 @@ export const RollFlick: React.FC<{
         cursor: "grab",
       }}
     >
-      <DieLetters size={size} />
+      {flat ? <DieLetters size={size} /> : (
+        <MatchDie
+          size={cube}
+          attribute="SHAPE"
+          faceIndex={0}
+          rotation={`rotateX(${DIE_REST_POSE.x}deg) rotateY(${DIE_REST_POSE.y}deg)`}
+          cubeRef={cubeRef}
+          frontContent={<FrontFace size={cube} />}
+        />
+      )}
     </motion.button>
   );
 };
@@ -194,26 +242,57 @@ export const DieLetters: React.FC<{ size: number; top?: string; bottom?: string 
   );
 };
 
-/** The centre die face, static: the How to Play demo's die. Same face, border, size and tilt as RollFlick. */
+/** The cube size and pose a centre die (RollFlick or DieFace) reports, for
+ *  the roll hero to take over from. Empty for a flat face. */
+export const readDieCube = (el: HTMLElement | null): { launchCube?: number; launchPose?: { x: number; y: number } | null } => {
+  const cube = Number(el?.dataset.cube);
+  const pose = el?.dataset.pose?.split(",").map(Number);
+  if (!el || !cube || !pose || pose.length !== 2 || pose.some((n) => !Number.isFinite(n))) return {};
+  return { launchCube: cube, launchPose: { x: pose[0], y: pose[1] } };
+};
+
+/** The "Your Roll!" front face, filling a MatchDie face. */
+export const FrontFace: React.FC<{ size: number }> = ({ size }) => (
+  <span style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center" }}>
+    <DieLetters size={size} />
+  </span>
+);
+
+/** The centre die, static: the How to Play demo's die. The same cube and pose
+ *  as RollFlick (flat face under reduced motion), with the same data-cube /
+ *  data-pose the roll hero reads to take over. */
 export const DieFace = React.forwardRef<HTMLDivElement, {
-  size: number; top?: string; bottom?: string; style?: React.CSSProperties; testId?: string;
-}>(({ size, top, bottom, style, testId }, ref) => (
-  <div
-    ref={ref}
-    data-testid={testId}
-    style={{
-      width: size, height: size, flex: "none", boxSizing: "border-box",
-      background: RAW.cream,
-      border: `2px solid ${RAW.warmBlack}`,
-      borderRadius: 8,
-      display: "flex", alignItems: "center", justifyContent: "center",
-      transform: `rotate(${BASE_TILT}deg)`,
-      ...style,
-    }}
-  >
-    <DieLetters size={size} top={top} bottom={bottom} />
-  </div>
-));
+  size: number; style?: React.CSSProperties; testId?: string; flat?: boolean;
+}>(({ size, style, testId, flat = false }, ref) => {
+  const cube = cubeSizeFor(size);
+  return (
+    <div
+      ref={ref}
+      data-testid={testId}
+      data-cube={flat ? undefined : cube}
+      data-pose={flat ? undefined : `${DIE_REST_POSE.x},${DIE_REST_POSE.y}`}
+      style={{
+        width: size, height: size, flex: "none", boxSizing: "border-box",
+        display: "flex", alignItems: "center", justifyContent: "center",
+        ...(flat ? {
+          background: RAW.cream, border: `2px solid ${RAW.warmBlack}`, borderRadius: 8,
+          transform: `rotate(${BASE_TILT}deg)`,
+        } : {}),
+        ...style,
+      }}
+    >
+      {flat ? <DieLetters size={size} /> : (
+        <MatchDie
+          size={cube}
+          attribute="SHAPE"
+          faceIndex={0}
+          rotation={`rotateX(${DIE_REST_POSE.x}deg) rotateY(${DIE_REST_POSE.y}deg)`}
+          frontContent={<FrontFace size={cube} />}
+        />
+      )}
+    </div>
+  );
+});
 DieFace.displayName = "DieFace";
 
 export default RollFlick;

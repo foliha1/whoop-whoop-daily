@@ -59,7 +59,7 @@ import { setSpookGhostPaused } from "@/components/SpookGhost";
 import { useTogetherStatsRecorder } from "@/hooks/useTogetherStatsRecorder";
 import type { BotLevel } from "@/lib/whoopBrain";
 import SoloStartCard from "@/components/SoloStartCard";
-import RollFlick from "@/components/RollFlick";
+import RollFlick, { readDieCube } from "@/components/RollFlick";
 import { prefersReducedMotion, INK, PANEL, CARD_SHADOW, IDLE_HINT_MS, R_CARD, R_BOX, BORDER_HEAVY, SEAT_COLORS } from "@/lib/togetherViewConstants";
 import { wrongPairFromGrowth, gameOutcome, matchGhostIndices } from "@/lib/togetherView";
 import { deriveChips, type DerivedChip } from "@/lib/togetherChips";
@@ -235,6 +235,7 @@ const MultiplayerGameView: React.FC<Props> = ({
   const [heroRects, setHeroRects] = React.useState<{
     home: DOMRect; target: DOMRect; parent: DOMRect;
     launch?: DOMRect | null; launchSize?: number; launchRotate?: number; launchLabel?: [string, string];
+    launchCube?: number; launchPose?: { x: number; y: number } | null;
   } | null>(null);
   // The centre "Your Roll!" die (roller only). Once pushed it stays where it
   // was let go until the roll hero takes over from that exact spot.
@@ -254,7 +255,10 @@ const MultiplayerGameView: React.FC<Props> = ({
     const launch = dieEl ? dieEl.getBoundingClientRect() : null;
     // Current tilt of the pushed die (motion writes it into the transform).
     const tilt = dieEl ? Number(/rotate\((-?[\d.]+)deg\)/.exec(dieEl.style.transform)?.[1] ?? 0) : 0;
-    setHeroRects({ home, target, parent, launch, launchSize: dieEl?.offsetWidth, launchRotate: tilt });
+    setHeroRects({
+      home, target, parent, launch, launchSize: dieEl?.offsetWidth, launchRotate: tilt,
+      ...readDieCube(dieEl),
+    });
     setActiveCommit(rollCommit);
     playDiceRoll();
     // The cube looks settled at DIE_SETTLE_MS (the tumble's tail runs on to
@@ -1290,7 +1294,7 @@ const MultiplayerGameView: React.FC<Props> = ({
   );
   const availH = mobile && box.h > 0 ? box.h : estimatedH;
   // Centre roll die: the hero die's size (80 × 2.5), smaller only if the card area is.
-  const rollDieSize = Math.max(110, Math.min(200, box.w * 0.62, box.h * 0.6));
+  const rollDieSize = Math.max(110, Math.min(200, box.w * 0.58, box.h * 0.48));
   const byWidth = (availW - (COLS - 1) * GAP) / COLS;
   const maxCardH = (availH - (ROWS - 1) * GAP) / ROWS;
   const byHeight = maxCardH / RATIO;
@@ -1459,7 +1463,8 @@ const MultiplayerGameView: React.FC<Props> = ({
               />
             </div>
             <div aria-hidden="true" style={{
-              marginTop: SPACE[3], textAlign: "center",
+              // The cube's 3D corners reach past its box, so leave them room.
+              marginTop: SPACE[3] + Math.round(rollDieSize * 0.12), textAlign: "center",
               fontFamily: FONT_FAMILY, fontStyle: "italic", fontSize: 18, lineHeight: "20px",
               // A small khaki pill so the hint stays readable over the cards.
               background: PANEL, borderRadius: 999, padding: "4px 12px",
