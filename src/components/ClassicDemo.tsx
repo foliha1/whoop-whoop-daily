@@ -259,7 +259,7 @@ const SCRIPT: Step[] = [
   // 2 — The die decides.
   {
     header: "Roll the Die",
-    copy: "When it is your roll, the die waits in the middle of the table. Tap it or flick it. The die decides what is important. This round it says COLOR, so you are trying to find two cards that share the same color. What is important changes every round.",
+    copy: "When it is your roll, the die waits in the middle of the table. Tap it or give it a spin. The die decides what is important. This round it says COLOR, so you are trying to find two cards that share the same color. What is important changes every round.",
     anchor: "grid",
     enter: { spot: ["grid"], lit: [], centerDie: true },
     beats: [
@@ -412,7 +412,7 @@ const SCRIPT: Step[] = [
   // 10 — You take the die.
   {
     header: "The Rule Just Changed",
-    copy: "A good match hands you the die, right in the middle of the table. Tap or flick it: your roll sets the next rule, and you flip first. The cards did not change, but what makes a match did change. It was COLOR, now it is SHAPE.",
+    copy: "A good match hands you the die, right in the middle of the table. Tap or spin it: your roll sets the next rule, and you flip first. The cards did not change, but what makes a match did change. It was COLOR, now it is SHAPE.",
     anchor: "grid",
     enter: { spot: ["grid"], lit: [], myChip: "ROLLING", centerDie: true },
     beats: [
@@ -1212,7 +1212,7 @@ const ClassicDemo: React.FC<ClassicDemoProps> = ({
                   marginTop: SPACE[3] + (reduce ? 0 : Math.round(demoDieSize * 0.12)), fontFamily: FONT_FAMILY, fontStyle: "italic", fontSize: 18, lineHeight: "20px",
                   background: COLORS.panel, borderRadius: 999, padding: "4px 12px", color: COLORS.inkMuted,
                 }}>
-                  tap or flick it
+                  tap or spin it
                 </div>
               </div>
             )}

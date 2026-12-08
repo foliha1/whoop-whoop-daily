@@ -101,6 +101,9 @@ interface Props {
   // still "Your Roll!", and tumbles from that pose, so nothing swaps.
   launchCube?: number;
   launchPose?: { x: number; y: number } | null;
+  // Which way the player spun it (-1/0/1 per axis); the tumble keeps going
+  // that way. 0 keeps the seeded direction.
+  launchSpin?: { x: number; y: number } | null;
   onComplete: () => void;
 }
 
@@ -115,6 +118,7 @@ export const RollHeroOverlay: React.FC<Props> = ({
   launchLabel,
   launchCube,
   launchPose,
+  launchSpin,
   onComplete,
 }) => {
   const umbrella = useUmbrella();
@@ -167,8 +171,12 @@ export const RollHeroOverlay: React.FC<Props> = ({
   // Launched from the real centre cube: tumble from its pose (plus the same
   // seeded spins), not from a face-on start.
   const fromCube = !!launchRect && !!launchPose && !!launchCube && !initialSkip;
-  const startX = fromCube ? launchPose!.x + spinDirX * spinsX * 360 : initialX;
-  const startY = fromCube ? launchPose!.y + spinDirY * spinsY * 360 : initialY;
+  // The tumble runs from start back down to landed, i.e. AGAINST the sign of
+  // the extra turns, so a player's spin direction s means extra turns of -s.
+  const dirX = fromCube && launchSpin?.x ? -launchSpin.x : spinDirX;
+  const dirY = fromCube && launchSpin?.y ? -launchSpin.y : spinDirY;
+  const startX = fromCube ? launchPose!.x + dirX * spinsX * 360 : initialX;
+  const startY = fromCube ? launchPose!.y + dirY * spinsY * 360 : initialY;
   // Its front face keeps "Your Roll!" until the spin is fast enough to hide
   // the swap back to the shape artwork.
   const [yourRollFront, setYourRollFront] = useState(fromCube);

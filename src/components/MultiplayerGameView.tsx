@@ -235,7 +235,7 @@ const MultiplayerGameView: React.FC<Props> = ({
   const [heroRects, setHeroRects] = React.useState<{
     home: DOMRect; target: DOMRect; parent: DOMRect;
     launch?: DOMRect | null; launchSize?: number; launchRotate?: number; launchLabel?: [string, string];
-    launchCube?: number; launchPose?: { x: number; y: number } | null;
+    launchCube?: number; launchPose?: { x: number; y: number } | null; launchSpin?: { x: number; y: number } | null;
   } | null>(null);
   // The centre "Your Roll!" die (roller only). Once pushed it stays where it
   // was let go until the roll hero takes over from that exact spot.
@@ -1470,7 +1470,7 @@ const MultiplayerGameView: React.FC<Props> = ({
               background: PANEL, borderRadius: 999, padding: "4px 12px",
               color: COLORS.inkMuted, userSelect: "none", pointerEvents: "none",
             }}>
-              tap or flick it
+              tap or spin it
             </div>
           </div>
           ) : null}

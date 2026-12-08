@@ -7,16 +7,12 @@ import { MatchDie } from "@/components/MatchDie";
 
 // Centre "Your Roll!": the real match die (the same CSS cube the roll hero
 // tumbles) with "Your Roll!" on its front face, resting turned a little so its
-// top and side show. Dragging tilts it in 3D toward the finger. Tap it, or
-// grab it and flick it like tossing the die; the hero then tumbles this same
-// cube from this pose, so nothing swaps. With reduced motion it stays a flat
-// face. Tap it, or grab it and flick it like tossing the die.
-// A drag follows the finger (with a little resistance); letting go fast
-// enough, or far enough, rolls at once and the die keeps sliding the way it
-// was pushed until the roll hero picks it up from that spot and tumbles it
-// into the middle. A slow, short drag springs back and rolls nothing, so a
-// nervous thumb never rolls by accident. A plain tap still rolls, for mice
-// and anyone who can't swipe.
+// top and side show. It stays where it is: dragging spins it around in place
+// (Felix, 8 Dec 2026), like turning a die in your fingers. Let go with a fast
+// spin and it rolls: the roll hero carries on from that pose, spinning the
+// same way. A slow spin settles back to rest and rolls nothing, so a nervous
+// thumb never rolls by accident. A plain tap (or Space) still rolls. With
+// reduced motion it is a flat face that a flick or tap rolls.
 
 const DRAG_START_PX = 8;      // movement before a press counts as a drag
 const FOLLOW = 0.75;          // how much of the finger's travel the button follows
@@ -33,8 +29,10 @@ export const DIE_REST_POSE = { x: -16, y: -24 } as const;
  *  perspective), so it looks ~1.3× its size; this keeps the visible die the
  *  size the layout asked for, 3D corners included. */
 export const cubeSizeFor = (visual: number) => Math.round(visual / 1.4);
-const TILT_X_PER_PX = 0.14;   // degrees of 3D tilt per px of drag
-const TILT_Y_PER_PX = 0.18;
+const SPIN_PER_PX = 0.55;     // degrees the cube turns per px of drag
+const SPIN_PERIOD_PX = 360 / SPIN_PER_PX; // drag for one full turn
+const SPIN_ROLL_DIST_PX = 160; // or a long enough spin (about a quarter turn+)
+const SPIN_CARRY_PX = 220;    // momentum after a rolling release, scaled by speed
 const PRESS = { duration: 0.08, ease: [0.33, 0, 0.2, 1] as const };
 const RELEASE = { type: "spring", stiffness: 520, damping: 22, mass: 0.6 } as const;
 
@@ -50,9 +48,9 @@ export const RollFlick: React.FC<{
   const y = useMotionValue(0);
   // Tilts a little with sideways travel, like a die leaving the hand.
   const rotate = useTransform(x, [-MAX_PULL_PX, 0, MAX_PULL_PX], [BASE_TILT - 12, BASE_TILT, BASE_TILT + 12]);
-  // 3D: the cube leans toward the drag (pulled up = top tips away).
-  const rx = useTransform(y, (v) => DIE_REST_POSE.x - v * TILT_X_PER_PX);
-  const ry = useTransform(x, (v) => DIE_REST_POSE.y + v * TILT_Y_PER_PX);
+  // 3D: the drag turns the cube in place (drag up = top rolls away).
+  const rx = useTransform(y, (v) => DIE_REST_POSE.x - v * SPIN_PER_PX);
+  const ry = useTransform(x, (v) => DIE_REST_POSE.y + v * SPIN_PER_PX);
   const cubeRef = React.useRef<HTMLDivElement | null>(null);
   const btnRef = React.useRef<HTMLButtonElement | null>(null);
   React.useEffect(() => {
@@ -125,8 +123,9 @@ export const RollFlick: React.FC<{
     dragged.current = true;
     samples.current.push({ x: e.clientX, y: e.clientY, t: e.timeStamp });
     if (samples.current.length > 6) samples.current.shift();
-    x.set(pull(dx));
-    y.set(pull(dy));
+    // Flat face: follows the finger a little. Cube: spins, no limit.
+    x.set(flat ? pull(dx) : dx);
+    y.set(flat ? pull(dy) : dy);
   };
 
   const endDrag = (e: React.PointerEvent<HTMLButtonElement>, cancelled: boolean) => {
@@ -144,11 +143,22 @@ export const RollFlick: React.FC<{
     const vy = (last.y - first.y) / dt;
     const speed = Math.hypot(vx, vy);
     const dist = Math.hypot(dx, dy);
-    const flick = !cancelled && (speed >= FLICK_SPEED || dist >= FLICK_DIST_PX);
+    const flick = !cancelled && (speed >= FLICK_SPEED || dist >= (flat ? FLICK_DIST_PX : SPIN_ROLL_DIST_PX));
     if (!flick) {
+      if (!flat) {
+        // Settle to the nearest resting turn, never unwinding whole spins.
+        x.set(x.get() - Math.round(x.get() / SPIN_PERIOD_PX) * SPIN_PERIOD_PX);
+        y.set(y.get() - Math.round(y.get() / SPIN_PERIOD_PX) * SPIN_PERIOD_PX);
+      }
       animate(x, 0, SPRING_BACK);
       animate(y, 0, SPRING_BACK);
       return;
+    }
+    // Which way it was spun, for the roll hero to keep going the same way.
+    if (!flat && btnRef.current) {
+      const sx = Math.abs(vy) > 0.05 ? -Math.sign(vy) : 0; // rotateX grows when dragged up
+      const sy = Math.abs(vx) > 0.05 ? Math.sign(vx) : 0;
+      btnRef.current.dataset.spin = `${sx},${sy}`;
     }
     hapticImpact();
     // Roll the moment it leaves the hand: the roll hero picks the die up from
@@ -158,10 +168,12 @@ export const RollFlick: React.FC<{
     roll();
     if (reduceMotion) return;
     const [ux, uy] = speed > 0.05 ? [vx / speed, vy / speed] : [dx / dist, dy / dist];
-    const slide = Math.min(SLIDE_MAX_PX, 40 + speed * 60);
     const ease = [0.22, 1, 0.36, 1] as const;
-    animate(x, x.get() + ux * slide, { duration: SLIDE_S, ease });
-    animate(y, y.get() + uy * slide, { duration: SLIDE_S, ease });
+    // Keep going until the roll hero takes over: the cube keeps spinning in
+    // place; the flat face keeps sliding the way it was pushed.
+    const carry = flat ? Math.min(SLIDE_MAX_PX, 40 + speed * 60) : SPIN_CARRY_PX * Math.min(2, Math.max(0.6, speed));
+    animate(x, x.get() + ux * carry, { duration: SLIDE_S, ease });
+    animate(y, y.get() + uy * carry, { duration: SLIDE_S, ease });
   };
 
   return (
@@ -175,7 +187,7 @@ export const RollFlick: React.FC<{
       data-cube={flat ? undefined : cube}
       data-testid="roll-flick"
       className="ww-no-press"
-      aria-label="Your roll. Tap or flick the die to roll it."
+      aria-label="Your roll. Tap or spin the die to roll it."
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={(e) => endDrag(e, false)}
@@ -188,9 +200,9 @@ export const RollFlick: React.FC<{
       }}
       style={{
         all: "unset",
-        x, y, scale,
+        scale,
         ...(flat ? {
-          rotate,
+          x, y, rotate,
           background: RAW.cream,
           border: `2px solid ${RAW.warmBlack}`,
           borderRadius: 8,
@@ -244,11 +256,18 @@ export const DieLetters: React.FC<{ size: number; top?: string; bottom?: string 
 
 /** The cube size and pose a centre die (RollFlick or DieFace) reports, for
  *  the roll hero to take over from. Empty for a flat face. */
-export const readDieCube = (el: HTMLElement | null): { launchCube?: number; launchPose?: { x: number; y: number } | null } => {
+export const readDieCube = (el: HTMLElement | null): {
+  launchCube?: number; launchPose?: { x: number; y: number } | null; launchSpin?: { x: number; y: number } | null;
+} => {
   const cube = Number(el?.dataset.cube);
   const pose = el?.dataset.pose?.split(",").map(Number);
   if (!el || !cube || !pose || pose.length !== 2 || pose.some((n) => !Number.isFinite(n))) return {};
-  return { launchCube: cube, launchPose: { x: pose[0], y: pose[1] } };
+  const spin = el.dataset.spin?.split(",").map(Number);
+  return {
+    launchCube: cube,
+    launchPose: { x: pose[0], y: pose[1] },
+    launchSpin: spin && spin.length === 2 && spin.every(Number.isFinite) ? { x: spin[0], y: spin[1] } : null,
+  };
 };
 
 /** The "Your Roll!" front face, filling a MatchDie face. */
