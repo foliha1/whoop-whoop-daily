@@ -11,6 +11,9 @@
 // - Sleigh: on Christmas Eve, Santa's sleigh crosses the sky behind the page
 //   now and then, from either side, angled along its path.
 //
+// During live play nothing snowy shows: no flakes, no button caps (html
+// [data-snow-play]) and plain card backs (GameCard plainBack).
+//
 // Like the Spook ghost, none of it renders with the skin off or under reduced
 // motion, it stops while the tab is hidden, and it fades out promptly while a
 // Daily run or a live Solo or Together game is in progress (the shared
@@ -343,8 +346,26 @@ function useSnowDayAttr(): ReturnType<typeof snowDay> {
   return day;
 }
 
+/** Live play: html[data-snow-play] switches the button snow caps off (snow.css). */
+function useSnowPlayAttr(): void {
+  useEffect(() => {
+    const root = document.documentElement;
+    const sync = () => {
+      if (isSpookGhostPaused()) root.setAttribute("data-snow-play", "");
+      else root.removeAttribute("data-snow-play");
+    };
+    sync();
+    const unsub = subscribeSpookGhostPaused(sync);
+    return () => {
+      unsub();
+      root.removeAttribute("data-snow-play");
+    };
+  }, []);
+}
+
 const SnowExtras: React.FC = () => {
   const day = useSnowDayAttr();
+  useSnowPlayAttr();
   return (
     <>
       <Sleigh on={day === "eve"} />

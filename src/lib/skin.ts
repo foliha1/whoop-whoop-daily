@@ -152,13 +152,14 @@ SPOOK_BY_CLASSIC_URL.set(CARD_BACK_URL, spookCardBack);
  * Spook Spook version. Returns the input unchanged when the skin is off, the
  * URL is unknown, or anything goes wrong — it never throws.
  * `slot` is the card's board position: under Holiday Snow it picks which
- * snow-cap shape the back wears (see SNOW_SLOT_ORDER).
+ * snow-cap shape the back wears (see SNOW_SLOT_ORDER). `noSnow` keeps the
+ * plain classic back (cards in live play).
  */
-export function skinArt(url: string, slot?: number): string {
+export function skinArt(url: string, slot?: number, noSnow = false): string {
   try {
     if (getSkin()) return SPOOK_BY_CLASSIC_URL.get(url) ?? url;
     // New Year's Day is confetti only, so the back loses its snow cap.
-    if (SNOW_AT_LOAD && snowDay() !== "newyear") {
+    if (SNOW_AT_LOAD && !noSnow && snowDay() !== "newyear") {
       return url === CARD_BACK_URL ? snowCardBackUrl(slot) : url;
     }
     return url;
