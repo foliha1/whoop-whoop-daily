@@ -240,6 +240,7 @@ const MultiplayerGameView: React.FC<Props> = ({
   // was let go until the roll hero takes over from that exact spot.
   const rollDieRef = React.useRef<HTMLElement | null>(null);
   const [rollLaunched, setRollLaunched] = React.useState(false);
+  const [rollRetry, setRollRetry] = React.useState(0);
   React.useEffect(() => {
     if (!rollCommit) return;
     // Ignore repeats of the same commit (state updates after we've completed).
@@ -272,8 +273,13 @@ const MultiplayerGameView: React.FC<Props> = ({
   React.useEffect(() => {
     if (heroActive) { setRollLaunched(false); return; }
     if (!rollLaunched) return;
-    // Safety: never leave a pushed die on the table if no roll arrives.
-    const t = setTimeout(() => setRollLaunched(false), 3000);
+    // Safety: never leave a pushed die on the table if no roll arrives. A
+    // fresh instance also clears RollFlick's fired latch and drag position,
+    // so tap, flick and keyboard all work again after a lost request.
+    const t = setTimeout(() => {
+      setRollLaunched(false);
+      setRollRetry((n) => n + 1);
+    }, 3000);
     return () => clearTimeout(t);
   }, [heroActive, rollLaunched]);
   // Last-flip claim window: no timer is ever shown. The host's server-clock
@@ -1453,6 +1459,7 @@ const MultiplayerGameView: React.FC<Props> = ({
               style={{ display: "flex", filter: `drop-shadow(${CARD_SHADOW})` }}
             >
               <RollFlick
+                key={rollRetry}
                 size={rollDieSize}
                 dieRef={(el) => { rollDieRef.current = el; }}
                 onRoll={() => { setRollLaunched(true); onIntent({ type: "REQUEST_ROLL" }); }}
