@@ -5,10 +5,12 @@ import React from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { COLORS, CONTROL_H, SPACE, buttonStyle, panelStyle, textStyle } from "@/lib/tokens";
 import { MAX_POINTS_PER_GAME } from "@/lib/whoopPoints";
+import { STUDY_LEVELS_ENABLED } from "@/lib/featureFlags";
+import { studyLevelBonus } from "@/lib/studyLevels";
 
 export const STAT_INFO: Record<string, { what: string; how: string }> = {
   "Your Tier": { what: "Your rank on the Whoop! Whoop! ladder.", how: "Set by your Total Score. Reach the next tier's starting points to move up." },
-  "Total Score": { what: "Every Daily point you have earned, all time.", how: `Each Daily earns points for playing, rounds solved on the first try and not peeking — up to ${MAX_POINTS_PER_GAME} a day. Long breaks slowly fade points above your protected base.` },
+  "Total Score": { what: "Every Daily point you have earned, all time.", how: `Each Daily earns points for playing, rounds solved on the first try and not peeking — up to ${MAX_POINTS_PER_GAME} a day${STUDY_LEVELS_ENABLED ? `, or ${MAX_POINTS_PER_GAME + studyLevelBonus("blink", 3)} on Intense (+0.5 for each round solved)` : ""}. Long breaks slowly fade points above your protected base.` },
   "Days Played": { what: "How many Dailies you have played.", how: "One per day you finished or left a Daily." },
   "Clean Runs": { what: "Dailies finished without a single miss.", how: "Counts each day where every round was solved with zero misses." },
   "Longest Streak": { what: "Your best run of days in a row.", how: "The most consecutive days you played the Daily without skipping one." },
