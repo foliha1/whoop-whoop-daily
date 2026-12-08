@@ -48,6 +48,9 @@ const LAND_MS = 250;
 // Pushed "Your Roll!" die → lifted spot. Well inside the tumble, so the cube
 // is centred long before it lands.
 const LAUNCH_GLIDE_MS = 380;
+// When a cube launched from the centre die swaps its "Your Roll!" front back
+// to the shape artwork: early in the tumble, while it spins fastest.
+const FRONT_SWAP_AT = 140;
 // MatchDie's scene perspective; its front face is translateZ(size / 2).
 const DIE_PERSPECTIVE = 420;
 const frontFaceScale = (size: number) => DIE_PERSPECTIVE / (DIE_PERSPECTIVE - size / 2);
@@ -93,6 +96,14 @@ interface Props {
   launchRotate?: number;
   /** Face lettering while the launched die waits for the tumble ([top, bottom]). */
   launchLabel?: [string, string];
+  // The launched die was the real cube (data-cube / data-pose): its cube
+  // size and rotation. The hero then starts as that very cube, front face
+  // still "Your Roll!", and tumbles from that pose, so nothing swaps.
+  launchCube?: number;
+  launchPose?: { x: number; y: number } | null;
+  // Which way the player spun it (-1/0/1 per axis); the tumble keeps going
+  // that way. 0 keeps the seeded direction.
+  launchSpin?: { x: number; y: number } | null;
   onComplete: () => void;
 }
 
@@ -105,6 +116,9 @@ export const RollHeroOverlay: React.FC<Props> = ({
   launchSize,
   launchRotate,
   launchLabel,
+  launchCube,
+  launchPose,
+  launchSpin,
   onComplete,
 }) => {
   const umbrella = useUmbrella();
@@ -154,8 +168,20 @@ export const RollHeroOverlay: React.FC<Props> = ({
   // Stage flag. When skipped we start already-landing (at home). The
   // phase-length onComplete timer still fires at ROLL_HERO_MS.
   const [landing, setLanding] = useState(initialSkip);
+  // Launched from the real centre cube: tumble from its pose (plus the same
+  // seeded spins), not from a face-on start.
+  const fromCube = !!launchRect && !!launchPose && !!launchCube && !initialSkip;
+  // The tumble runs from start back down to landed, i.e. AGAINST the sign of
+  // the extra turns, so a player's spin direction s means extra turns of -s.
+  const dirX = fromCube && launchSpin?.x ? -launchSpin.x : spinDirX;
+  const dirY = fromCube && launchSpin?.y ? -launchSpin.y : spinDirY;
+  const startX = fromCube ? launchPose!.x + dirX * spinsX * 360 : initialX;
+  const startY = fromCube ? launchPose!.y + dirY * spinsY * 360 : initialY;
+  // Its front face keeps "Your Roll!" until the spin is fast enough to hide
+  // the swap back to the shape artwork.
+  const [yourRollFront, setYourRollFront] = useState(fromCube);
   const [cubeRot, setCubeRot] = useState<{ x: number; y: number }>(
-    initialSkip ? { x: landed.x, y: landed.y } : { x: initialX, y: initialY }
+    initialSkip ? { x: landed.x, y: landed.y } : { x: startX, y: startY }
   );
   const rafRef = useRef<number | null>(null);
   // Tumble frames write straight to the cube node; React state only holds
@@ -176,7 +202,7 @@ export const RollHeroOverlay: React.FC<Props> = ({
       const e = easeOut(p);
       const node = cubeRef.current;
       if (node) {
-        node.style.transform = `rotateX(${initialX + (landed.x - initialX) * e}deg) rotateY(${initialY + (landed.y - initialY) * e}deg)`;
+        node.style.transform = `rotateX(${startX + (landed.x - startX) * e}deg) rotateY(${startY + (landed.y - startY) * e}deg)`;
       }
       if (elapsed < TUMBLE_MS) {
         rafRef.current = requestAnimationFrame(tick);
@@ -210,6 +236,7 @@ export const RollHeroOverlay: React.FC<Props> = ({
     if (!skipped) {
       at(LAND_START, () => setLanding(true));
     }
+    if (fromCube) at(FRONT_SWAP_AT, () => setYourRollFront(false));
     at(ROLL_HERO_MS, onComplete);
     return () => timers.forEach(clearTimeout);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -237,8 +264,12 @@ export const RollHeroOverlay: React.FC<Props> = ({
     const ly = launchRect.top + launchRect.height / 2 - homeCenterY;
     // The cube's front face sits half a die closer to the camera, so it looks
     // bigger than renderSize; match the FACE to the pushed die, not the box.
-    const ls = (launchSize ?? launchRect.width) / (renderSize * frontFaceScale(renderSize));
-    return `translate(${lx}px, ${ly}px) rotate(${launchRotate ?? 0}deg) scale(${ls})`;
+    // Match what is SEEN: a cube's front face reads larger than its size by
+    // the perspective factor, and a flat face doesn't.
+    const ls = fromCube
+      ? (launchCube! * frontFaceScale(launchCube!)) / (renderSize * frontFaceScale(renderSize))
+      : (launchSize ?? launchRect.width) / (renderSize * frontFaceScale(renderSize));
+    return `translate(${lx}px, ${ly}px) rotate(${fromCube ? 0 : launchRotate ?? 0}deg) scale(${ls})`;
     // One-shot per commit, like initialSkip.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -246,7 +277,7 @@ export const RollHeroOverlay: React.FC<Props> = ({
   // Until the tumble starts (the roll is scheduled a beat ahead), a launched
   // die keeps its "Your Roll!" face, so the roll is never given away early
   // and the pushed die never blinks.
-  const [coverOn, setCoverOn] = useState(launch !== null && serverNow() < startAt);
+  const [coverOn, setCoverOn] = useState(launch !== null && !fromCube && serverNow() < startAt);
   useEffect(() => {
     if (!coverOn) return;
     const t = setTimeout(() => setCoverOn(false), Math.max(0, startAt - serverNow()));
@@ -320,6 +351,11 @@ export const RollHeroOverlay: React.FC<Props> = ({
           faceIndex={faceIndex}
           rotation={cubeRotationStr}
           cubeRef={cubeRef}
+          frontContent={yourRollFront ? (
+            <span style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center" }}>
+              <DieLetters size={renderSize} />
+            </span>
+          ) : undefined}
         />
       </div>
       {coverOn && (

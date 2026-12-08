@@ -1045,7 +1045,7 @@ export function playDieGrab(): void {
 }
 
 /**
- * Letting go of the die (tap or flick): a quick soft run up, C-E-A, the toss
+ * Letting go of the die (tap or spin): a quick soft run up, C-E-A, the toss
  * leaving the hand. It sits just ahead of the roll's knocks (the roll starts
  * ~150 ms later), so the two read as one gesture.
  */

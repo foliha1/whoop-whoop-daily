@@ -30,7 +30,7 @@ import { useDismiss } from "@/hooks/useDismiss";
 import { useIsMobile } from "@/hooks/use-mobile";
 import GameCard from "@/components/GameCard";
 import RollHeroOverlay, { TUMBLE_MS } from "@/components/RollHeroOverlay";
-import { DieFace } from "@/components/RollFlick";
+import { DieFace, readDieCube } from "@/components/RollFlick";
 import { CARD_SHADOW } from "@/lib/togetherViewConstants";
 import { ActionButton, ChipCell, DieBox, type ButtonKind, type DerivedChip } from "@/components/MultiplayerGameView";
 import CloseButton from "@/components/CloseButton";
@@ -259,7 +259,7 @@ const SCRIPT: Step[] = [
   // 2 — The die decides.
   {
     header: "Roll the Die",
-    copy: "When it is your roll, the die waits in the middle of the table. Tap it or flick it. The die decides what is important. This round it says COLOR, so you are trying to find two cards that share the same color. What is important changes every round.",
+    copy: "When it is your roll, the die waits in the middle of the table. Tap it or give it a spin. The die decides what is important. This round it says COLOR, so you are trying to find two cards that share the same color. What is important changes every round.",
     anchor: "grid",
     enter: { spot: ["grid"], lit: [], centerDie: true },
     beats: [
@@ -412,7 +412,7 @@ const SCRIPT: Step[] = [
   // 10 — You take the die.
   {
     header: "The Rule Just Changed",
-    copy: "A good match hands you the die, right in the middle of the table. Tap or flick it: your roll sets the next rule, and you flip first. The cards did not change, but what makes a match did change. It was COLOR, now it is SHAPE.",
+    copy: "A good match hands you the die, right in the middle of the table. Tap or spin it: your roll sets the next rule, and you flip first. The cards did not change, but what makes a match did change. It was COLOR, now it is SHAPE.",
     anchor: "grid",
     enter: { spot: ["grid"], lit: [], myChip: "ROLLING", centerDie: true },
     beats: [
@@ -673,7 +673,10 @@ const ClassicDemo: React.FC<ClassicDemoProps> = ({
   const [gridRef, cardW] = useCardWidth();
   const dieHomeRef = useRef<HTMLDivElement | null>(null);
   const [rollCommit, setRollCommit] = useState<RollCommitPayload | null>(null);
-  const [rollRects, setRollRects] = useState<{ home: DOMRect; target: DOMRect; launch?: DOMRect | null; launchSize?: number } | null>(null);
+  const [rollRects, setRollRects] = useState<{
+    home: DOMRect; target: DOMRect; launch?: DOMRect | null; launchSize?: number;
+    launchCube?: number; launchPose?: { x: number; y: number } | null;
+  } | null>(null);
   const demoDieRef = useRef<HTMLDivElement | null>(null);
   // Smaller than the game's 200px die: the demo board is shorter.
   const demoDieSize = 140;
@@ -784,7 +787,7 @@ const ClassicDemo: React.FC<ClassicDemoProps> = ({
     if (!home || !target) return;
     // Start the roll on the centre die, the way the game does.
     const die = demoDieRef.current;
-    setRollRects({ home, target, launch: die?.getBoundingClientRect() ?? null, launchSize: die?.offsetWidth });
+    setRollRects({ home, target, launch: die?.getBoundingClientRect() ?? null, launchSize: die?.offsetWidth, ...readDieCube(die) });
     setRollCommit({
       roundId: `demo-${scene.rolls}`,
       attribute: scene.rule,
@@ -1197,6 +1200,7 @@ const ClassicDemo: React.FC<ClassicDemoProps> = ({
                 <div className={reduce ? undefined : "ww-roll-nudge"} style={{ display: "flex", filter: `drop-shadow(${CARD_SHADOW})` }}>
                   <DieFace
                     ref={demoDieRef}
+                    flat={reduce}
                     size={demoDieSize}
                     style={{
                       scale: scene.diePressed ? "0.96" : "1",
@@ -1205,10 +1209,10 @@ const ClassicDemo: React.FC<ClassicDemoProps> = ({
                   />
                 </div>
                 <div style={{
-                  marginTop: SPACE[3], fontFamily: FONT_FAMILY, fontStyle: "italic", fontSize: 18, lineHeight: "20px",
+                  marginTop: SPACE[3] + (reduce ? 0 : Math.round(demoDieSize * 0.12)), fontFamily: FONT_FAMILY, fontStyle: "italic", fontSize: 18, lineHeight: "20px",
                   background: COLORS.panel, borderRadius: 999, padding: "4px 12px", color: COLORS.inkMuted,
                 }}>
-                  tap or flick it
+                  tap or spin it
                 </div>
               </div>
             )}
@@ -1378,6 +1382,8 @@ const ClassicDemo: React.FC<ClassicDemoProps> = ({
             launchRect={rollRects.launch}
             launchSize={rollRects.launchSize}
             launchRotate={-3.65}
+            launchCube={rollRects.launchCube}
+            launchPose={rollRects.launchPose}
             parentRect={new DOMRect(0, 0, window.innerWidth, window.innerHeight)}
             onComplete={() => {
               setRollCommit(null);

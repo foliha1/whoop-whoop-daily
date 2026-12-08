@@ -30,6 +30,9 @@ export interface MatchDieProps {
   // Optional ref to the cube node so the overlay can write the tumble
   // transform directly each frame without React re-renders (Safari perf).
   cubeRef?: React.Ref<HTMLDivElement>;
+  // Optional content for the FRONT face in place of its artwork: the centre
+  // "Your Roll!" die shows its lettering there until the tumble takes over.
+  frontContent?: React.ReactNode;
 }
 
 type FaceKey = "front" | "back" | "right" | "left" | "top" | "bottom";
@@ -80,7 +83,7 @@ export const MATCH_ART_SRC: Record<RollAttribute, string> = {
 
 const FACES: FaceKey[] = ["front", "back", "right", "left", "top", "bottom"];
 
-export function MatchDie({ size, attribute, faceIndex, rotation, transition, cubeRef }: MatchDieProps) {
+export function MatchDie({ size, attribute, faceIndex, rotation, transition, cubeRef, frontContent }: MatchDieProps) {
   const sceneStyle: CSSProperties = {
     width: size,
     height: size,
@@ -129,6 +132,7 @@ export function MatchDie({ size, attribute, faceIndex, rotation, transition, cub
                 transform: facePlacement(key, size),
               }}
             >
+              {key === "front" && frontContent ? frontContent : (
               <div
                 style={{
                   width: "100%",
@@ -153,6 +157,7 @@ export function MatchDie({ size, attribute, faceIndex, rotation, transition, cub
                   }}
                 />
               </div>
+              )}
             </div>
           );
         })}
