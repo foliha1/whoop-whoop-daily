@@ -211,3 +211,9 @@ html[data-theme="night"] .ww-snow-sleigh {
 html[data-snow-day="newyear"] button::after {
   content: none !important;
 }
+
+/* ── Live play: a Daily run or a Solo / Together game in progress shows no
+   snow caps on its buttons (SnowFall sets html[data-snow-play]) ── */
+html[data-snow-play] button::after {
+  content: none !important;
+}

@@ -80,6 +80,8 @@ interface GameCardProps {
   /** Board position. Under Holiday Snow it picks the back's snow-cap shape,
    *  so neighbouring cards differ and a card keeps its shape on re-render. */
   slot?: number;
+  /** Live play: the back stays plain, no Holiday Snow cap. */
+  plainBack?: boolean;
 }
 
 
@@ -108,6 +110,7 @@ const GameCard = ({
   opening = false,
   onPressStart,
   slot,
+  plainBack = false,
 }: GameCardProps) => {
 
 
@@ -367,7 +370,7 @@ const GameCard = ({
               handled by backface-visibility. The delayed fade is kept only for
               clearing (post flip-down), where timing no longer matters. */}
           <img
-            src={frontFace ? skinArt(frontFace) : skinArt(CARD_BACK_PATH, slot)}
+            src={frontFace ? skinArt(frontFace) : skinArt(CARD_BACK_PATH, slot, plainBack)}
             alt={frontFace ? card.id : ""}
             aria-hidden={frontFace ? undefined : true}
             style={{
@@ -396,7 +399,7 @@ const GameCard = ({
           }}
         >
           <img
-            src={skinArt(CARD_BACK_PATH, slot)}
+            src={skinArt(CARD_BACK_PATH, slot, plainBack)}
             alt="card back"
             style={{ width: "100%", height: "100%", display: "block" }}
             draggable={false}

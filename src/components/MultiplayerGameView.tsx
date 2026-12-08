@@ -1524,7 +1524,7 @@ const MultiplayerGameView: React.FC<Props> = ({
 
                 <GameCard
                   card={cardForRender}
-                  slot={i}
+                  plainBack
                   faceUp={faceUp}
                   interactive={cardsInteractive}
                   onClick={cardsInteractive ? () => handleCardClick(i) : undefined}
