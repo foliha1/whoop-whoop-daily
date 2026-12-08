@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import AutoFitText from "@/components/AutoFitText";
+import { useMedia, LANDSCAPE_SHORT_QUERY, SHORT_QUERY } from "@/hooks/useMedia";
 import CloseButton from "@/components/CloseButton";
 import DemoSpotlight from "@/components/DemoSpotlight";
 import GameCard from "@/components/GameCard";
@@ -68,6 +70,10 @@ function Reward({ card, k }: { card: Card; k: number }) {
 
 let lastOpen = { mode: "", at: 0 };
 
+/** Narrowest the status bar may get: two 44px slots, padding and room for "Match the Number". */
+const BAR_MIN_W = 260;
+
+
 function Spot({ on, style, children }: { on: boolean; style?: React.CSSProperties; children: React.ReactNode }) {
   return <DemoSpotlight active={on} style={style}>{children}</DemoSpotlight>;
 }
@@ -80,6 +86,9 @@ export default function DailyDemo({ mode, onStart, onClose }: DailyDemoProps) {
   const board = useRef<HTMLDivElement>(null);
   const [boardWidth, setBoardWidth] = useState(240);
   const finished = useRef(false);
+  // Sideways phones get two columns (board left, words right); short phones get a tighter stack.
+  const landscape = useMedia(LANDSCAPE_SHORT_QUERY);
+  const short = useMedia(SHORT_QUERY);
   const current = DAILY_DEMO_STEPS[step];
   const changeStep = (next: number) => setStep(Math.max(0, Math.min(DAILY_DEMO_STEPS.length - 1, next)));
   const dismiss = () => {
@@ -108,7 +117,7 @@ export default function DailyDemo({ mode, onStart, onClose }: DailyDemoProps) {
     observer.observe(element);
     resize();
     return () => observer.disconnect();
-  }, []);
+  }, [landscape, short]);
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -229,22 +238,27 @@ export default function DailyDemo({ mode, onStart, onClose }: DailyDemoProps) {
 
   return <div ref={root} role="dialog" aria-modal="true" aria-label="How to Play Whoop! Whoop! Daily" data-testid="daily-demo" onKeyDown={onKeyDown}
     style={{ position: "fixed", inset: 0, height: "var(--ww-vh)", zIndex: 1000, background: COLORS.panel, color: COLORS.ink, padding: SPACE[6], paddingBottom: `calc(${SPACE[6]}px + env(safe-area-inset-bottom))`, boxSizing: "border-box", overflowY: "auto", display: "flex", justifyContent: "center" }}>
-    <div style={{ width: "100%", maxWidth: 420, minHeight: 0, display: "flex", flexDirection: "column", gap: SPACE[4] }}>
+    <div style={{ width: "100%", maxWidth: landscape ? 760 : 420, minHeight: 0, display: "flex", flexDirection: "column", gap: short ? SPACE[3] : SPACE[4] }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flex: "none", gap: SPACE[8] }}>
         <div aria-label={`Step ${step + 1} of ${DAILY_DEMO_STEPS.length}`} style={{ display: "flex", gap: SPACE[4] }}>
           {DAILY_DEMO_STEPS.map((_, i) => <span key={i} aria-hidden="true" style={{ width: SPACE[3] * 1.5, height: SPACE[3] * 1.5, borderRadius: "50%", border: BORDER.standard, background: i <= step ? COLORS.ink : "transparent" }} />)}
         </div>
         <CloseButton label="Skip" ariaLabel={mode === "gate" ? "Skip how to play and continue" : "Close how to play"} onClick={dismiss} />
       </div>
+      <div style={landscape ? { flex: "1 1 auto", minHeight: 0, display: "flex", gap: SPACE[8] } : { display: "contents" }}>
+      <div style={landscape ? { flex: "1 1 0", minWidth: 0, minHeight: 0, display: "flex", flexDirection: "column", gap: SPACE[3] } : { display: "contents" }}>
       {/* The live board's status bar: round caption, readout, miss dots, Peek. */}
-      <div style={{ flex: "none", width: boardWidth, maxWidth: "100%", alignSelf: "center" }}>
+      <div style={{ flex: "none", width: Math.max(boardWidth, BAR_MIN_W), maxWidth: "100%", alignSelf: "center" }}>
         <DailyStatusBar
           control={null}
           fitTitle={false}
           caption={<>Round {step === 2 && scene.roll ? scene.roll : 1} of {DAILY_ROUNDS}</>}
           title={
-            <Spot on={lit("readout") || lit("board") && step === 1}>
-              <div data-testid="daily-demo-readout" style={{ ...textStyle("title", false), lineHeight: 1.1, color: COLORS.ink, fontVariantNumeric: "tabular-nums", minHeight: "1.1em", whiteSpace: "nowrap" }}>{readout}</div>
+            <Spot on={lit("readout") || lit("board") && step === 1} style={{ width: "100%" }}>
+              <div data-testid="daily-demo-readout" style={{ ...textStyle("title", false), lineHeight: 1.1, color: COLORS.ink, fontVariantNumeric: "tabular-nums", minHeight: "1.1em", whiteSpace: "nowrap", textAlign: "center" }}>
+                {/* Shrinks to fit so a long rule never runs under the Peek square. */}
+                <AutoFitText minScale={0.5}>{readout}</AutoFitText>
+              </div>
             </Spot>
           }
           misses={
@@ -259,7 +273,7 @@ export default function DailyDemo({ mode, onStart, onClose }: DailyDemoProps) {
           }
         />
       </div>
-      <DemoSpotlight active={lit("board") || lit("misses")} instant={reduced} style={{ flex: "1 1 auto", minHeight: 190, position: "relative", marginBottom: SPACE[4] }}>
+      <DemoSpotlight active={lit("board") || lit("misses")} instant={reduced} style={{ flex: "1 1 auto", minHeight: landscape ? 0 : short ? 130 : 190, position: "relative", marginBottom: landscape ? 0 : short ? SPACE[2] : SPACE[4] }}>
         <div ref={board} style={{ position: "absolute", inset: 0, display: "grid", placeItems: "start center" }}>
         <div data-testid="daily-demo-board" aria-hidden="true" style={{ width: boardWidth, maxWidth: "100%", display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: BOARD_GAP }}>
           {DAILY_DEMO_CARDS.map((card, i) => <div key={card.id} style={{ aspectRatio: "5 / 7", position: "relative" }}>
@@ -273,8 +287,10 @@ export default function DailyDemo({ mode, onStart, onClose }: DailyDemoProps) {
         </div>
         </div>
       </DemoSpotlight>
+      </div>
+      <div style={landscape ? { flex: "1 1 0", minWidth: 0, display: "flex", flexDirection: "column", justifyContent: "center", gap: SPACE[4] } : { display: "contents" }}>
       {!reduced && <DailyRoundIntro active={scene.rolling} roundIndex={scene.roll || 1} attribute={scene.rule ?? "SHAPE"} faceIndex={0} tumbleSeed={scene.roll} />}
-      <div key={step} className={reduced ? undefined : "ww-ui-enter"} role="status" aria-live="polite" aria-atomic="true" style={{ ...panelStyle("surface", 10), flex: "0 0 164px", minHeight: 164, display: "flex", flexDirection: "column", justifyContent: "center", textAlign: "center", animationDuration: `${UI_ENTER_MS}ms` }}>
+      <div key={step} className={reduced ? undefined : "ww-ui-enter"} role="status" aria-live="polite" aria-atomic="true" style={{ ...panelStyle("surface", 10), flex: landscape ? "0 0 auto" : short ? "0 0 auto" : "0 0 164px", minHeight: landscape ? 0 : short ? 120 : 164, padding: short ? `${SPACE[4]}px ${SPACE[6]}px` : undefined, display: "flex", flexDirection: "column", justifyContent: "center", textAlign: "center", animationDuration: `${UI_ENTER_MS}ms` }}>
         <h2 style={{ ...textStyle("subhead", true), fontSize: FONT_SIZE.xl, letterSpacing: 0, margin: `0 0 ${SPACE[2]}px` }}>{current.title}</h2>
         <p style={{ ...textStyle("body", true), margin: 0 }}>{current.body}</p>
       </div>
@@ -283,6 +299,8 @@ export default function DailyDemo({ mode, onStart, onClose }: DailyDemoProps) {
         <Button data-demo-next className="ww-press" onClick={step === DAILY_DEMO_STEPS.length - 1 ? finish : () => changeStep(step + 1)} style={{ ...buttonStyle("primary", "md", { mobile: true }), flex: step === DAILY_DEMO_STEPS.length - 1 ? 2 : 1 }}>
           {step === DAILY_DEMO_STEPS.length - 1 ? `Start Daily #${getDailyNumber()}` : "Next"}<ChevronRight aria-hidden="true" />
         </Button>
+      </div>
+      </div>
       </div>
     </div>
   </div>;

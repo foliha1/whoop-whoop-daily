@@ -27,6 +27,7 @@ import { createPortal } from "react-dom";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { usePortalHost } from "@/hooks/usePortalHost";
 import { useDismiss } from "@/hooks/useDismiss";
+import { useMedia, LANDSCAPE_SHORT_QUERY, SHORT_QUERY } from "@/hooks/useMedia";
 import { useIsMobile } from "@/hooks/use-mobile";
 import GameCard from "@/components/GameCard";
 import RollHeroOverlay, { TUMBLE_MS } from "@/components/RollHeroOverlay";
@@ -665,6 +666,9 @@ const ClassicDemo: React.FC<ClassicDemoProps> = ({
   }, []);
 
   // ON skips the welcome title card and opens on the first scripted step.
+  // Launch ON: sideways phones get two columns, short phones a tighter stack, so nothing hides below the fold.
+  const landscape = useMedia(LANDSCAPE_SHORT_QUERY) && umbrellaOn();
+  const short = useMedia(SHORT_QUERY) && umbrellaOn();
   const [welcome, setWelcome] = useState(() => !umbrellaOn());
   const [step, setStep] = useState(0);
   const [scene, setScene] = useState<Scene>(() => enterScene(0));
@@ -1102,7 +1106,7 @@ const ClassicDemo: React.FC<ClassicDemoProps> = ({
       <div
         style={{
           width: "100%",
-          maxWidth: 420,
+          maxWidth: landscape ? 760 : 420,
           display: "flex",
           flexDirection: "column",
           gap: SPACE[2],
@@ -1155,6 +1159,8 @@ const ClassicDemo: React.FC<ClassicDemoProps> = ({
           />
         </div>
 
+        <div style={landscape ? { flex: "1 1 auto", minHeight: 0, display: "flex", gap: SPACE[8] } : { display: "contents" }}>
+        <div style={landscape ? { flex: "1 1 0", minWidth: 0, minHeight: 0, display: "flex", flexDirection: "column", gap: SPACE[2] } : { display: "contents" }}>
         {/* score chips — WHOOP sits across the table from you */}
         <div
           style={{
@@ -1182,7 +1188,7 @@ const ClassicDemo: React.FC<ClassicDemoProps> = ({
           style={{
             ...panelStyle("panel", 5),
             flex: "1 1 auto",
-            minHeight: umbrella ? 190 : 0,
+            minHeight: umbrella ? (landscape ? 0 : short ? 100 : 190) : 0,
             overflow: "hidden",
           }}
         >
@@ -1215,12 +1221,15 @@ const ClassicDemo: React.FC<ClassicDemoProps> = ({
           </div>
         </DemoSpotlight>
 
+        </div>
+        <div style={landscape ? { flex: "1 1 0", minWidth: 0, minHeight: 0, display: "flex", flexDirection: "column", justifyContent: "center", gap: SPACE[2] } : { display: "contents" }}>
         {/* ON reserves separate rows for gameplay and explanation. OFF retains
             the original shared footprint and its crossfade. */}
         <div
           style={{
-            flex: umbrella ? "0 0 auto" : "0 0 176px",
-            minHeight: 176,
+            flex: landscape ? "0 1 auto" : umbrella ? "0 0 auto" : "0 0 176px",
+            ...(landscape ? { overflowY: "auto" } : {}),
+            minHeight: landscape ? 0 : short ? 120 : 176,
             position: "relative",
             ...(umbrella ? { display: "flex", flexDirection: "column", gap: SPACE[4] } : {}),
           }}
@@ -1266,7 +1275,7 @@ const ClassicDemo: React.FC<ClassicDemoProps> = ({
                 background: COLORS.surface,
                 width: "100%",
                 height: umbrella ? "auto" : "100%",
-                ...(umbrella ? { minHeight: 176, boxSizing: "border-box", visibility: copyVisible ? "visible" : "hidden" } : {}),
+                ...(umbrella ? { minHeight: landscape ? 0 : short ? 120 : 176, boxSizing: "border-box", visibility: copyVisible ? "visible" : "hidden" } : {}),
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -1358,6 +1367,8 @@ const ClassicDemo: React.FC<ClassicDemoProps> = ({
             </>
           </div>
         )}
+        </div>
+        </div>
       </div>
       )}
       {rollCommit && rollRects && (
