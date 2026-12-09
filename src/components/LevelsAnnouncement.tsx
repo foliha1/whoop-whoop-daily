@@ -66,17 +66,6 @@ const MoodChips = ({ mobile }: { mobile: boolean }) => (
   </div>
 );
 
-/** Same marker column as the launch note: the dot wears the section's colour. */
-const Section = ({ title, color, mobile, index, children }: { title: string; color: string; mobile: boolean; index: number; children: React.ReactNode }) => (
-  <li style={{ display: "block" }}><MotionReveal kind="list" index={index} style={{ display: "flex", gap: SPACE[3], alignItems: "flex-start" }}>
-    <span aria-hidden="true" style={{ ...textStyle("subhead", mobile), color, flex: "0 0 auto", width: SPACE[4], textAlign: "center" }}>•</span>
-    <div style={{ flex: "1 1 0", minWidth: 0, display: "flex", flexDirection: "column", gap: SPACE[1] }}>
-      <h3 style={{ ...textStyle("subhead", mobile), margin: 0, color }}>{title}</h3>
-      <p style={{ ...textStyle("body", mobile), margin: 0, color: COLORS.ink }}>{children}</p>
-    </div>
-  </MotionReveal></li>
-);
-
 const LevelsAnnouncement: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const mobile = useIsMobile();
   return (
@@ -93,21 +82,10 @@ const LevelsAnnouncement: React.FC<{ onClose: () => void }> = ({ onClose }) => {
       </MotionReveal>
       <MotionReveal index={1}>
         <p style={{ ...textStyle("body", mobile), margin: 0, color: COLORS.ink }}>
-          The Daily and Solo now come in three levels. Pick one before you start.
+          The Daily and Solo now come in three levels. You pick one when you start.
         </p>
       </MotionReveal>
       <MotionReveal index={2}><MoodChips mobile={mobile} /></MotionReveal>
-      <ul style={{ margin: 0, padding: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: SPACE[5] }}>
-        <Section index={0} title="Daily: How long do you need?" color={COLORS.blueText} mobile={mobile}>
-          Choose how long the cards stay face up: Relaxed 15s, Focused 10s, or Intense 5s. <strong>Intense = Bonus +0.5 per round solved.</strong>
-        </Section>
-        <Section index={1} title="Solo: Which FELIX are you up against?" color={COLORS.redText} mobile={mobile}>
-          Relaxed FELIX is here for a good time. Focused FELIX is here to win. Intense FELIX doesn't miss.
-        </Section>
-        <Section index={2} title="Your pick sticks" color={COLORS.orangeStat} mobile={mobile}>
-          We remember your last level, so next time you can jump right in. Change it any time before you start.
-        </Section>
-      </ul>
     </ReleaseAnnouncement>
   );
 };
