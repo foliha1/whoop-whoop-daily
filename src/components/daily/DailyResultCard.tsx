@@ -74,6 +74,15 @@ export const DailyResultCard: React.FC<{
     if (needsSignInToSave) setEmailCaptureOpen(true);
   }, [needsSignInToSave]);
   const [reminderChoiceRequired, setReminderChoiceRequired] = React.useState(false);
+  // Share normally lives inside the score panel. The stand-alone Share only
+  // appears if the score read is slow or failed, so it never pops in under the
+  // rounds and then jumps into the panel a moment later.
+  const [fallbackShare, setFallbackShare] = React.useState(false);
+  React.useEffect(() => {
+    if (whoop !== null) { setFallbackShare(false); return; }
+    const t = window.setTimeout(() => setFallbackShare(true), 2500);
+    return () => window.clearTimeout(t);
+  }, [whoop]);
   // Rendered once, here: shown in the share modal and handed to the share sheet.
   // The card defaults to whatever theme the app is in; the modal's toggle is
   // per-share and never touches the app's own theme.
@@ -379,7 +388,7 @@ export const DailyResultCard: React.FC<{
 
       {/* A failed score read must never take sharing down with it. The normal
           placement remains inside the score panel whenever points resolve. */}
-      {whoop === null && (
+      {whoop === null && fallbackShare && (
         <div
           className={resultClass}
           style={{ alignSelf: "stretch", marginTop: SPACE[6], ...resultMotion("score") }}

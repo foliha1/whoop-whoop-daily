@@ -1436,6 +1436,7 @@ const MultiplayerGameView: React.FC<Props> = ({
           onPick={onSoloLevel}
           exiting={soloExiting}
           mobile={mobile}
+          onHowTo={() => setShowHowTo(true)}
         />
       ) : null}
       {rollInCardArea || (rollLaunched && !heroActive) || watchRoll ? (

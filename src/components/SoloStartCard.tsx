@@ -30,7 +30,9 @@ const SoloStartCard: React.FC<{
   mobile?: boolean;
   /** Short screens: smaller portrait, tighter spacing. */
   compact?: boolean;
-}> = ({ level, onPick, exiting = false, mobile = false, compact = false }) => {
+  /** Small "How to Play" link under the levels (the tutorial no longer gates Solo). */
+  onHowTo?: () => void;
+}> = ({ level, onPick, exiting = false, mobile = false, compact = false, onHowTo }) => {
   // FELIX takes whatever height is left once the title and mood rows fit, so the
   // whole card stays inside the card area with top/bottom padding equal to the
   // sides. He shrinks on short screens and caps out on tall ones.
@@ -124,6 +126,28 @@ const SoloStartCard: React.FC<{
             />
           ))}
         </div>
+
+        {onHowTo ? (
+          <button
+            type="button"
+            data-testid="solo-start-howto"
+            disabled={exiting}
+            onClick={onHowTo}
+            className="ww-press"
+            style={{
+              ...textStyle("control", mobile),
+              alignSelf: "center",
+              background: "transparent",
+              border: "none",
+              padding: SPACE[2],
+              color: COLORS.ink,
+              textDecoration: "underline",
+              cursor: "pointer",
+            }}
+          >
+            How to Play
+          </button>
+        ) : null}
 
       </div>
   </div>

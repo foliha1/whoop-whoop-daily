@@ -755,8 +755,9 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
 
   const handlePlaySolo = useCallback(() => {
     if (busy) return;
-    gateOr(startSoloFlow);
-  }, [busy, gateOr, startSoloFlow]);
+    // Solo opens straight on FELIX's level card; How to Play is a link there.
+    startSoloFlow();
+  }, [busy, startSoloFlow]);
 
   const openHowToReference = useCallback(() => {
     if (umbrellaOn()) setHowToChooser(true);

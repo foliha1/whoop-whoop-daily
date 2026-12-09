@@ -254,6 +254,20 @@ const DailyPage: React.FC = () => {
     };
   }, [puzzleNumber, state.roundIndex, state.roundsSolved, state.totalMisses]);
 
+  // Reloading or closing mid-run ends today's one attempt (see dailyForfeit.ts).
+  // Browsers that honour it ask first, so an accidental swipe or refresh on
+  // desktop does not cost the day. Phones mostly ignore it; the Leave dialog covers them.
+  const runLive = umbrella && daily.result === null && runInProgress(state);
+  useEffect(() => {
+    if (!runLive) return;
+    const warn = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [runLive]);
+
   // --- correct-match ghost layer ---------------------------------------
   // The engine empties the solved slots the instant the claim resolves, so the
   // reward is played by copies pinned over the slots the pair just left. The

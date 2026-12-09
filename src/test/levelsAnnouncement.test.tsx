@@ -14,15 +14,14 @@ const mount = (onClose = () => {}) => render(
 );
 
 describe("levels announcement", () => {
-  it("explains the Daily times, the Intense bonus and the three FELIXes", async () => {
+  it("is short: a headline, one line and the three level chips", async () => {
     mount();
     const dialog = await screen.findByRole("dialog", { name: LEVELS_NOTE_HEADLINE });
     const text = dialog.textContent ?? "";
-    expect(text).toContain("Relaxed 15s, Focused 10s, or Intense 5s");
-    expect(text).toContain("Intense = Bonus +0.5 per round solved.");
-    expect(text).toContain("Intense FELIX doesn't miss.");
-    expect(within(dialog).getByRole("heading", { name: "Daily: How long do you need?" })).toBeInTheDocument();
-    expect(within(dialog).getByRole("heading", { name: "Solo: Which FELIX are you up against?" })).toBeInTheDocument();
+    expect(text).toContain("three levels");
+    expect(text).toContain("Relaxed");
+    expect(text).toContain("Intense");
+    expect(within(dialog).queryAllByRole("heading", { level: 3 })).toHaveLength(0);
   });
 
   it("is remembered as seen once closed", async () => {
