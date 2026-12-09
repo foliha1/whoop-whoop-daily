@@ -185,7 +185,7 @@ const usePhase = (steps: readonly number[], running: boolean): number => {
 const useImagesReady = (srcs: readonly string[]): boolean => {
   const [ready, setReady] = useState(false);
   useSkin();
-  const key = JSON.stringify(srcs.map(skinArt));
+  const key = JSON.stringify(srcs.map((url) => skinArt(url)));
   useEffect(() => {
     let cancelled = false;
     Promise.all(
