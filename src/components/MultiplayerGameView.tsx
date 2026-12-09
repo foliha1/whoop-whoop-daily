@@ -1474,7 +1474,7 @@ const MultiplayerGameView: React.FC<Props> = ({
               background: PANEL, borderRadius: 999, padding: "4px 12px",
               color: COLORS.inkMuted, userSelect: "none", pointerEvents: "none",
             }}>
-              tap or flick it
+              {tr("tap or flick it")}
             </div>
           </div>
           ) : null}

@@ -8,6 +8,7 @@ import { badgeCriteria, badgeName } from "@/lib/badgeCatalog";
 import type { EarnedBadge, PointsTier } from "@/lib/whoopPoints";
 import { badgeArt, formatBadgeDate } from "@/lib/whoopTiers";
 import { BORDER, COLORS, FONT_SIZE, RADIUS, SPACE, TOUCH_MIN, textStyle } from "@/lib/tokens";
+import { tr } from "@/lib/i18n";
 
 const unlockCriteria = badgeCriteria;
 
@@ -61,8 +62,8 @@ const YouBadgeShelf: React.FC<{ badges: EarnedBadge[]; mobile: boolean }> = ({ b
     <AppButton
       ref={direction < 0 ? previousArrow : nextArrow}
       type="button"
-      aria-label={direction < 0 ? "Previous badges" : "Next badges"}
-      title={direction < 0 ? "Previous badges" : "Next badges"}
+      aria-label={direction < 0 ? tr("Previous badges") : tr("Next badges")}
+      title={direction < 0 ? tr("Previous badges") : tr("Next badges")}
       onClick={() => page(direction)}
       roleStyle="utility"
       style={{
@@ -84,7 +85,7 @@ const YouBadgeShelf: React.FC<{ badges: EarnedBadge[]; mobile: boolean }> = ({ b
       <div
         ref={track}
         onScroll={measure}
-        aria-label={canPage && !mobile ? "Earned badges, use Left and Right Arrow keys to page" : "Earned badges"}
+        aria-label={canPage && !mobile ? tr("Earned badges, use Left and Right Arrow keys to page") : tr("Earned badges")}
         role="region"
         tabIndex={0}
         onKeyDown={onTrackKeyDown}
@@ -107,7 +108,7 @@ const YouBadgeShelf: React.FC<{ badges: EarnedBadge[]; mobile: boolean }> = ({ b
                  <AppButton
                    type="button"
                     roleStyle="quiet"
-                   aria-label={`View ${badgeName(badge.key)} badge details, earned ${formatBadgeDate(badge.earnedOn)}`}
+                   aria-label={tr("View {name} badge details, earned {date}", { name: badgeName(badge.key), date: formatBadgeDate(badge.earnedOn) })}
                    className="ww-you-badge-trigger"
                     hoverBackground={COLORS.badgeHover}
                     style={{ boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", width: "100%", minHeight: TOUCH_MIN, minWidth: 0, padding: SPACE[2], border: 0, borderRadius: RADIUS.sm, background: "transparent", color: COLORS.inkMuted, fontStyle: "normal", whiteSpace: "normal" }}
@@ -136,12 +137,12 @@ const YouBadgeShelf: React.FC<{ badges: EarnedBadge[]; mobile: boolean }> = ({ b
                    </span>
                    <DialogPrimitive.Description asChild>
                      <div style={{ display: "flex", flexDirection: "column", gap: SPACE[4], ...textStyle("body", mobile), color: COLORS.ink }}>
-                       {!isKeepsakeBadge(badge.key) && <span>Earned {formatBadgeDate(badge.earnedOn)}</span>}
+                       {!isKeepsakeBadge(badge.key) && <span>{tr("Earned {date}", { date: formatBadgeDate(badge.earnedOn) })}</span>}
                        <span>{unlockCriteria(badge.key)}</span>
                      </div>
                    </DialogPrimitive.Description>
                    <DialogPrimitive.Close asChild>
-                      <AppButton type="button" roleStyle="utility" aria-label="Close badge details" style={{ minHeight: TOUCH_MIN, paddingInline: SPACE[8] }}>Close</AppButton>
+                      <AppButton type="button" roleStyle="utility" aria-label={tr("Close badge details")} style={{ minHeight: TOUCH_MIN, paddingInline: SPACE[8] }}>{tr("Close")}</AppButton>
                    </DialogPrimitive.Close>
                  </DialogPrimitive.Content>
                </DialogPrimitive.Portal>

@@ -5,6 +5,14 @@ import { Helmet } from "react-helmet-async";
 import DailyFrame from "@/components/DailyFrame";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { COLORS, FONT_FAMILY_UI, FONT_WEIGHT_UI, SPACE, textStyle } from "@/lib/tokens";
+import { LANG, intlLocale, tr } from "@/lib/i18n";
+
+/** Dates are written in English in the pages; show them in the player's language. */
+function localDate(en: string): string {
+  if (LANG === "en") return en;
+  const d = new Date(en);
+  return Number.isNaN(d.getTime()) ? en : d.toLocaleDateString(intlLocale(), { day: "numeric", month: "long", year: "numeric" });
+}
 
 export const LEGAL_CONTACT = "hello@whoop-whoop.com";
 
@@ -20,7 +28,9 @@ const LegalPage: React.FC<{
   path: string;
   updated: string;
   children: React.ReactNode;
-}> = ({ title, metaTitle, metaDescription, path, updated, children }) => {
+  /** Legal text stays English; Spanish readers get a one-line note. */
+  legalEnglishOnly?: boolean;
+}> = ({ title, metaTitle, metaDescription, path, updated, children, legalEnglishOnly = false }) => {
   const mobile = useIsMobile();
   const umbrella = useUmbrella();
   const url = `https://whoop-whoop.com${path}`;
@@ -48,11 +58,14 @@ const LegalPage: React.FC<{
           }}
         >
           <header style={{ display: "flex", flexDirection: "column", gap: SPACE[3] }}>
-            <h1 style={{ ...textStyle("title", mobile), color: COLORS.ink, margin: 0 }}>{title}</h1>
+            <h1 style={{ ...textStyle("title", mobile), color: COLORS.ink, margin: 0 }}>{tr(title)}</h1>
             <p style={{ ...bodyStyle, color: COLORS.inkMuted, margin: 0, fontStyle: "italic" }}>
-              Last updated {updated}
+              {tr("Last updated {date}", { date: localDate(updated) })}
             </p>
           </header>
+          {LANG === "es" && legalEnglishOnly ? (
+            <p data-testid="legal-english-only" style={{ ...bodyStyle, color: COLORS.inkMuted, margin: 0 }}>Este texto legal solo está disponible en inglés.</p>
+          ) : null}
           {children}
         </article>
       </DailyFrame>

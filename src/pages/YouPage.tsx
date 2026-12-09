@@ -31,11 +31,11 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { StatInfoTile } from "@/components/StatInfo";
 import PlayStatsBlock from "@/components/PlayStatsBlock";
 import { PLAY_MODES, PLAY_MODE_BUTTON } from "@/lib/playModeTheme";
-import { tr } from "@/lib/i18n";
+import { tr, trn } from "@/lib/i18n";
 
 const EARN_ROWS = [
   { label: "Played", value: "+1" },
-  { label: "Round Solved on First Try", value: `+1 to +${POINT_FIRST_TRY_MAX}` },
+  { label: "Round Solved on First Try", value: tr("+1 to +{n}", { n: POINT_FIRST_TRY_MAX }) },
   { label: "No Peek", value: "+1" },
   { label: "Best Possible Day", value: `+${MAX_POINTS_PER_GAME}` },
 ] as const;
@@ -107,25 +107,25 @@ const YouPage: React.FC = () => {
           <MotionReveal index={0} style={{ justifySelf: "start" }}>
             {umbrella ? <span aria-hidden="true" /> : (
             <Link to={umbrella ? "/daily" : "/"} state={backToResults ? { wwOpenResult: true } : undefined} className="ww-press" style={buttonStyle("ink", "md", { mobile })}>
-              <ChevronLeft size={SPACE[8]} strokeWidth={2} aria-hidden="true" />Back
+              <ChevronLeft size={SPACE[8]} strokeWidth={2} aria-hidden="true" />{tr("Back")}
             </Link>
             )}
           </MotionReveal>
           <MotionReveal index={1}>
-            <h1 style={{ ...textStyle("title", mobile), color: COLORS.ink, textAlign: "center", margin: 0 }}>Your Stats</h1>
+            <h1 style={{ ...textStyle("title", mobile), color: COLORS.ink, textAlign: "center", margin: 0 }}>{tr("Your Stats")}</h1>
           </MotionReveal>
           <span aria-hidden="true" />
         </div>
 
         {umbrella && <MotionReveal index={2} style={section}><DisplayNameEditor mobile={mobile} /></MotionReveal>}
         <Tabs value={umbrella ? activeTab : "daily"} onValueChange={setActiveTab} style={{ width: "100%", minWidth: 0 }}>
-          {umbrella && <TabsList aria-label="Play statistics" style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", width: "100%", height: "auto", padding: SPACE[2], gap: SPACE[2], background: COLORS.panel, border: BORDER.heavy, borderRadius: RADIUS.md, marginBottom: SPACE[12] }}>
-            {PLAY_MODES.map((mode) => <TabsTrigger key={mode} value={mode} className="ww-press ww-stats-tab" style={{ ...buttonStyle(activeTab === mode ? PLAY_MODE_BUTTON[mode] : "quiet", "md", { mobile }), minWidth: 0, padding: `0 ${SPACE[4]}px`, gap: SPACE[2] }}>{activeTab === mode && <Check size={SPACE[8]} strokeWidth={2.5} aria-hidden="true" />}{mode === "daily" ? "Daily" : mode === "solo" ? "Solo" : "Together"}</TabsTrigger>)}
+          {umbrella && <TabsList aria-label={tr("Play statistics")} style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", width: "100%", height: "auto", padding: SPACE[2], gap: SPACE[2], background: COLORS.panel, border: BORDER.heavy, borderRadius: RADIUS.md, marginBottom: SPACE[12] }}>
+            {PLAY_MODES.map((mode) => <TabsTrigger key={mode} value={mode} className="ww-press ww-stats-tab" style={{ ...buttonStyle(activeTab === mode ? PLAY_MODE_BUTTON[mode] : "quiet", "md", { mobile }), minWidth: 0, padding: `0 ${SPACE[4]}px`, gap: SPACE[2] }}>{activeTab === mode && <Check size={SPACE[8]} strokeWidth={2.5} aria-hidden="true" />}{mode === "daily" ? tr("Daily") : mode === "solo" ? tr("Solo") : tr("Together")}</TabsTrigger>)}
           </TabsList>}
           <TabsContent value="daily" style={{ marginTop: 0, display: umbrella && activeTab !== "daily" ? "none" : undefined }}>
         {loading ? <CardFlipLoader label={tr("Loading Your Stats")} /> : points === null ? (
           <p data-testid="you-score-error" style={{ ...textStyle("body", mobile), color: COLORS.inkMuted, margin: 0 }}>
-            {SCORE_LABEL} could not be loaded. Try again in a moment.
+            {tr("{label} could not be loaded. Try again in a moment.", { label: SCORE_LABEL })}
           </p>
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: SPACE[20] }}>
@@ -140,7 +140,7 @@ const YouPage: React.FC = () => {
                   const tileStyle: React.CSSProperties = { ...creamTile, borderColor: umbrella ? COLORS.ink : legacyColor, padding: SPACE[6], display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center", gap: SPACE[4], textAlign: "center" };
                   const body = <>
                     <span style={{ ...textStyle("display", mobile), color: umbrella ? COLORS.ink : legacyColor }}>{value}</span>
-                    <span style={{ ...textStyle("label", mobile), color: COLORS.inkMuted, overflowWrap: "anywhere" }}>{label}</span>
+                    <span style={{ ...textStyle("label", mobile), color: COLORS.inkMuted, overflowWrap: "anywhere" }}>{tr(label)}</span>
                   </>;
                   return umbrella ? <StatInfoTile key={label} label={label} mobile={mobile} style={tileStyle}>{body}</StatInfoTile> : <div key={label} style={tileStyle}>{body}</div>;
                 }
@@ -150,7 +150,7 @@ const YouPage: React.FC = () => {
 
             <MotionReveal index={3} style={section}>
               <div style={{ display: "flex", justifyContent: "space-between", gap: SPACE[4] }}>
-                {sectionLabel("Tiers", mobile)}{sectionLabel("Points", mobile)}
+                {sectionLabel(tr("Tiers"), mobile)}{sectionLabel(tr("Points"), mobile)}
               </div>
               <div data-testid="you-ladder" style={{ ...tile, padding: SPACE[4] }}>
                 {TIER_LADDER.map((row, i) => {
@@ -183,12 +183,12 @@ const YouPage: React.FC = () => {
                     <div data-testid="you-tier-share-placeholder" aria-hidden="true" style={{ ...creamTile, minHeight: 72, padding: SPACE[8] }} />
                   ) : currentShare ? (
                     <div data-testid="you-tier-share" style={{ ...creamTile, padding: SPACE[8], ...textStyle("caption", mobile), color: COLORS.inkMuted }}>
-                      {Math.round(currentShare.share * 100)}% of players are in the {tierName(points.tier)} Tier
+                      {tr("{pct}% of players are in the {tier} Tier", { pct: Math.round(currentShare.share * 100), tier: tierName(points.tier) })}
                     </div>
                   ) : nextTier && points.pointsToNextTier !== null ? <span aria-hidden="true" /> : null}
                   {nextTier && points.pointsToNextTier !== null && (
                     <div data-testid="you-next-tier" style={{ ...creamTile, padding: SPACE[8], ...textStyle("caption", mobile), color: COLORS.inkMuted }}>
-                      {formatPoints(points.pointsToNextTier)} {points.pointsToNextTier === 1 ? "point" : "points"} to {nextTier.name} Tier
+                      {trn(points.pointsToNextTier, "{n} point to {tier} Tier", "{n} points to {tier} Tier", { n: formatPoints(points.pointsToNextTier), tier: nextTier.name })}
                     </div>
                   )}
                 </div>
@@ -196,7 +196,7 @@ const YouPage: React.FC = () => {
             </MotionReveal>
 
             <MotionReveal index={5} style={section}>
-              {sectionLabel("How You Earn Daily Points", mobile)}
+              {sectionLabel(tr("How You Earn Daily Points"), mobile)}
               <div data-testid="you-earning" style={{ ...creamTile, overflow: "hidden" }}>
                 {EARN_ROWS.map((row, i) => (
                   <MotionReveal kind="list" index={i} key={row.label}>
@@ -207,20 +207,20 @@ const YouPage: React.FC = () => {
                       color: i === EARN_ROWS.length - 1 ? COLORS.surface : COLORS.ink,
                       borderTop: i > 0 && i < EARN_ROWS.length - 1 ? `1px solid ${COLORS.inkMuted}` : undefined,
                     }}>
-                      <span style={{ ...textStyle("control", mobile), color: "inherit" }}>{row.label}</span>
+                      <span style={{ ...textStyle("control", mobile), color: "inherit" }}>{tr(row.label)}</span>
                       <span style={{ ...textStyle("caption", mobile), color: "inherit", whiteSpace: "nowrap" }}>{row.value}</span>
                     </div>
                   </MotionReveal>
                 ))}
               </div>
               <p style={{ ...textStyle("caption", mobile), color: COLORS.inkMuted, margin: 0 }}>
-                *After {GRACE_DAYS} days away, you lose {DECAY_PER_DAY} points per day from your total score. Your first {DECAY_PROTECTED_POINTS} points never fade.
+                {tr("*After {days} days away, you lose {n} points per day from your total score. Your first {base} points never fade.", { days: GRACE_DAYS, n: DECAY_PER_DAY, base: DECAY_PROTECTED_POINTS })}
               </p>
             </MotionReveal>
 
             <MotionReveal index={6} style={{ ...section, gap: SPACE[4] }}>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: SPACE[4], minWidth: 0 }}>
-                {sectionLabel("Your Badges", mobile)}
+                {sectionLabel(tr("Your Badges"), mobile)}
                 <AllBadgesDialog earned={displayedBadges} mobile={mobile} />
               </div>
               {displayedBadges.length > 0 && <YouBadgeShelf badges={displayedBadges} mobile={mobile} />}

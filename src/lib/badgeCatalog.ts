@@ -12,25 +12,26 @@ import {
 import { SKILL_BADGE_KEYS, skillBadge } from "@/lib/skillBadges";
 import { POINTS_TIER_FLOORS, type PointsTier } from "@/lib/whoopPoints";
 import { TIER_LADDER, tierName } from "@/lib/whoopTiers";
+import { tr } from "@/lib/i18n";
 
 export function badgeName(key: string): string {
-  if (isKeepsakeBadge(key)) return KEEPSAKE_NAME;
+  if (isKeepsakeBadge(key)) return tr(KEEPSAKE_NAME);
   const days = streakDays(key);
   if (days !== null) return streakBadgeName(days);
   const skill = skillBadge(key);
-  if (skill) return skill.name;
+  if (skill) return tr(skill.name);
   return tierName(key as PointsTier) || key;
 }
 
 export function badgeCriteria(key: string): string {
-  if (isKeepsakeBadge(key)) return KEEPSAKE_CRITERIA;
+  if (isKeepsakeBadge(key)) return tr(KEEPSAKE_CRITERIA);
   const days = streakDays(key);
   if (days !== null) return streakBadgeCriteria(days);
   const skill = skillBadge(key);
-  if (skill) return skill.criteria;
+  if (skill) return tr(skill.criteria);
   const tier = POINTS_TIER_FLOORS.find((row) => row.tier === key);
-  if (!tier) return "Earned through Daily play.";
-  return tier.floor === 0 ? "Play your first Daily game." : `Reach ${tier.floor} total points.`;
+  if (!tier) return tr("Earned through Daily play.");
+  return tier.floor === 0 ? tr("Play your first Daily game.") : tr("Reach {n} total points.", { n: tier.floor });
 }
 
 export interface BadgeGroup {
@@ -44,10 +45,10 @@ export interface BadgeGroup {
  */
 export function badgeGroups(hasKeepsake: boolean): BadgeGroup[] {
   const groups: BadgeGroup[] = [
-    { title: "Score Tiers", keys: TIER_LADDER.map((row) => row.tier) },
-    { title: "Skill", keys: [...SKILL_BADGE_KEYS] },
-    { title: "Streaks", keys: STREAK_MILESTONES.map((days) => streakBadgeKey(days)) },
+    { title: tr("Score Tiers"), keys: TIER_LADDER.map((row) => row.tier) },
+    { title: tr("Skill"), keys: [...SKILL_BADGE_KEYS] },
+    { title: tr("Streaks"), keys: STREAK_MILESTONES.map((days) => streakBadgeKey(days)) },
   ];
-  if (hasKeepsake) groups.push({ title: "Keepsakes", keys: [KEEPSAKE_KEY] });
+  if (hasKeepsake) groups.push({ title: tr("Keepsakes"), keys: [KEEPSAKE_KEY] });
   return groups;
 }

@@ -11,6 +11,7 @@ const UPDATED = "5 November 2026";
 const PrivacyPage: React.FC = () => (
   <LegalPage
     title="Privacy"
+    legalEnglishOnly
     metaTitle="Privacy Policy — Whoop! Whoop! Daily and Together"
     metaDescription="What Whoop! Whoop! Daily and Together collect: an email only if you give it, a random visitor ID, your Together display name, and anonymous gameplay events. No ads, no cross-site tracking."
     path="/privacy"

@@ -14,6 +14,7 @@
 // ============================================================================
 
 import type { EarnedBadge } from "@/lib/whoopPoints";
+import { tr } from "@/lib/i18n";
 
 export const STREAK_MILESTONES = [3, 7, 14, 30, 50, 100, 200, 365] as const;
 export type StreakMilestone = (typeof STREAK_MILESTONES)[number];
@@ -36,11 +37,11 @@ export function isStreakBadge(key: string): boolean {
 }
 
 export function streakBadgeName(days: StreakMilestone): string {
-  return `${days}-Day Streak`;
+  return tr("{n}-Day Streak", { n: days });
 }
 
 export function streakBadgeCriteria(days: StreakMilestone): string {
-  return `Play the Daily ${days} days in a row.`;
+  return tr("Play the Daily {n} days in a row.", { n: days });
 }
 
 export interface StreakHistoryRow {

@@ -10,7 +10,7 @@ function sourceFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
     const p = join(dir, name);
     if (statSync(p).isDirectory()) return name === "test" ? [] : sourceFiles(p);
-    return /\.(ts|tsx)$/.test(name) && name !== "i18n.ts" ? [p] : [];
+    return /\.(ts|tsx)$/.test(name) && name !== "i18n.ts" && name !== "i18nRich.tsx" ? [p] : [];
   });
 }
 
@@ -19,7 +19,7 @@ function literalKeys(): string[] {
   const keys = new Set<string>();
   for (const file of sourceFiles(SRC)) {
     const text = readFileSync(file, "utf8");
-    for (const m of text.matchAll(/\btr\(\s*("(?:[^"\\]|\\.)*")/g)) keys.add(JSON.parse(m[1]));
+    for (const m of text.matchAll(/\btr(?:Rich)?\(\s*("(?:[^"\\]|\\.)*")/g)) keys.add(JSON.parse(m[1]));
     for (const m of text.matchAll(/\btrn\([^,]+,\s*("(?:[^"\\]|\\.)*"),\s*("(?:[^"\\]|\\.)*")/g)) {
       keys.add(JSON.parse(m[1]));
       keys.add(JSON.parse(m[2]));

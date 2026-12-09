@@ -9,6 +9,7 @@ import { isKeepsakeBadge } from "@/lib/daily100";
 import type { EarnedBadge } from "@/lib/whoopPoints";
 import { badgeArt, formatBadgeDate } from "@/lib/whoopTiers";
 import { BORDER, COLORS, FONT_SIZE, RADIUS, SPACE, TOUCH_MIN, textStyle } from "@/lib/tokens";
+import { tr } from "@/lib/i18n";
 
 /**
  * Every badge in one simple grid. Earned badges show their art and date; locked
@@ -43,7 +44,7 @@ const AllBadgesDialog: React.FC<{ earned: EarnedBadge[]; mobile: boolean }> = ({
             textUnderlineOffset: SPACE[1],
           }}
         >
-          See All Badges
+          {tr("See All Badges")}
           <span aria-hidden="true" style={{ position: "absolute", inset: `-${SPACE[3]}px 0` }} />
         </AppButton>
       </DialogPrimitive.Trigger>
@@ -84,16 +85,16 @@ const AllBadgesDialog: React.FC<{ earned: EarnedBadge[]; mobile: boolean }> = ({
               background: COLORS.surface,
             }}
           >
-            <DialogPrimitive.Title style={{ ...textStyle("title", mobile), margin: 0 }}>All Badges</DialogPrimitive.Title>
+            <DialogPrimitive.Title style={{ ...textStyle("title", mobile), margin: 0 }}>{tr("All Badges")}</DialogPrimitive.Title>
             <DialogPrimitive.Description style={{ ...textStyle("caption", mobile), color: COLORS.inkMuted, margin: 0 }}>
-              {count} of {total} earned
+              {tr("{n} of {total} earned", { n: count, total })}
             </DialogPrimitive.Description>
             <DialogPrimitive.Close asChild>
               <AppButton
                 type="button"
                 roleStyle="quiet"
-                aria-label="Close all badges"
-                title="Close all badges"
+                aria-label={tr("Close all badges")}
+                title={tr("Close all badges")}
                 hoverBackground={COLORS.panelMuted}
                 style={{
                   position: "absolute",
@@ -192,9 +193,9 @@ const AllBadgesDialog: React.FC<{ earned: EarnedBadge[]; mobile: boolean }> = ({
                         </span>
                         <span style={{ ...textStyle("control", mobile), color: COLORS.ink }}>{badgeName(key)}</span>
                         <span style={{ ...textStyle("caption", mobile), color: COLORS.inkMuted }}>
-                          {got ? `Earned ${formatBadgeDate(date as string)}` : badgeCriteria(key)}
+                          {got ? tr("Earned {date}", { date: formatBadgeDate(date as string) }) : badgeCriteria(key)}
                         </span>
-                        {!got && <span className="sr-only">Locked</span>}
+                        {!got && <span className="sr-only">{tr("Locked")}</span>}
                       </li>
                     );
                   })}

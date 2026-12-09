@@ -2,6 +2,7 @@
 import React from "react";
 import { createPortal } from "react-dom";
 import { COLORS, CONTROL_H, SPACE, buttonStyle, panelStyle, textStyle } from "@/lib/tokens";
+import { tr } from "@/lib/i18n";
 
 const HowToChooser: React.FC<{
   onDaily: () => void;
@@ -30,17 +31,17 @@ const HowToChooser: React.FC<{
     >
       <div className="ww-ui-modal-panel" style={{ ...panelStyle("surface", 8), width: "100%", maxWidth: 340, display: "flex", flexDirection: "column", gap: SPACE[8] }}>
         <div id="howto-chooser-title" style={{ ...textStyle("title"), color: COLORS.ink, textAlign: "center" }}>
-          How to Play
+          {tr("How to Play")}
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: SPACE[5] }}>
           <button type="button" autoFocus data-testid="howto-daily" onClick={onDaily} className="ww-press" style={{ ...buttonStyle("primary", "lg"), ...btn, width: "100%" }}>
-            Daily
+            {tr("Daily")}
           </button>
           <button type="button" data-testid="howto-classic" onClick={onClassic} className="ww-press" style={{ ...buttonStyle("secondary", "lg"), ...btn, width: "100%" }}>
-            Solo &amp; Together
+            {tr("Solo & Together")}
           </button>
           <button type="button" onClick={onClose} className="ww-press" style={{ ...buttonStyle("quiet", "md"), width: "100%" }}>
-            Close
+            {tr("Close")}
           </button>
         </div>
       </div>

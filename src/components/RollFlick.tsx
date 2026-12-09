@@ -178,9 +178,11 @@ export const RollFlick: React.FC<{
 export const DieLetters: React.FC<{ size: number; top?: string; bottom?: string }> = ({
   size, top = tr("Your"), bottom = tr("Roll!"),
 }) => {
-  // Long names step the type down so they stay on one line.
+  // Long names step the type down so they stay on one line. An empty bottom
+  // line (Spanish "¡Te toca!") sets the whole label on one line.
   const longest = Math.max(top.length, bottom.length, 5);
-  const fit = Math.min(1, 7 / longest);
+  // One line has the height of two to spare, so it may run a little longer.
+  const fit = Math.min(1, (bottom ? 7 : 9) / longest);
   return (
     <span style={{
       display: "flex", flexDirection: "column", alignItems: "center",
@@ -190,7 +192,7 @@ export const DieLetters: React.FC<{ size: number; top?: string; bottom?: string 
       userSelect: "none", pointerEvents: "none",
     }}>
       <span>{top}</span>
-      <span>{bottom}</span>
+      {bottom ? <span>{bottom}</span> : null}
     </span>
   );
 };
