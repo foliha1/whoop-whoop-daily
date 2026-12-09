@@ -16,6 +16,8 @@ import { AppButton } from "@/components/ui/AppButton";
 import CardWaterfall from "@/components/CardWaterfall";
 import { trackEvent } from "@/lib/analytics";
 import FelixSignature from "@/components/FelixSignature";
+import PreorderCardsPhoto from "@/components/PreorderCardsPhoto";
+import { loadPreorderPrice, money, PREORDER_FALLBACK_PRICE } from "@/lib/preorder";
 import teamPlaceholder from "@/assets/team-placeholder.jpg.asset.json";
 
 const ART = [
@@ -40,6 +42,13 @@ const SupportPage: React.FC = () => {
   const mobile = useIsMobile();
   const [cascade, setCascade] = React.useState(false);
   const { theme } = useThemeMode();
+  // Same live price as the buy page, with its fallback while it loads.
+  const [price, setPrice] = React.useState(PREORDER_FALLBACK_PRICE);
+  React.useEffect(() => {
+    let active = true;
+    void loadPreorderPrice().then((p) => { if (active) setPrice(p); }).catch(() => undefined);
+    return () => { active = false; };
+  }, []);
   // The card art sits on an off-white page in the light colour way, so it needs
   // the shared playing-card lift to separate from the background. Night mode
   // already puts off-white art on near-black, where a shadow reads as mud.
@@ -62,7 +71,7 @@ const SupportPage: React.FC = () => {
   // The story opens one notch above the system's largest heading role.
   const HEADLINE = Math.round((mobile ? TEXT.resultHero.mobileSize : TEXT.resultHero.size) * 1.2);
   const title = "About Whoop! Whoop! — A game by Felix Oliha";
-  const description = "The story behind Whoop! Whoop!: Felix Oliha, a graphic designer exploring world building through games, under Oleeha & Co.";
+  const description = "The story behind Whoop! Whoop!: Felix Oliha, a graphic designer exploring world building through games, under Oleeha & Co. The card game is out now.";
   const url = "https://whoop-whoop.com/about";
   const body: React.CSSProperties = { ...textStyle("body", mobile), color: COLORS.ink, margin: 0, letterSpacing: 0 };
   const stack: React.CSSProperties = { display: "flex", flexDirection: "column", gap: SPACE[8] };
@@ -116,8 +125,14 @@ const SupportPage: React.FC = () => {
           <ScrollReveal index={3}>
             <section style={stack} aria-labelledby="real-table-title">
               <h2 id="real-table-title" style={{ ...textStyle("hero", mobile), color: COLORS.ink, margin: 0, letterSpacing: 0 }}>Made for a real table, too.</h2>
-              <p style={body}>You can play here in your browser, but the idea reaches beyond the screen: real cards, rolling dice, and a table full of people shouting over each other.</p>
-              <p style={body}>A physical edition is part of that world. More on that when it’s ready. For now, I’m glad you’re here, playing along.</p>
+              <p style={body}>You can play here in your browser, but the idea always reached beyond the screen: real cards, a rolling die, and a table full of people shouting over each other.</p>
+              <p style={body}>Now it’s real. The Whoop! Whoop! card game is out: 48 cards and the Match Die in a canvas bag that fits in your pocket. {money(price)}, and it ships free to your door.</p>
+              <PreorderCardsPhoto maxWidth={480} style={{ margin: `${SPACE[4]}px auto` }} />
+              <div style={{ display: "flex", justifyContent: "center" }}>
+                <Link to="/preorder" data-testid="about-buy-deck" style={{ textDecoration: "none", display: "inline-flex" }}>
+                  <AppButton roleStyle="secondary" size="md">Get the card game</AppButton>
+                </Link>
+              </div>
             </section>
           </ScrollReveal>
 
