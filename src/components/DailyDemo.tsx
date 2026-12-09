@@ -2,7 +2,8 @@ import React, { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import AutoFitText from "@/components/AutoFitText";
-import { useMedia, LANDSCAPE_SHORT_QUERY, SHORT_QUERY } from "@/hooks/useMedia";
+import { tieLastWords } from "@/lib/typography";
+import { useMedia, LANDSCAPE_SHORT_QUERY, SHORT_QUERY, ROOMY_QUERY } from "@/hooks/useMedia";
 import CloseButton from "@/components/CloseButton";
 import DemoSpotlight from "@/components/DemoSpotlight";
 import GameCard from "@/components/GameCard";
@@ -89,6 +90,7 @@ export default function DailyDemo({ mode, onStart, onClose }: DailyDemoProps) {
   // Sideways phones get two columns (board left, words right); short phones get a tighter stack.
   const landscape = useMedia(LANDSCAPE_SHORT_QUERY);
   const short = useMedia(SHORT_QUERY);
+  const roomy = useMedia(ROOMY_QUERY);
   const current = DAILY_DEMO_STEPS[step];
   const changeStep = (next: number) => setStep(Math.max(0, Math.min(DAILY_DEMO_STEPS.length - 1, next)));
   const dismiss = () => {
@@ -111,13 +113,13 @@ export default function DailyDemo({ mode, onStart, onClose }: DailyDemoProps) {
     if (!element) return;
     const resize = () => {
       const rect = element.getBoundingClientRect();
-      setBoardWidth(Math.max(0, Math.min(300, rect.width, (rect.height - SPACE[4] * 2) / 1.4 + SPACE[4] * 2)));
+      setBoardWidth(Math.max(0, Math.min(roomy ? 360 : 300, rect.width, (rect.height - SPACE[4] * 2) / 1.4 + SPACE[4] * 2)));
     };
     const observer = new ResizeObserver(resize);
     observer.observe(element);
     resize();
     return () => observer.disconnect();
-  }, [landscape, short]);
+  }, [landscape, short, roomy]);
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -238,7 +240,7 @@ export default function DailyDemo({ mode, onStart, onClose }: DailyDemoProps) {
 
   return <div ref={root} role="dialog" aria-modal="true" aria-label="How to Play Whoop! Whoop! Daily" data-testid="daily-demo" onKeyDown={onKeyDown}
     style={{ position: "fixed", inset: 0, height: "var(--ww-vh)", zIndex: 1000, background: COLORS.panel, color: COLORS.ink, padding: SPACE[6], paddingBottom: `calc(${SPACE[6]}px + env(safe-area-inset-bottom))`, boxSizing: "border-box", overflowY: "auto", display: "flex", justifyContent: "center" }}>
-    <div style={{ width: "100%", maxWidth: landscape ? 760 : 420, minHeight: 0, display: "flex", flexDirection: "column", gap: short ? SPACE[3] : SPACE[4] }}>
+    <div style={{ width: "100%", maxWidth: landscape ? 760 : roomy ? 460 : 420, minHeight: 0, display: "flex", flexDirection: "column", gap: short ? SPACE[3] : SPACE[4] }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flex: "none", gap: SPACE[8] }}>
         <div aria-label={`Step ${step + 1} of ${DAILY_DEMO_STEPS.length}`} style={{ display: "flex", gap: SPACE[4] }}>
           {DAILY_DEMO_STEPS.map((_, i) => <span key={i} aria-hidden="true" style={{ width: SPACE[3] * 1.5, height: SPACE[3] * 1.5, borderRadius: "50%", border: BORDER.standard, background: i <= step ? COLORS.ink : "transparent" }} />)}
@@ -248,7 +250,7 @@ export default function DailyDemo({ mode, onStart, onClose }: DailyDemoProps) {
       <div style={landscape ? { flex: "1 1 auto", minHeight: 0, display: "flex", gap: SPACE[8] } : { display: "contents" }}>
       <div style={landscape ? { flex: "1 1 0", minWidth: 0, minHeight: 0, display: "flex", flexDirection: "column", gap: SPACE[3] } : { display: "contents" }}>
       {/* The live board's status bar: round caption, readout, miss dots, Peek. */}
-      <div style={{ flex: "none", width: Math.max(boardWidth, BAR_MIN_W), maxWidth: "100%", alignSelf: "center" }}>
+      <div style={{ flex: "none", width: roomy ? "100%" : Math.max(boardWidth, BAR_MIN_W), maxWidth: "100%", alignSelf: "center" }}>
         <DailyStatusBar
           control={null}
           fitTitle={false}
@@ -290,9 +292,9 @@ export default function DailyDemo({ mode, onStart, onClose }: DailyDemoProps) {
       </div>
       <div style={landscape ? { flex: "1 1 0", minWidth: 0, display: "flex", flexDirection: "column", justifyContent: "center", gap: SPACE[4] } : { display: "contents" }}>
       {!reduced && <DailyRoundIntro active={scene.rolling} roundIndex={scene.roll || 1} attribute={scene.rule ?? "SHAPE"} faceIndex={0} tumbleSeed={scene.roll} />}
-      <div key={step} className={reduced ? undefined : "ww-ui-enter"} role="status" aria-live="polite" aria-atomic="true" style={{ ...panelStyle("surface", 10), flex: landscape ? "0 0 auto" : short ? "0 0 auto" : "0 0 164px", minHeight: landscape ? 0 : short ? 120 : 164, padding: short ? `${SPACE[4]}px ${SPACE[6]}px` : undefined, display: "flex", flexDirection: "column", justifyContent: "center", textAlign: "center", animationDuration: `${UI_ENTER_MS}ms` }}>
-        <h2 style={{ ...textStyle("subhead", true), fontSize: FONT_SIZE.xl, letterSpacing: 0, margin: `0 0 ${SPACE[2]}px` }}>{current.title}</h2>
-        <p style={{ ...textStyle("body", true), margin: 0 }}>{current.body}</p>
+      <div key={step} className={reduced ? undefined : "ww-ui-enter"} role="status" aria-live="polite" aria-atomic="true" style={{ ...panelStyle("surface", 10), flex: landscape ? "0 0 auto" : short ? "0 0 auto" : roomy ? "0 0 196px" : "0 0 164px", minHeight: landscape ? 0 : short ? 120 : roomy ? 196 : 164, ...(short ? { padding: `${SPACE[4]}px ${SPACE[6]}px` } : roomy ? { padding: `${SPACE[12]}px ${SPACE[16]}px` } : {}), display: "flex", flexDirection: "column", justifyContent: "center", textAlign: "center", animationDuration: `${UI_ENTER_MS}ms` }}>
+        <h2 style={{ ...textStyle("subhead", true), fontSize: roomy ? FONT_SIZE["2xl"] : FONT_SIZE.xl, letterSpacing: 0, textWrap: "balance", margin: `0 0 ${roomy ? SPACE[4] : SPACE[2]}px` }}>{current.title}</h2>
+        <p style={{ ...textStyle("body", true), fontSize: roomy ? FONT_SIZE.lg : undefined, textWrap: "balance", margin: 0 }}>{tieLastWords(current.body)}</p>
       </div>
       <div style={{ display: "flex", gap: SPACE[4], flex: "none", paddingBottom: SPACE[2] }}>
         {step > 0 && <Button className="ww-press" onClick={() => changeStep(step - 1)} style={{ ...buttonStyle("neutral", "md", { mobile: true }), flex: 1 }}><ChevronLeft aria-hidden="true" />Back</Button>}
