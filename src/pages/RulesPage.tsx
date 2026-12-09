@@ -1,10 +1,11 @@
 import React from "react";
 import { Helmet } from "react-helmet-async";
-import { ArrowDown, Dices } from "lucide-react";
+import { ArrowDown } from "lucide-react";
 import DailyFrame from "@/components/DailyFrame";
 import HomeControl from "@/components/HomeControl";
 import DailyLegalFooter from "@/components/DailyLegalFooter";
 import PhysicalFullRules from "@/components/PhysicalFullRules";
+import RulesTutorial from "@/components/RulesTutorial";
 import { PhysicalRulesClosing } from "@/components/PhysicalRulesEnding";
 import { ChapterDivider, GAME_COLORS, READ_W } from "@/components/rulesLayout";
 import { ScrollReveal } from "@/components/MotionReveal";
@@ -103,8 +104,8 @@ const RulesPage: React.FC = () => {
                 </ul>
               </div>
 
-              <div style={{ position: "relative", width: "100%", aspectRatio: "16 / 9", overflow: "hidden", borderRadius: RADIUS.md, border: BORDER.heavy, background: COLORS.surface }}>
-                {RULES_VIDEO_URL ? (
+              {RULES_VIDEO_URL ? (
+                <div style={{ position: "relative", width: "100%", aspectRatio: "16 / 9", overflow: "hidden", borderRadius: RADIUS.md, border: BORDER.heavy, background: COLORS.surface }}>
                   <video
                     aria-label="How to play Whoop! Whoop!"
                     controls
@@ -113,13 +114,10 @@ const RulesPage: React.FC = () => {
                     src={RULES_VIDEO_URL}
                     style={{ display: "block", width: "100%", height: "100%", objectFit: "contain" }}
                   />
-                ) : (
-                  <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: SPACE[4], color: COLORS.ink }}>
-                    <Dices size={mobile ? 40 : 48} strokeWidth={1.5} aria-hidden="true" />
-                    <span style={{ ...textStyle("subhead", mobile), margin: 0 }}>Video coming soon</span>
-                  </div>
-                )}
-              </div>
+                </div>
+              ) : (
+                <RulesTutorial mobile={mobile} />
+              )}
 
               <nav aria-label="On this page" style={{ display: "flex", justifyContent: "center", flexWrap: "wrap", gap: `${SPACE[1]}px ${SPACE[8]}px` }}>
                 {JUMP_LINKS.map((link) => (
