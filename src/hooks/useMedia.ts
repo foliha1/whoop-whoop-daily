@@ -17,3 +17,5 @@ export function useMedia(query: string): boolean {
 export const LANDSCAPE_SHORT_QUERY = "(orientation: landscape) and (max-height: 540px)";
 /** Short phones: the demos tighten their spacing so nothing needs scrolling. */
 export const SHORT_QUERY = "(max-height: 700px)";
+/** Tablets and desktops: the demos get a wider column, larger type and roomier panels. */
+export const ROOMY_QUERY = "(min-width: 700px) and (min-height: 700px)";

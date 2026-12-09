@@ -27,7 +27,8 @@ import { createPortal } from "react-dom";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { usePortalHost } from "@/hooks/usePortalHost";
 import { useDismiss } from "@/hooks/useDismiss";
-import { useMedia, LANDSCAPE_SHORT_QUERY, SHORT_QUERY } from "@/hooks/useMedia";
+import { tieLastWords } from "@/lib/typography";
+import { useMedia, LANDSCAPE_SHORT_QUERY, SHORT_QUERY, ROOMY_QUERY } from "@/hooks/useMedia";
 import { useIsMobile } from "@/hooks/use-mobile";
 import GameCard from "@/components/GameCard";
 import RollHeroOverlay, { TUMBLE_MS } from "@/components/RollHeroOverlay";
@@ -556,13 +557,6 @@ const SCRIPT: Step[] = [
 
 const LAST = SCRIPT.length - 1;
 
-/** Keep the final phrase together so narrow screens never leave a 1–2 word widow. */
-function preventShortLastLine(copy: string): string {
-  const words = copy.split(" ");
-  if (words.length < 4) return copy;
-  return [...words.slice(0, -3), words.slice(-3).join("\u00a0")].join(" ");
-}
-
 /* ------------------------------------------------------------------ *
  * Folding the script. `enterScene(i)` is the frame a step opens on;
  * `settledScene(i)` is the frame it ends on — what reduced motion and
@@ -669,6 +663,7 @@ const ClassicDemo: React.FC<ClassicDemoProps> = ({
   // Launch ON: sideways phones get two columns, short phones a tighter stack, so nothing hides below the fold.
   const landscape = useMedia(LANDSCAPE_SHORT_QUERY) && umbrellaOn();
   const short = useMedia(SHORT_QUERY) && umbrellaOn();
+  const roomy = useMedia(ROOMY_QUERY) && umbrellaOn();
   const [welcome, setWelcome] = useState(() => !umbrellaOn());
   const [step, setStep] = useState(0);
   const [scene, setScene] = useState<Scene>(() => enterScene(0));
@@ -1106,7 +1101,7 @@ const ClassicDemo: React.FC<ClassicDemoProps> = ({
       <div
         style={{
           width: "100%",
-          maxWidth: landscape ? 760 : 420,
+          maxWidth: landscape ? 760 : roomy ? 460 : 420,
           display: "flex",
           flexDirection: "column",
           gap: SPACE[2],
@@ -1271,11 +1266,11 @@ const ClassicDemo: React.FC<ClassicDemoProps> = ({
               aria-atomic={umbrella ? true : undefined}
               aria-hidden={umbrella && !copyVisible ? true : undefined}
               style={{
-                 ...panelStyle("surface", 8),
+                 ...panelStyle("surface", roomy ? 12 : 8),
                 background: COLORS.surface,
                 width: "100%",
                 height: umbrella ? "auto" : "100%",
-                ...(umbrella ? { minHeight: landscape ? 0 : short ? 120 : 176, boxSizing: "border-box", visibility: copyVisible ? "visible" : "hidden" } : {}),
+                ...(umbrella ? { minHeight: landscape ? 0 : short ? 120 : roomy ? 196 : 176, boxSizing: "border-box", visibility: copyVisible ? "visible" : "hidden" } : {}),
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -1289,7 +1284,7 @@ const ClassicDemo: React.FC<ClassicDemoProps> = ({
                 style={{
                   ...textStyle("control", true),
                   ...(umbrellaOn() ? { fontFamily: FONT_FAMILY_UI, fontWeight: FONT_WEIGHT_UI } : {}),
-                  fontSize: FONT_SIZE.sm,
+                  fontSize: roomy ? FONT_SIZE.md : FONT_SIZE.sm,
                   // +5% over the control role's spacing — derived from the
                   // token so it can never drift from the scale.
                   lineHeight: LINE_HEIGHT.tight * 1.05,
@@ -1298,15 +1293,15 @@ const ClassicDemo: React.FC<ClassicDemoProps> = ({
                   width: "100%",
                   textAlign: "center",
                   whiteSpace: "pre-line",
-                  textWrap: "pretty",
+                  textWrap: "balance",
                   color: COLORS.ink,
                 }}
               >
                 {/* Header: Friend, hierarchy from size + tracking only. */}
-                <p style={{ ...textStyle("subhead", isMobile), fontSize: isMobile ? FONT_SIZE.xl : FONT_SIZE["2xl"], letterSpacing: 0, margin: `0 0 ${SPACE[2]}px`, textAlign: "center", color: COLORS.ink }}>
+                <p style={{ ...textStyle("subhead", isMobile), fontSize: isMobile ? FONT_SIZE.xl : FONT_SIZE["2xl"], letterSpacing: 0, textWrap: "balance", margin: `0 0 ${roomy ? SPACE[4] : SPACE[2]}px`, textAlign: "center", color: COLORS.ink }}>
                   {current.header}
                 </p>
-                <span style={{ whiteSpace: "pre-line" }}>{preventShortLastLine(current.copy)}</span>
+                <span style={{ whiteSpace: "pre-line" }}>{tieLastWords(current.copy)}</span>
                 {current.bullets && (
                   <ul
                     style={{
@@ -1327,7 +1322,7 @@ const ClassicDemo: React.FC<ClassicDemoProps> = ({
                     {current.bullets.map((item) => (
                       <li key={item} style={{ display: "flex", gap: SPACE[3] }}>
                         <span aria-hidden="true" style={{ flex: "0 0 auto", width: SPACE[2], textAlign: "center" }}>•</span>
-                        <span style={{ flex: "1 1 0", minWidth: 0, textWrap: "wrap" }}>{item}</span>
+                        <span style={{ flex: "1 1 0", minWidth: 0, textWrap: "pretty" }}>{item}</span>
                       </li>
                     ))}
                   </ul>
