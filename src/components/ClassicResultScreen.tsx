@@ -1,3 +1,4 @@
+import { LANG, tr } from "@/lib/i18n";
 import React, { useEffect, useRef, useState } from "react";
 import { umbrellaOn } from "@/lib/launch";
 import { createPortal } from "react-dom";
@@ -37,7 +38,7 @@ import {
 const STRIP_W = 354;
 const STRIP_H = 19;
 
-const HEADLINE = "Great Game!";
+const HEADLINE = tr("Great Game!");
 
 /**
  * Vertical fit: the design is specced at 874px tall. On a 520px viewport the
@@ -96,7 +97,7 @@ const FitScale: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 export type ResultEntry = { seat: number; name: string; score: number };
 
 const ordinal = (rank: number) =>
-  rank === 1 ? "1st" : rank === 2 ? "2nd" : rank === 3 ? "3rd" : `${rank}th`;
+  LANG === "es" ? `${rank}.º` : rank === 1 ? "1st" : rank === 2 ? "2nd" : rank === 3 ? "3rd" : `${rank}th`;
 
 const ClassicResultScreen: React.FC<{
   entries: ResultEntry[];
@@ -192,7 +193,7 @@ const ClassicResultScreen: React.FC<{
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Game over"
+      aria-label={tr("Game over")}
       style={{
         position: "fixed",
         inset: 0,
@@ -315,16 +316,16 @@ const ClassicResultScreen: React.FC<{
                 borderRadius: RADIUS.sm,
               }}
             >
-              <h2 style={{ fontFamily: FONT_FAMILY, fontSize: 28, lineHeight: 1.2, fontWeight: 400, color: COLORS.onBlue, margin: 0 }}>Save your wins!</h2>
+              <h2 style={{ fontFamily: FONT_FAMILY, fontSize: 28, lineHeight: 1.2, fontWeight: 400, color: COLORS.onBlue, margin: 0 }}>{tr("Save your wins!")}</h2>
               <p style={{ ...textStyle("body", mobile), color: COLORS.onBlue, margin: 0 }}>
-                Keep your wins and stats on any device. No password, just a code.
+                {tr("Keep your wins and stats on any device. No password, just a code.")}
               </p>
               <button
                 type="button"
                 onClick={() => setSignInOpen(true)}
                 style={{ ...buttonStyle("accent", "lg", { mobile, fullWidth: true }), width: "100%" }}
               >
-                Save My Wins
+                {tr("Save My Wins")}
               </button>
             </div></MotionReveal>
           )}
@@ -346,7 +347,7 @@ const ClassicResultScreen: React.FC<{
                   minHeight: 79,
                 }}
               >
-                Play Again!
+                {tr("Play Again!")}
               </button>
             ) : (
               <div
@@ -386,7 +387,7 @@ const ClassicResultScreen: React.FC<{
                     minWidth: 0,
                   }}
                 >
-                  Invite
+                  {tr("Invite")}
                 </button>
               )}
               <button
@@ -405,7 +406,7 @@ const ClassicResultScreen: React.FC<{
                   width: onInvite ? 124 : undefined,
                 }}
               >
-                Done
+                {tr("Done")}
               </button>
             </div>
           </div></MotionReveal>

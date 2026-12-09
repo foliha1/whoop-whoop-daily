@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n";
 import React, { useEffect, useState } from "react";
 import { COLORS, FONT_FAMILY, buttonStyle } from "@/lib/tokens";
 import { canPromptInstall, isIos, isStandalone, promptInstall, subscribeInstall } from "@/lib/installPrompt";
@@ -24,11 +25,11 @@ const InstallAppButton: React.FC = () => {
         }}
         style={{ ...buttonStyle("quiet", "md", { fullWidth: true }), width: "100%" }}
       >
-        Add to Home Screen
+        {tr("Add to Home Screen")}
       </button>
       {showIosHelp && !native ? (
         <p role="status" style={{ margin: 0, padding: "12px 16px", borderRadius: 8, background: COLORS.panel, fontFamily: FONT_FAMILY, fontSize: 14, lineHeight: 1.4, color: COLORS.ink, textAlign: "center" }}>
-          Tap the <strong>Share button</strong> in your browser.<br />Choose <strong>Add to Home Screen</strong>.
+          {tr("Tap the")} <strong>{tr("Share button")}</strong> {tr("in your browser.")}<br />{tr("Choose")} <strong>{tr("Add to Home Screen")}</strong>.
         </p>
       ) : null}
     </div>

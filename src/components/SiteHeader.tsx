@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n";
 import React, { useState } from "react";
 import { House, Settings, X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -74,7 +75,7 @@ const SiteHeader: React.FC<SiteHeaderProps> = ({ onSettings, onLeave, onHowTo })
         }}
       >
         <nav
-          aria-label="Main"
+          aria-label={tr("Main")}
           style={{
             maxWidth: 420,
             margin: "0 auto",
@@ -94,7 +95,7 @@ const SiteHeader: React.FC<SiteHeaderProps> = ({ onSettings, onLeave, onHowTo })
             <button
               type="button"
               data-testid="home-control"
-              aria-label="Home"
+              aria-label={tr("Home")}
               onClick={() => navigate("/")}
               style={{ ...controlBase, width: TOUCH, height: TOUCH, padding: 0 }}
             >
@@ -103,11 +104,11 @@ const SiteHeader: React.FC<SiteHeaderProps> = ({ onSettings, onLeave, onHowTo })
           ) : null}
           {onHowTo ? (
             <button type="button" onClick={onHowTo} style={{ ...controlBase, flex: "none" }}>
-              How to Play
+              {tr("How to Play")}
             </button>
           ) : (
             <a href="/about#how-to-play" style={{ ...controlBase, flex: "none" }}>
-              How to Play
+              {tr("How to Play")}
             </a>
           )}
           </div>
@@ -117,7 +118,7 @@ const SiteHeader: React.FC<SiteHeaderProps> = ({ onSettings, onLeave, onHowTo })
             <button
               type="button"
               onClick={openSettings}
-              aria-label="Settings"
+              aria-label={tr("Settings")}
               style={{ ...controlBase, width: TOUCH, height: TOUCH, padding: 0 }}
             >
               <Settings size={22} color={COLORS.surface} aria-hidden="true" />
@@ -126,7 +127,7 @@ const SiteHeader: React.FC<SiteHeaderProps> = ({ onSettings, onLeave, onHowTo })
               <button
                 type="button"
                 onClick={onLeave}
-                aria-label="Leave game"
+                aria-label={tr("Leave game")}
                 style={{ ...controlBase, width: TOUCH, height: TOUCH, padding: 0 }}
               >
                 <X size={22} color={COLORS.surface} aria-hidden="true" />

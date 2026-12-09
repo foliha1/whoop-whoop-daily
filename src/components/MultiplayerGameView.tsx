@@ -69,6 +69,7 @@ import { ReconnectingOverlay, RollOverlayPortal } from "@/components/together/To
 import { ScoreRow, type BannerKind } from "@/components/together/TogetherScoreRow";
 import { DieBox, ActionButton, type ButtonKind } from "@/components/together/TogetherControls";
 import { PresenceDebugOverlay, DebugControls } from "@/components/together/TogetherDebug";
+import { tr } from "@/lib/i18n";
 
 // Re-exported so existing importers (ClassicDemo, tests) keep their paths.
 export { SEAT_COLORS, wrongPairFromGrowth, gameOutcome, matchGhostIndices, ChipCell, DieBox, ActionButton };
@@ -1038,7 +1039,7 @@ const MultiplayerGameView: React.FC<Props> = ({
     buttonKind = "YOUR_ROLL";
     // Solo's first Play! starts the game from the FELIX start card.
     buttonOnClick = awaitingSoloPick ? startSolo : () => onIntent({ type: "REQUEST_ROLL" });
-    buttonLabel = s.roundNum === 1 ? "Play!" : "Your Roll!";
+    buttonLabel = s.roundNum === 1 ? tr("Play!") : tr("Your Roll!");
   } else if (canClaim && s.phase !== "GAME_OVER") {
     buttonKind = "WHOOP";
     buttonOnClick = async () => {
@@ -1108,15 +1109,15 @@ const MultiplayerGameView: React.FC<Props> = ({
   // tell waiting, rolling, and another player's claim apart from a broken UI.
   if (buttonKind === "DISABLED") {
     if (outOfCalls && (s.phase === "FLIPPING" || s.phase === "CLAIM_WINDOW")) {
-      buttonLabel = "NO CALLS LEFT";
+      buttonLabel = tr("NO CALLS LEFT");
     } else if (claimBusy) {
-      buttonLabel = "LOCKING…";
+      buttonLabel = tr("LOCKING…");
     } else if (mySeat !== null && s.claimBy !== null && s.claimBy !== mySeat) {
-      buttonLabel = "CLAIMING…";
+      buttonLabel = tr("CLAIMING…");
     } else if (s.rolling) {
-      buttonLabel = "ROLLING…";
+      buttonLabel = tr("ROLLING…");
     } else {
-      buttonLabel = "WAIT";
+      buttonLabel = tr("WAIT");
     }
   }
 
@@ -1138,8 +1139,8 @@ const MultiplayerGameView: React.FC<Props> = ({
   const callerName = s.claimBy === null
     ? null
     : (s.claimBy === mySeat
-      ? "YOU"
-      : (s.seatMap.find((entry) => entry.seat === s.claimBy)?.display_name ?? "PLAYER"));
+      ? tr("YOU")
+      : (s.seatMap.find((entry) => entry.seat === s.claimBy)?.display_name ?? tr("PLAYER")));
   // `phase` and `claimBy` are both part of PublicState, so the authoritative
   // interval is identical on claimant, host, and every observing client. The
   // claimant also sees it immediately during the optimistic arbiter wait; all
@@ -1353,7 +1354,7 @@ const MultiplayerGameView: React.FC<Props> = ({
           }}
         >
           <style>{"@keyframes ww-idle-hint-in{from{opacity:0;transform:translate(-50%,-50%) scale(.9)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}@keyframes ww-idle-hint-pulse{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.05)}}"}</style>
-          {idleHint === "roll" ? "Your turn to roll!" : "Tap a card to flip!"}
+          {idleHint === "roll" ? tr("Your turn to roll!") : tr("Tap a card to flip!")}
         </div>
       ) : null}
       <style>{HEADER_FOCUS_CSS}</style>
@@ -1657,12 +1658,12 @@ const MultiplayerGameView: React.FC<Props> = ({
       {showLeave && (
         <ModalShell titleId="mp-leave-title" unified={umbrella} onCancel={() => setShowLeave(false)}>
           <h2 id="mp-leave-title" style={{ margin: 0, color: INK, ...textStyle("title") }}>
-            {hostEndsGame ? "End the game?" : "Leave the table?"}
+            {hostEndsGame ? tr("End the game?") : tr("Leave the table?")}
           </h2>
           <p style={{ margin: 0, fontFamily: FONT_FAMILY, fontSize: 15, lineHeight: 1.4, color: INK }}>
             {hostEndsGame
-              ? "Leaving now ends the game for everyone. All players will be returned to the lobby and the game cannot be resumed."
-              : "Your seat and score stay visible to the table with your turns auto-skipped — you won't be removed."}
+              ? tr("Leaving now ends the game for everyone. All players will be returned to the lobby and the game cannot be resumed.")
+              : tr("Your seat and score stay visible to the table with your turns auto-skipped — you won't be removed.")}
           </p>
           {umbrella ? (
             <div style={{ display: "flex", gap: SPACE[5] }}>
@@ -1672,14 +1673,14 @@ const MultiplayerGameView: React.FC<Props> = ({
                 autoFocus
                 style={{ ...buttonStyle("secondary", "lg"), flexGrow: 1, flexBasis: 0, height: CONTROL_H.lg + SPACE[2], padding: 0 }}
               >
-                Keep Playing
+                {tr("Keep Playing")}
               </button>
               <button
                 type="button"
                 onClick={() => { setShowLeave(false); onLeave(); }}
                 style={{ ...buttonStyle("dangerConfirm", "lg"), fontStyle: "italic", flexGrow: 1, flexBasis: 0, height: CONTROL_H.lg + SPACE[2], padding: 0 }}
               >
-                {hostEndsGame && !soloMode ? "End Game" : "Leave"}
+                {hostEndsGame && !soloMode ? tr("End Game") : tr("Leave")}
               </button>
             </div>
           ) : (
@@ -1694,7 +1695,7 @@ const MultiplayerGameView: React.FC<Props> = ({
                 padding: "8px 16px", borderRadius: R_BOX,
               }}
             >
-              {umbrella ? "Keep Playing" : "Cancel"}
+              {umbrella ? tr("Keep Playing") : tr("Cancel")}
             </button>
             <button
               type="button"
@@ -1706,7 +1707,7 @@ const MultiplayerGameView: React.FC<Props> = ({
                 ...textStyle("control"),
               }}
             >
-              {hostEndsGame ? "End Game" : "Leave"}
+              {hostEndsGame ? tr("End Game") : tr("Leave")}
             </button>
           </div>
           )}

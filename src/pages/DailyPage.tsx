@@ -48,6 +48,7 @@ import { COUNTDOWN_RED_FROM, ATTR_LABEL, BLOCK_STAGGER_MS, BLOCK_IN_MS, RESULT_B
 import { DailyResultCard } from "@/components/daily/DailyResultCard";
 import { DailyReadyScreen } from "@/components/daily/DailyReadyScreen";
 import { DailyBoard, BOARD_COLS } from "@/components/daily/DailyBoard";
+import { tr } from "@/lib/i18n";
 
 const MissTracker = DailyMissTracker;
 
@@ -579,26 +580,26 @@ const DailyPage: React.FC = () => {
         // card is up the slot names the puzzle instead (Felix, 7 Dec 2026).
         return startDialogOpen && !cardsDealt ? dailyTitle(daily.puzzleNumber) : "\u00A0";
       case "DEAL":
-        return "Dealing";
+        return tr("Dealing");
       case "STUDY":
         return countdown(daily.studyRemaining);
       case "HIDE":
         // After the study window and after a missed-out round the cards just
         // turn down: say nothing. After a solve, celebrate.
-        return justMatched ? "Great Match!" : "\u00A0";
+        return justMatched ? tr("Great Match!") : "\u00A0";
       case "ROLL":
-        return "Rolling";
+        return tr("Rolling");
       case "WHOOPED":
         // Second miss: the round is over.
-        return "Nope";
+        return tr("Nope");
       case "DONE":
-        if (justMatched) return "Great Match!";
+        if (justMatched) return tr("Great Match!");
         return ATTR_LABEL[daily.roll.attribute] ?? "\u00A0";
       default:
         // No resting die any more: the readout is the only rule reminder.
         if (state.peeking && daily.peekRemaining > 0) return countdown(daily.peekRemaining);
         // First miss, while the wrong pair shakes: a try is still left.
-        if (state.wrongPair.length > 0) return "Not Quite";
+        if (state.wrongPair.length > 0) return tr("Not Quite");
         return ATTR_LABEL[daily.roll.attribute] ?? "\u00A0";
     }
   })();
@@ -884,7 +885,7 @@ const DailyPage: React.FC = () => {
               }}
             />
           ) : awaitingRequestedResult ? (
-            <CardFlipLoader label="Loading today's results" layout="page" />
+            <CardFlipLoader label={tr("Loading today's results")} layout="page" />
           ) : ready ? null : (
             <div
               onKeyDown={boardKeyDown}
@@ -919,7 +920,7 @@ const DailyPage: React.FC = () => {
                   <DailyStatusBar
                     testId="daily-gameplay-status"
                     control={umbrella ? boardControl : null}
-                    caption={<>Round {state.roundIndex} of {DAILY_ROUNDS}</>}
+                    caption={<>{tr("Round {n} of {total}", { n: state.roundIndex, total: DAILY_ROUNDS })}</>}
                     title={readout}
                     misses={<MissTracker used={state.roundMisses} />}
                     peek={
@@ -927,14 +928,14 @@ const DailyPage: React.FC = () => {
                         type="button"
                         className="ww-press"
                         disabled={!daily.canPeek}
-                        aria-label={state.peekUsed ? "Peek used" : "Peek for 5 seconds"}
+                        aria-label={state.peekUsed ? tr("Peek used") : tr("Peek for 5 seconds")}
                         onClick={() => {
                           hapticTap();
                           daily.peek();
                         }}
                         style={peekButtonStyle(!daily.canPeek)}
                       >
-                        Peek
+                        {tr("Peek")}
                       </button>
                     }
                   />

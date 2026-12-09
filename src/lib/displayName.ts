@@ -1,5 +1,6 @@
+import { tr } from "@/lib/i18n";
 export const DISPLAY_NAME_MAX = 6;
-export const DISPLAY_NAME_ERROR = "Try another name.";
+export const DISPLAY_NAME_ERROR = tr("Try another name.");
 
 const blocked = new Set([
   "bitch", "chink", "cock", "cunt", "dick", "fag", "faggot", "fuck",

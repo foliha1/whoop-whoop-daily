@@ -5,6 +5,7 @@ import { INK, SURFACE, R_BOX } from "@/lib/togetherViewConstants";
 import { usePortalHost } from "@/hooks/usePortalHost";
 import { type RollCommitPayload } from "@/lib/multiplayer";
 import RollHeroOverlay from "@/components/RollHeroOverlay";
+import { tr } from "@/lib/i18n";
 
 /** Full-screen liveness veil. Portalled to body so it covers the whole
     viewport, not just the width-capped game column. */
@@ -27,7 +28,7 @@ export const ReconnectingOverlay: React.FC = () => {
         borderRadius: R_BOX, padding: "14px 22px", textAlign: "center",
         ...textStyle("label"),
       }}>
-        Reconnecting…
+        {tr("Reconnecting…")}
       </div>
     </div>,
     portalHost,

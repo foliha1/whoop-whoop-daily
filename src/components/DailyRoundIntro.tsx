@@ -18,6 +18,7 @@ import type { RollAttribute } from "@/lib/multiplayer";
 import { playDieLand } from "@/lib/sounds";
 import { DIE_SETTLE_MS } from "@/lib/animationTiming";
 import { COLORS, RAW, FONT_SIZE, textStyle } from "@/lib/tokens";
+import { tr } from "@/lib/i18n";
 
 /** Fade-up of the scrim, round title and die before the tumble starts. */
 export const DAILY_FADE_IN_MS = 200;
@@ -182,7 +183,7 @@ const DailyRoundIntro: React.FC<DailyRoundIntroProps> = ({
             color: RAW.cream,
           }}
         >
-          Round {roundIndex}
+          {tr("Round {n}", { n: roundIndex })}
         </div>
 
         <MatchDie

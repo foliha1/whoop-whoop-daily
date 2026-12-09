@@ -10,19 +10,20 @@
 
 import type { EarnedBadge } from "@/lib/whoopPoints";
 import { loadDailyResult } from "@/lib/daily";
+import { tr } from "@/lib/i18n";
 
 export const DAILY_100_NUMBER = 100;
 export const DAILY_100_DATE = "2026-11-18";
 export const DAILY_100_SEED = `whoop-${DAILY_100_DATE}`;
-export const DAILY_100_TITLE = "100 Days of Daily";
+export const DAILY_100_TITLE = tr("100 Days of Daily");
 
 export const KEEPSAKE_KEY = "daily-100";
-export const KEEPSAKE_NAME = "100 Days of Daily";
-export const KEEPSAKE_CRITERIA = "Play Daily #100";
+export const KEEPSAKE_NAME = tr("100 Days of Daily");
+export const KEEPSAKE_CRITERIA = tr("Play Daily #100");
 
 /** The Daily's display title: the milestone name on #100, the usual one otherwise. */
 export function dailyTitle(puzzleNumber: number, prefix = "Whoop! Whoop!"): string {
-  return puzzleNumber === DAILY_100_NUMBER ? DAILY_100_TITLE : `${prefix} Daily #${puzzleNumber}`;
+  return puzzleNumber === DAILY_100_NUMBER ? DAILY_100_TITLE : tr("{prefix} Daily #{n}", { prefix, n: puzzleNumber });
 }
 
 /** True once this device holds a Daily #100 result. */

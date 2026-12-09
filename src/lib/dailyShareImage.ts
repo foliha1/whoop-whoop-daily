@@ -17,6 +17,7 @@ import lockupAsset from "@/assets/WhoopWhoop_Daily_Lockup.svg.asset.json";
 import lockupCreamAsset from "@/assets/WhoopWhoop_Daily_Lockup_Cream.svg.asset.json";
 import spookLogoLight from "@/assets/spook/spook-logo-light.svg?url";
 import spookLogoNight from "@/assets/spook/spook-logo-night.svg?url";
+import { tr, trn } from "@/lib/i18n";
 
 /**
  * Blue/red as TEXT on the cream card. Under Spook the brand fills shift with
@@ -127,15 +128,15 @@ export function scoreSegments(
   const segs: Segment[] = [];
 
   if (solved === 0) {
-    segs.push({ text: "Whooped! Better luck tomorrow", color: TEXT_RED });
+    segs.push({ text: tr("Whooped! Better luck tomorrow"), color: TEXT_RED });
   } else {
-    segs.push({ text: `${solved} of ${DAILY_ROUNDS}`, color: TEXT_BLUE });
+    segs.push({ text: tr("{n} of {total}", { n: solved, total: DAILY_ROUNDS }), color: TEXT_BLUE });
     segs.push(dot);
     segs.push(
       misses === 0
-        ? { text: "Clean", color: TEXT_BLUE }
+        ? { text: tr("Clean"), color: TEXT_BLUE }
         : {
-            text: `${misses} ${misses === 1 ? "miss" : "misses"}`,
+            text: trn(misses, "{n} miss", "{n} misses"),
             color: TEXT_RED,
           }
     );
@@ -148,7 +149,7 @@ export function scoreSegments(
 
   if (typeof streak === "number" && streak >= SHARE_STREAK_MIN) {
     segs.push(dot);
-    segs.push({ text: `${streak} day streak`, color: ink });
+    segs.push({ text: tr("{n} day streak", { n: streak }), color: ink });
   }
 
   return segs;

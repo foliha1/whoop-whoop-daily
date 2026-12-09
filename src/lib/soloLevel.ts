@@ -1,4 +1,5 @@
 import { isBotLevel, type BotLevel } from "@/lib/whoopBrain";
+import { tr } from "@/lib/i18n";
 
 /** Where the player's chosen Solo difficulty is kept on this device. */
 export const SOLO_LEVEL_KEY = "ww-solo-level";
@@ -23,7 +24,7 @@ export function setSoloLevel(level: BotLevel): void {
 
 /** Player-facing names: three moods of FELIX, the Solo opponent. */
 export const SOLO_LEVEL_LABEL: Record<BotLevel, string> = {
-  easy: "Relaxed FELIX",
-  normal: "Focused FELIX",
-  hard: "Intense FELIX",
+  easy: tr("Relaxed FELIX"),
+  normal: tr("Focused FELIX"),
+  hard: tr("Intense FELIX"),
 };

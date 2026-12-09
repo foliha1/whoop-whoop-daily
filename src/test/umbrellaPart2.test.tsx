@@ -69,9 +69,9 @@ describe("Part 2 umbrella home", () => {
   it("uses Together in ON-facing copy while preserving OFF Peeps copy and analytics", () => {
     const window = windowSource();
     const demo = demoSource();
-    expect(window).toContain('umbrella && home ? "Together" : "Play with Peeps"');
-    expect(window).toContain('umbrellaOn() ? "Play Together" : "Play with Peeps"');
-    expect(demo).toContain('umbrellaOn() ? "Play Together" : "Play with Peeps"');
+    expect(window).toContain('umbrella && home ? tr("Together") : tr("Play with Peeps")');
+    expect(window).toContain('umbrellaOn() ? tr("Play Together") : tr("Play with Peeps")');
+    expect(demo).toContain('umbrellaOn() ? tr("Play Together") : tr("Play with Peeps")');
     expect(demo).toContain('via: "peeps"');
     expect(window).toContain('kind: "peeps-chooser"');
     expect(window).toContain('data-testid={umbrella && home ? "home-peeps" : undefined}');

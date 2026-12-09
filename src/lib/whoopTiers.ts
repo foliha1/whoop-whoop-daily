@@ -13,17 +13,18 @@ import {
   POINTS_TIER_FLOORS,
   pointsTierForTotal,
   type PointsTier, formatPoints } from "@/lib/whoopPoints";
+import { intlLocale, tr, trn } from "@/lib/i18n";
 
 /** What the score is called, everywhere it is labelled. */
-export const SCORE_LABEL = "Your Whoop! Whoop! Score";
+export const SCORE_LABEL = tr("Your Whoop! Whoop! Score");
 
 /** Tier key → the name shown to players. One map, one edit. */
 export const TIER_NAMES: Record<PointsTier, string> = {
-  rookie: "Rookie",
-  great_eye: "Great Eye",
-  match_maker: "Match Maker",
-  xray_vision: "X-ray Vision",
-  legend: "Whoop! Whoop! Legend",
+  rookie: tr("Rookie"),
+  great_eye: tr("Great Eye"),
+  match_maker: tr("Match Maker"),
+  xray_vision: tr("X-ray Vision"),
+  legend: tr("Whoop! Whoop! Legend"),
 };
 
 export function tierName(tier: PointsTier | null | undefined): string {
@@ -113,21 +114,19 @@ export function formatPointsChange(
 
 /** "18% of players are Match Maker". */
 export function formatTierShare(share: number, tier: PointsTier): string {
-  return `${Math.round(share * 100)}% of players are ${TIER_NAMES[tier]}`;
+  return tr("{pct}% of players are {tier}", { pct: Math.round(share * 100), tier: TIER_NAMES[tier] });
 }
 
 /** "12 points to Match Maker". */
 export function formatPointsToNext(points: number, threshold: number): string {
-  return `${points} ${points === 1 ? "point" : "points"} to ${tierName(
-    pointsTierForTotal(threshold)
-  )}`;
+  return trn(points, "{n} point to {tier}", "{n} points to {tier}", { tier: tierName(pointsTierForTotal(threshold)) });
 }
 
 /** "14 Sep 2026" — the date a badge was earned. */
 export function formatBadgeDate(isoDate: string): string {
   const d = new Date(`${isoDate}T00:00:00Z`);
   if (Number.isNaN(d.getTime())) return isoDate;
-  return d.toLocaleDateString(undefined, {
+  return d.toLocaleDateString(intlLocale(), {
     day: "numeric",
     month: "short",
     year: "numeric",

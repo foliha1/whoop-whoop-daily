@@ -5,6 +5,7 @@ import { prefersReducedMotion, PANEL, SEAT_COLORS, BORDER_HEAVY } from "@/lib/to
 import { CHIP, type DerivedChip } from "@/lib/togetherChips";
 import { TARGET_SCORE } from "@/hooks/useGameState";
 import AutoFitText from "@/components/AutoFitText";
+import { tr } from "@/lib/i18n";
 
 // -------- Small building blocks --------
 
@@ -50,7 +51,7 @@ export const ChipCell: React.FC<{ chip: DerivedChip }> = ({ chip }) => {
   return (
     <div
       role="group"
-      aria-label={`${chip.name}${c.labelText ? ` — ${c.labelText}` : ""}, ${score} of ${TARGET_SCORE}`}
+      aria-label={`${chip.name}${c.labelText ? ` — ${c.labelText}` : ""}, ${tr("{n} of {total}", { n: score, total: TARGET_SCORE })}`}
       style={{
         display: "flex", flexDirection: "row", alignItems: "stretch",
         padding: 0, height: 22, borderRadius: 4, minWidth: 0,

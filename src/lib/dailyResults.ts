@@ -10,6 +10,7 @@ import { getSubscribedEmail } from "@/lib/dailySubscribe";
 import { getLocalDateString, type DailyResult } from "@/lib/daily";
 import type { DailyMark } from "@/lib/dailyEngine";
 import { normalizeStudyLevel } from "@/lib/studyLevels";
+import { tr, trn } from "@/lib/i18n";
 
 export interface StoredDailyResult {
   puzzle_number: number;
@@ -228,7 +229,7 @@ export async function fetchStreak(
 
 /** "Streak: 1 day" / "Streak: 4 days". */
 export function formatStreakLine(days: number): string {
-  return `Streak: ${days} ${days === 1 ? "day" : "days"}`;
+  return trn(days, "Streak: {n} day", "Streak: {n} days");
 }
 
 export interface DailyStats {
@@ -290,7 +291,7 @@ export async function fetchDailyPercentile(
 
 /** "Better than 78% of today's players". */
 export function formatPercentileLine(pct: number): string {
-  return `Better than ${pct}% of today's players`;
+  return tr("Better than {pct}% of today's players", { pct });
 }
 
 /** "1.4 misses" / "1 miss" — average misses, trimmed of trailing zeroes. */

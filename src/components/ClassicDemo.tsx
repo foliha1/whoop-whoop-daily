@@ -95,6 +95,7 @@ import {
   textStyle,
   BUTTON_TRANSITION,
 } from "@/lib/tokens";
+import { tr } from "@/lib/i18n";
 
 /* ------------------------------------------------------------------ *
  * First-run flag. Replaces the retired stepper's `ww_mp_howto_seen`.
@@ -251,8 +252,8 @@ const rollBeats = (rule: RollAttribute, rolls: number): Beat[] => [
 const SCRIPT: Step[] = [
   // 1 — The table.
   {
-    header: "Nine Cards, Face Down",
-    copy: "You start with nine cards face down. You do not know what any of them are yet, neither do your opponents.",
+    header: tr("Nine Cards, Face Down"),
+    copy: tr("You start with nine cards face down. You do not know what any of them are yet, neither do your opponents."),
     anchor: "grid",
     enter: { spot: ["grid"], lit: [], deal: dealAll() },
     beats: [{ at: 0, patch: {}, sound: dealNine }],
@@ -260,8 +261,8 @@ const SCRIPT: Step[] = [
   },
   // 2 — The die decides.
   {
-    header: "Roll the Die",
-    copy: "When it is your roll, the die waits in the middle of the table. Tap it or flick it. The die decides what is important. This round it says COLOR, so you are trying to find two cards that share the same color. What is important changes every round.",
+    header: tr("Roll the Die"),
+    copy: tr("When it is your roll, the die waits in the middle of the table. Tap it or flick it. The die decides what is important. This round it says COLOR, so you are trying to find two cards that share the same color. What is important changes every round."),
     anchor: "grid",
     enter: { spot: ["grid"], lit: [], centerDie: true },
     beats: [
@@ -271,8 +272,8 @@ const SCRIPT: Step[] = [
   },
   // 3 — Your first flip.
   {
-    header: "Flip and Remember",
-    copy: "On your turn you flip a card so everyone can see it. Your job is to remember what it is and where it is.",
+    header: tr("Flip and Remember"),
+    copy: tr("On your turn you flip a card so everyone can see it. Your job is to remember what it is and where it is."),
     anchor: "grid",
     enter: { spot: ["grid"], lit: [1], myChip: "FLIPPING" },
     beats: [
@@ -287,8 +288,8 @@ const SCRIPT: Step[] = [
   },
   // 4 — Your second flip.
   {
-    header: "Two Flips, Then Done",
-    copy: "You get two flips per turn. After your second flip, your turn is done.",
+    header: tr("Two Flips, Then Done"),
+    copy: tr("You get two flips per turn. After your second flip, your turn is done."),
     anchor: "grid",
     enter: { spot: ["grid"], lit: [5], myChip: "FLIPPING" },
     beats: [
@@ -303,8 +304,8 @@ const SCRIPT: Step[] = [
   },
   // 5 — WHOOP's turn.
   {
-    header: "Watch Everyone",
-    copy: "Now it is your opponent's turn. Watch their flips too, every flip is important.",
+    header: tr("Watch Everyone"),
+    copy: tr("Now it is your opponent's turn. Watch their flips too, every flip is important."),
     anchor: "grid",
     enter: { spot: ["chipWhoop"], lit: [], whoopChip: "FLIPPING" },
     beats: [
@@ -328,8 +329,8 @@ const SCRIPT: Step[] = [
   },
   // 6 — Call it.
   {
-    header: "Call It Anytime",
-    copy: "Did you spot a match? Call it! Press the Whoop! Whoop! button at any time to call a match, during your turn or other players.",
+    header: tr("Call It Anytime"),
+    copy: tr("Did you spot a match? Call it! Press the Whoop! Whoop! button at any time to call a match, during your turn or other players."),
     anchor: "button",
     order: "press-tell-show",
     enter: { spot: ["button"], lit: [], button: "WHOOP", buttonLabel: undefined, buttonPressed: false },
@@ -346,7 +347,7 @@ const SCRIPT: Step[] = [
   // 7 — The call.
   {
     header: "Whoop! Whoop!",
-    copy: "When any player calls Whoop! Whoop!, the whole board lights up. Everyone at the table knows a call is happening.",
+    copy: tr("When any player calls Whoop! Whoop!, the whole board lights up. Everyone at the table knows a call is happening."),
     anchor: "grid",
     enter: {
       spot: ["grid"],
@@ -359,8 +360,8 @@ const SCRIPT: Step[] = [
   },
   // 8 — Pick two.
   {
-    header: "Lock In Your Match",
-    copy: `Choose two cards you think match the rule on the die; the second tap locks in your choice. This round is color, so two ${colorWord("red")}s makes a match!`,
+    header: tr("Lock In Your Match"),
+    copy: tr("Choose two cards you think match the rule on the die; the second tap locks in your choice. This round is color, so two {red}s makes a match!", { red: colorWord("red") }),
     anchor: "grid",
     enter: { spot: ["all", "chipYou"], lit: [1, 5], pulsing: true, myChip: "WHOOP" },
     beats: [
@@ -385,8 +386,8 @@ const SCRIPT: Step[] = [
   },
   // 9 — What you won.
   {
-    header: "Two Points",
-    copy: "A good match = two points. The matched cards go to you. Two new cards fill the gaps, only those two. All other cards stay exactly where they are.",
+    header: tr("Two Points"),
+    copy: tr("A good match = two points. The matched cards go to you. Two new cards fill the gaps, only those two. All other cards stay exactly where they are."),
     anchor: "grid",
     enter: { spot: ["chipYou"], lit: [] },
     beats: [
@@ -413,8 +414,8 @@ const SCRIPT: Step[] = [
   },
   // 10 — You take the die.
   {
-    header: "The Rule Just Changed",
-    copy: "A good match hands you the die, right in the middle of the table. Tap or flick it: your roll sets the next rule, and you flip first. The cards did not change, but what makes a match did change. It was COLOR, now it is SHAPE.",
+    header: tr("The Rule Just Changed"),
+    copy: tr("A good match hands you the die, right in the middle of the table. Tap or flick it: your roll sets the next rule, and you flip first. The cards did not change, but what makes a match did change. It was COLOR, now it is SHAPE."),
     anchor: "grid",
     enter: { spot: ["grid"], lit: [], myChip: "ROLLING", centerDie: true },
     beats: [
@@ -425,9 +426,9 @@ const SCRIPT: Step[] = [
   },
   // 11 — Getting it wrong.
   {
-    header: "A Missed Call",
+    header: tr("A Missed Call"),
     copy:
-      `${colorWord("blue", { capital: true })} Star and ${colorWord("blue", { capital: true })} Triangle. Both ${colorWord("blue")} — but the die says shape now, and a star is not a triangle. That is a miss.`,
+      tr("{Blue} Star and {Blue} Triangle. Both {blue} — but the die says shape now, and a star is not a triangle. That is a miss.", { Blue: colorWord("blue", { capital: true }), blue: colorWord("blue") }),
     anchor: "grid",
     enter: {
       spot: ["all"],
@@ -461,12 +462,12 @@ const SCRIPT: Step[] = [
   },
   // 12 — What a miss costs.
   {
-    header: "What a Miss Costs",
-    copy: "A missed match does three things:",
+    header: tr("What a Miss Costs"),
+    copy: tr("A missed match does three things:"),
     bullets: [
-      "Lose one card you already won to the deck",
-      "Keep the missed match face up for the rest of the round",
-      "Those cards are locked for you for the round",
+      tr("Lose one card you already won to the deck"),
+      tr("Keep the missed match face up for the rest of the round"),
+      tr("Those cards are locked for you for the round"),
     ],
     anchor: "grid",
     enter: { spot: ["all"], lit: [] },
@@ -485,17 +486,17 @@ const SCRIPT: Step[] = [
   },
   // 13 — Two calls each.
   {
-    header: "Two Calls Per Round",
-    copy: "You only get 2 calls per round.\nUse them wisely.",
+    header: tr("Two Calls Per Round"),
+    copy: tr("You only get 2 calls per round.\nUse them wisely."),
     anchor: "button",
-    enter: { spot: ["button"], lit: [], button: "WHOOP", buttonLabel: "1 CALL LEFT" },
+    enter: { spot: ["button"], lit: [], button: "WHOOP", buttonLabel: tr("1 CALL LEFT") },
     beats: [],
     settlesAt: DEMO_BEAT_MS,
   },
   // 14 — WHOOP calls.
   {
-    header: "Anyone Can Call",
-    copy: "Remember, anyone can call at anytime. If another player gets a match, they get the die, set the next rule, and flip first.",
+    header: tr("Anyone Can Call"),
+    copy: tr("Remember, anyone can call at anytime. If another player gets a match, they get the die, set the next rule, and flip first."),
     anchor: "grid",
     enter: { spot: ["all"], lit: [], whoopChip: "WHOOP", button: "DISABLED", buttonLabel: undefined },
     beats: [
@@ -531,8 +532,8 @@ const SCRIPT: Step[] = [
   },
   // 15 — That is it.
   {
-    header: "First to Twelve",
-    copy: "First to twelve wins!\nNow go play a solo game with WHOOP Bot, or send a link to your people and play together. Have fun and Whoop! Whoop!",
+    header: tr("First to Twelve"),
+    copy: tr("First to twelve wins!\nNow go play a solo game with WHOOP Bot, or send a link to your people and play together. Have fun and Whoop! Whoop!"),
     anchor: "grid",
     enter: {
       spot: ["all"],
@@ -946,8 +947,8 @@ const ClassicDemo: React.FC<ClassicDemoProps> = ({
       </p>
       <p style={{ ...textStyle("body", true), margin: 0, textAlign: "center", color: COLORS.ink, whiteSpace: "pre-line" }}>
         {umbrellaOn()
-          ? "First to twelve wins!\nPlay Solo against Relaxed, Focused, or Intense FELIX, or send a link to your people and play together. Have fun and Whoop! Whoop!"
-          : "First to twelve wins!\nNow go play a solo game with WHOOP Bot, or send a link to your people and play together. Have fun and Whoop! Whoop!"}
+          ? tr("First to twelve wins!\nPlay Solo against Relaxed, Focused, or Intense FELIX, or send a link to your people and play together. Have fun and Whoop! Whoop!")
+          : tr("First to twelve wins!\nNow go play a solo game with WHOOP Bot, or send a link to your people and play together. Have fun and Whoop! Whoop!")}
       </p>
       <div style={{ display: "flex", gap: SPACE[4], width: "100%" }}>
         {mode === "in-game" ? (
@@ -957,7 +958,7 @@ const ClassicDemo: React.FC<ClassicDemoProps> = ({
             onClick={finish}
             style={{ ...buttonStyle("primary", "md", { mobile: true, fullWidth: true }) }}
           >
-            Back to Your Table
+            {tr("Back to Your Table")}
           </button>
         ) : (
           <>
@@ -971,7 +972,7 @@ const ClassicDemo: React.FC<ClassicDemoProps> = ({
               }}
               style={{ ...buttonStyle("secondary", "md", { mobile: true, fullWidth: true }), flex: "1 1 0" }}
             >
-              Play Solo
+              {tr("Play Solo")}
             </button>
             <button
               type="button"
@@ -983,7 +984,7 @@ const ClassicDemo: React.FC<ClassicDemoProps> = ({
               }}
               style={{ ...buttonStyle("primary", "md", { mobile: true, fullWidth: true }), flex: "1 1 0" }}
             >
-              {umbrellaOn() ? "Play Together" : "Play with Peeps"}
+              {umbrellaOn() ? tr("Play Together") : tr("Play with Peeps")}
             </button>
           </>
         )}
@@ -997,7 +998,7 @@ const ClassicDemo: React.FC<ClassicDemoProps> = ({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="How to Play"
+      aria-label={tr("How to Play")}
       data-testid="classic-demo"
       style={{
         position: "fixed",
@@ -1016,9 +1017,9 @@ const ClassicDemo: React.FC<ClassicDemoProps> = ({
       {welcome ? (
         <>
           <CloseButton
-            label={mode === "in-game" ? "Back" : "Skip"}
+            label={mode === "in-game" ? tr("Back") : tr("Skip")}
             onClick={skip}
-            ariaLabel={mode === "in-game" ? "Back to your table" : "Skip the demo"}
+            ariaLabel={mode === "in-game" ? tr("Back to your table") : tr("Skip the demo")}
             data-testid="classic-demo-skip"
             style={{ position: "absolute", top: SPACE[6], right: SPACE[6], zIndex: 1 }}
           />
@@ -1141,14 +1142,14 @@ const ClassicDemo: React.FC<ClassicDemoProps> = ({
             ))}
           </div>
           <CloseButton
-            label={mode === "in-game" ? "Back" : "Skip"}
+            label={mode === "in-game" ? tr("Back") : tr("Skip")}
             onClick={skip}
             ariaLabel={
               mode === "gate"
-                ? "Skip the demo and start"
+                ? tr("Skip the demo and start")
                 : mode === "in-game"
-                  ? "Back to your table"
-                  : "Close the demo"
+                  ? tr("Back to your table")
+                  : tr("Close the demo")
             }
             data-testid="classic-demo-skip"
           />
@@ -1173,7 +1174,7 @@ const ClassicDemo: React.FC<ClassicDemoProps> = ({
           </DemoSpotlight>
           <DemoSpotlight instant={reduce}
  active={lit("chipYou")}>
-            <ChipCell chip={chip("YOU", scene.myChip, scene.myScore, 0)} />
+            <ChipCell chip={chip(tr("YOU"), scene.myChip, scene.myScore, 0)} />
           </DemoSpotlight>
         </div>
 
@@ -1209,7 +1210,7 @@ const ClassicDemo: React.FC<ClassicDemoProps> = ({
                   marginTop: SPACE[3], fontFamily: FONT_FAMILY, fontStyle: "italic", fontSize: 18, lineHeight: "20px",
                   background: COLORS.panel, borderRadius: 999, padding: "4px 12px", color: COLORS.inkMuted,
                 }}>
-                  tap or flick it
+                  {tr("tap or flick it")}
                 </div>
               </div>
             )}
@@ -1344,7 +1345,7 @@ const ClassicDemo: React.FC<ClassicDemoProps> = ({
                   style={{ ...buttonStyle("neutral", "md", { mobile: true }), flex: "1 1 0" }}
                 >
                   <ChevronLeft size={18} strokeWidth={2} aria-hidden="true" />
-                  Back
+                  {tr("Back")}
                 </button>
               )}
               <button
@@ -1356,7 +1357,7 @@ const ClassicDemo: React.FC<ClassicDemoProps> = ({
                 disabled={!stepSettled}
                 style={{ ...buttonStyle("primary", "md", { mobile: true, disabled: !stepSettled }), flex: "1 1 0" }}
               >
-                Next
+                {tr("Next")}
                 <ChevronRight size={18} strokeWidth={2} aria-hidden="true" />
               </button>
             </>
