@@ -28,6 +28,7 @@ import {
 import { formatRecallLine, RECALL_TOOLTIP, type RecallTrend } from "@/lib/dailyRecall";
 import { ArrowUp } from "lucide-react";
 import useDismiss from "@/hooks/useDismiss";
+import { tr } from "@/lib/i18n";
 
 /**
  * Mounted only while open, so `useDismiss` captures the chevron as the opener
@@ -106,7 +107,7 @@ const DailyRecallTrend: React.FC<{ trend: RecallTrend; mobile: boolean }> = ({
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}
-          aria-label="What is a first-time match?"
+          aria-label={tr("What is a first-time match?")}
           aria-expanded={open}
           aria-controls="ww-recall-tip"
           data-testid="recall-info"

@@ -19,6 +19,7 @@ const INSTALL_ASSET_VERSION = "20260925";
 
 import DebugOnlyRoute from "./components/DebugOnlyRoute.tsx";
 import RouteErrorBoundary from "./components/RouteErrorBoundary.tsx";
+import { tr } from "@/lib/i18n";
 
 /**
  * After a new build, an open tab may still ask for old hashed page files that
@@ -235,7 +236,7 @@ const AnimatedRoutes: React.FC = () => {
           {/* Groups remains available for testing under ?debug=1 only. */}
           <Route path="/groups" element={<DebugOnlyRoute><Suspense fallback={<CardFlipLoader label="Loading Groups" layout="page" />}><GroupsPage /></Suspense></DebugOnlyRoute>} />
           {/* The player's long-term self. Not indexed, same as groups. */}
-          <Route path="/you" element={<Suspense fallback={<CardFlipLoader label="Loading Your Stats" layout="page" />}><YouPage /></Suspense>} />
+          <Route path="/you" element={<Suspense fallback={<CardFlipLoader label={tr("Loading Your Stats")} layout="page" />}><YouPage /></Suspense>} />
           <Route path="/about" element={<SupportPage />} />
           <Route path="/rules" element={<RulesPage />} />
           <Route path="/preorder" element={<PreorderPage />} />

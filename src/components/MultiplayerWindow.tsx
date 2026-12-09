@@ -77,6 +77,7 @@ import { SoloView } from "@/components/together/SoloView";
 import { BodyPortal } from "@/components/together/BodyPortal";
 import { hoursToNextPuzzle, formatNextPuzzle, formatNextDaily, isDaytime } from "@/lib/nextDaily";
 import { FIXED_GRID, ROOM_CAPACITY, sanitizeCodeInput, type PendingAction, type View } from "@/lib/togetherWindow";
+import { tr } from "@/lib/i18n";
 
 // Re-exported so existing importers (tests) keep their path.
 export { hoursToNextPuzzle, formatNextPuzzle, formatNextDaily, isDaytime };
@@ -677,7 +678,7 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
             error:
               action.kind === "join-link"
                 ? `Table "${code}" doesn't exist or has ended.`
-                : `Table "${code}" doesn't exist.`,
+                : tr("Table \"{code}\" doesn't exist.", { code }),
           });
           if (action.kind === "join-link") {
             trackEvent("invite_link_clicked", { roomCode: code, metadata: { room_found: false } });
@@ -702,7 +703,7 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
         if (action.kind === "join-link") {
           trackEvent("invite_link_clicked", { roomCode: action.code, metadata: { room_found: false, error: true } });
         }
-        setView({ kind: "idle", error: "Couldn't reach the table. Check your connection and try again." });
+        setView({ kind: "idle", error: tr("Couldn't reach the table. Check your connection and try again.") });
       } finally {
         setBusy(false);
       }
@@ -805,7 +806,7 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
     unlockAudio();
     const trimmed = nameInput.trim();
     if (!trimmed) {
-      setView({ ...view, error: "Enter a name so others can see who you are." });
+      setView({ ...view, error: tr("Enter a name so others can see who you are.") });
       return;
     }
     const checked = validateDisplayName(trimmed);
@@ -824,7 +825,7 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
     // an invitation to host, so it errors instead of silently creating.
     const code = codeInput.toUpperCase();
     if (umbrella && view.action === "join" && code.length === 0) {
-      setView({ ...view, error: "Enter a table code to join." });
+      setView({ ...view, error: tr("Enter a table code to join.") });
       return;
     }
     if (view.action === "create" || code.length === 0) {
@@ -832,7 +833,7 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
       return;
     }
     if (!isValidRoomCode(code)) {
-      setView({ ...view, error: "That doesn't look like a valid table code." });
+      setView({ ...view, error: tr("That doesn't look like a valid table code.") });
       return;
     }
     void enterRoom(view.via === "link" ? { kind: "join-link", code } : { kind: "join-code", code });
@@ -1030,7 +1031,7 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
     const url = shareUrl(code);
     const shareData = {
       title: "Whoop! Whoop!",
-      text: `Join my Whoop! Whoop! table — code ${code}`,
+      text: tr("Join my Whoop! Whoop! table — code {code}", { code }),
       url,
     };
     // Feature-detect Web Share API.
@@ -1047,10 +1048,10 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
     }
     const ok = await copyText(url);
     if (ok) {
-      toast.success("Link copied");
+      toast.success(tr("Link copied"));
       flashShare();
     } else {
-      toast.error("Share failed — select the link manually.");
+      toast.error(tr("Share failed — select the link manually."));
     }
   }, [copyText, flashShare]);
 
@@ -1059,7 +1060,7 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
     if (ok) {
       flashCode();
     } else {
-      toast.error("Copy failed");
+      toast.error(tr("Copy failed"));
     }
   }, [copyText, flashCode]);
 
@@ -1192,7 +1193,7 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
         style={chipButtonBase}
       >
         <HelpCircle size={16} aria-hidden="true" />
-        How to Play
+        {tr("How to Play")}
       </button>
       {showSubscribeChip ? (
         <SubscribeChip style={chipButtonBase} onSubscribed={(email) => markSubscriberLocal(email)} />
@@ -1206,15 +1207,15 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
           style={chipButtonBase}
         >
           <BarChart3 size={16} aria-hidden="true" />
-          Your Stats
+          {tr("Your Stats")}
         </button>
       ) : null}
       <button
         type="button"
         className="ww-press daily-btn-howto"
         onClick={() => setShowSettings(true)}
-        aria-label="Settings"
-        title="Settings"
+        aria-label={tr("Settings")}
+        title={tr("Settings")}
         style={chipButtonBase}
       >
         <SettingsIcon size={16} aria-hidden="true" />
@@ -1299,7 +1300,7 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
                   marginTop: -SPACE[2],
                 }}
               >
-                {SPOOK_AT_LOAD ? "A haunt by Oleeha & Co." : SNOW_AT_LOAD ? "A gift from Oleeha & Co." : "A game by Oleeha & Co."}
+                {SPOOK_AT_LOAD ? tr("A haunt by Oleeha & Co.") : SNOW_AT_LOAD ? tr("A gift from Oleeha & Co.") : tr("A game by Oleeha & Co.")}
               </a>,
               { display: "flex", justifyContent: "center" },
             )}
@@ -1545,7 +1546,7 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
             pointerEvents: "none",
           }}
         >
-          Waiting for the host…
+          {tr("Waiting for the host…")}
         </div>
       ) : null}
       </GameShell>
@@ -1554,14 +1555,14 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
 
   if (view.kind === "host-left") {
     return entryFrame({
-      headline: "The host left the game.",
+      headline: tr("The host left the game."),
       children: (
         <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: SPACE[8] }}>
           <div style={{ ...textStyle("body", mobile), color: COLORS.inkMuted, textAlign: "center" }}>
-            Games end when the host leaves. Start your own table to play again.
+            {tr("Games end when the host leaves. Start your own table to play again.")}
           </div>
           <AppButton roleStyle="utility" size="md" onClick={leaveToIdle} fullWidth>
-            Back to Lobby
+            {tr("Back to Lobby")}
           </AppButton>
         </div>
       ),
@@ -1581,13 +1582,13 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
 
     return entryFrame({
       headline: umbrella && view.action === "join" && validateDisplayName(nameInput).ok
-        ? "Join a table"
-        : "Pick a display name",
+        ? tr("Join a table")
+        : tr("Pick a display name"),
       children: (
         <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: SPACE[8] }}>
           {!(umbrella && view.action === "join" && validateDisplayName(nameInput).ok) ? (
             <div style={{ ...smallCopy, color: COLORS.inkMuted, textAlign: "center", whiteSpace: "pre-line" }}>
-              {`Your display name is shown during game play.\nUp to ${NAME_CAP} characters.`}
+              {tr("Your display name is shown during game play.\nUp to {n} characters.", { n: NAME_CAP })}
             </div>
           ) : null}
 
@@ -1630,8 +1631,8 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
             autoCapitalize="characters"
             autoCorrect="off"
             spellCheck={false}
-            placeholder="YOU"
-            aria-label="Display name"
+            placeholder={tr("YOU")}
+            aria-label={tr("Display name")}
             style={{
               ...inputStyle,
               alignSelf: "stretch",
@@ -1671,8 +1672,8 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
                 style={{ ...smallCopy, color: RAW.warmBlack, textAlign: "center", whiteSpace: "pre-line" }}
               >
                 {umbrella && view.action === "join"
-                  ? "Enter the table code your friend shared."
-                  : "Already have a table code?\nLeave it blank to start your own."}
+                  ? tr("Enter the table code your friend shared.")
+                  : tr("Already have a table code?\nLeave it blank to start your own.")}
               </label>
               <input
                 id="table-code"
@@ -1684,7 +1685,7 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
                 autoCorrect="off"
                 spellCheck={false}
                 maxLength={ROOM_CODE_LENGTH}
-                aria-label="Table code"
+                aria-label={tr("Table code")}
                 style={{
                   ...inputStyle,
                   alignSelf: "stretch",
@@ -1711,7 +1712,7 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
               disabled={busy}
               style={{ ...railButtonStyle(busy), opacity: 1 }}
             >
-              <AutoFitText minScale={0.6}>Back</AutoFitText>
+              <AutoFitText minScale={0.6}>{tr("Back")}</AutoFitText>
             </button>
             <button
               type="button"
@@ -1721,7 +1722,7 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
               style={playButtonStyle(!canContinue)}
             >
               <AutoFitText minScale={0.55}>
-                 {busy ? "Connecting…" : showCodeField ? "Join Table" : "Let's Play!"}
+                 {busy ? tr("Connecting…") : showCodeField ? tr("Join Table") : tr("Let's Play!")}
               </AutoFitText>
             </button>
           </div>
@@ -1732,14 +1733,14 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
 
   if (view.kind === "full") {
     return entryFrame({
-      headline: `Table "${view.code}" is full.`,
+      headline: tr("Table \"{code}\" is full.", { code: view.code }),
       children: (
         <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: SPACE[8] }}>
           <div style={{ ...textStyle("body", mobile), color: COLORS.inkMuted, textAlign: "center" }}>
             Tables hold up to {ROOM_CAPACITY} players.
           </div>
           <AppButton roleStyle="utility" size="md" onClick={leaveToIdle} fullWidth>
-            Back
+            {tr("Back")}
           </AppButton>
         </div>
       ),
@@ -1748,7 +1749,7 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
 
   if (view.kind === "peeps-chooser") {
     return entryFrame({
-      headline: umbrellaOn() ? "Play Together" : "Play with Peeps",
+      headline: umbrellaOn() ? tr("Play Together") : tr("Play with Peeps"),
       children: (
         <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: SPACE[6] }}>
           <div style={{ display: "flex", gap: SPACE[5], width: "100%" }}>
@@ -1757,16 +1758,16 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
                 setCodeInput("");
                 if (validateDisplayName(getDisplayName()).ok) void enterRoom({ kind: "create" });
                 else setView({ kind: "name-prompt", intent: "peeps", action: "create" });
-              }}><span style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: SPACE[4] }}><span style={{ color: SPOOK_AT_LOAD ? COLORS.onRed : COLORS.peepsTint, display: "flex" }}><MaterialIcon name="group_add" size={32} /></span>Start a table</span></AppButton>
+              }}><span style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: SPACE[4] }}><span style={{ color: SPOOK_AT_LOAD ? COLORS.onRed : COLORS.peepsTint, display: "flex" }}><MaterialIcon name="group_add" size={32} /></span>{tr("Start a table")}</span></AppButton>
             </div>
             <div style={{ flex: "1 1 0", minWidth: 0 }}>
               <AppButton roleStyle="secondary" size="lg" fullWidth style={{ height: "auto", minHeight: 96, padding: SPACE[6] }} onClick={() => {
                 setCodeInput("");
                 setView({ kind: "name-prompt", intent: "peeps", action: "join" });
-              }}><span style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: SPACE[4] }}><span style={{ color: SPOOK_AT_LOAD ? COLORS.onBlue : COLORS.soloTint, display: "flex" }}><MaterialIcon name="login" size={32} /></span>Join a table</span></AppButton>
+              }}><span style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: SPACE[4] }}><span style={{ color: SPOOK_AT_LOAD ? COLORS.onBlue : COLORS.soloTint, display: "flex" }}><MaterialIcon name="login" size={32} /></span>{tr("Join a table")}</span></AppButton>
             </div>
           </div>
-          <AppButton roleStyle="utility" size="md" fullWidth onClick={leaveToIdle}>Back</AppButton>
+          <AppButton roleStyle="utility" size="md" fullWidth onClick={leaveToIdle}>{tr("Back")}</AppButton>
         </div>
       ),
     });
@@ -1808,7 +1809,7 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
     });
 
     return entryFrame({
-      headline: "How do you want to play today?",
+      headline: tr("How do you want to play today?"),
       logo: !umbrella || home,
       chips: true,
       reveal: true,
@@ -1826,7 +1827,7 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
             className={umbrella && home ? (showIrl && irlStage === "tile" ? "ww-home-mode-grid ww-home-mode-grid--three" : "ww-home-mode-grid") : undefined}
             style={{ alignSelf: "stretch", display: umbrella && home ? undefined : "flex", gap: SPACE[8] }}
             role={umbrella && home ? "navigation" : undefined}
-            aria-label={umbrella && home ? "Choose a game" : undefined}
+            aria-label={umbrella && home ? tr("Choose a game") : undefined}
           >
             {umbrella && home ? (
               <button
@@ -1854,7 +1855,7 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
                   </svg>
                 )}
                 <div style={playModeLabelStyle(RAW.warmBlack)}>
-                  {dailyPlayed ? "See Today's Results" : dailyTitle(puzzleNumber)}
+                  {dailyPlayed ? tr("See Today's Results") : dailyTitle(puzzleNumber)}
                 </div>
                 {dailyPlayed ? (
                   <div style={{ ...textStyle("captionItalic", entryMobile), color: RAW.warmBlack, textAlign: "center" }}>
@@ -1868,14 +1869,14 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
               onClick={() => { if (umbrella && home && !busy) trackEvent("home_solo_tapped"); handlePlaySolo(); }}
               disabled={busy}
               style={playModeTileStyle(COLORS.blue, COLORS.onBlue)}
-              aria-label={umbrella && home ? "Solo" : "Play Solo"}
+              aria-label={umbrella && home ? tr("Solo") : tr("Play Solo")}
               data-testid={umbrella && home ? "home-solo" : undefined}
             >
               <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
                 <circle cx="16" cy="11" r="5" fill="none" stroke={SPOOK_AT_LOAD ? COLORS.onBlue : COLORS.soloTint} strokeWidth="2.5" />
                 <path d="M6 27c2-5 6-7 10-7s8 2 10 7" fill="none" stroke={SPOOK_AT_LOAD ? COLORS.onBlue : COLORS.soloTint} strokeWidth="2.5" strokeLinecap="round" />
               </svg>
-              <div style={playModeLabelStyle(COLORS.onBlue)}>{umbrella && home ? "Solo" : "Play Solo"}</div>
+              <div style={playModeLabelStyle(COLORS.onBlue)}>{umbrella && home ? tr("Solo") : tr("Play Solo")}</div>
             </button>
 
             <button
@@ -1883,7 +1884,7 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
               onClick={() => { if (umbrella && home && !busy) trackEvent("home_peeps_tapped"); handleStartRoom(); }}
               disabled={busy}
               style={playModeTileStyle(COLORS.red, COLORS.onRed)}
-              aria-label={umbrella && home ? "Together" : "Play with Peeps"}
+              aria-label={umbrella && home ? tr("Together") : tr("Play with Peeps")}
               data-testid={umbrella && home ? "home-peeps" : undefined}
             >
               <svg width="64" height="32" viewBox="0 0 64 32" aria-hidden="true">
@@ -1892,7 +1893,7 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
                 <circle cx="48" cy="12" r="5" fill="none" stroke={SPOOK_AT_LOAD ? COLORS.onRed : COLORS.peepsTint} strokeWidth="2.5" />
                 <path d="M38 28c2-5 5-7 10-7s8 2 10 7" fill="none" stroke={SPOOK_AT_LOAD ? COLORS.onRed : COLORS.peepsTint} strokeWidth="2.5" strokeLinecap="round" />
               </svg>
-              <div style={playModeLabelStyle(COLORS.onRed)}>{umbrella && home ? "Together" : "Play with Peeps"}</div>
+              <div style={playModeLabelStyle(COLORS.onRed)}>{umbrella && home ? tr("Together") : tr("Play with Peeps")}</div>
             </button>
 
             {umbrella && home && showIrl ? (() => {
@@ -1913,7 +1914,7 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
                   disabled={busy}
                   className="ww-home-irl ww-home-irl--banner"
                   data-testid="home-irl"
-                  aria-label="IRL. New. Play with real cards. Pre-order now."
+                  aria-label={tr("IRL. New. Play with real cards. Pre-order now.")}
                   style={{
                     ...playModeTileStyle(RAW.warmBlack),
                     gridColumn: "1 / -1",
@@ -1927,10 +1928,10 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
                   }}
                 >
                   <span style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: SPACE[2], flex: "0 0 44%" }}>
-                    <span style={newTag}>NEW</span>
+                    <span style={newTag}>{tr("NEW")}</span>
                     <span style={playModeLabelStyle(RAW.cream)}>IRL</span>
                     <span style={{ ...textStyle("caption", entryMobile), color: RAW.khaki, textAlign: "left" }}>
-                      Play with real cards.<br />Pre-order now.
+                      {tr("Play with real cards.")}<br />{tr("Pre-order now.")}
                     </span>
                   </span>
                   <span style={{ flex: "1 1 auto", margin: `-${SPACE[8]}px -${SPACE[4]}px -${SPACE[4]}px 0`, minWidth: 0 }}>
@@ -1944,10 +1945,10 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
                   disabled={busy}
                   className="ww-home-irl"
                   data-testid="home-irl"
-                  aria-label="IRL. New. Play with real cards."
+                  aria-label={tr("IRL. New. Play with real cards.")}
                   style={{ ...playModeTileStyle(RAW.warmBlack), position: "relative", overflow: "visible" }}
                 >
-                  <span aria-hidden="true" style={{ ...newTag, position: "absolute", top: -10, right: -6, transform: "rotate(6deg)", border: `1.5px solid ${RAW.warmBlack}` }}>NEW</span>
+                  <span aria-hidden="true" style={{ ...newTag, position: "absolute", top: -10, right: -6, transform: "rotate(6deg)", border: `1.5px solid ${RAW.warmBlack}` }}>{tr("NEW")}</span>
                   <svg width="40" height="32" viewBox="0 0 40 32" aria-hidden="true">
                     <rect x="3" y="8" width="15" height="21" rx="2.5" transform="rotate(-16 10.5 18.5)" fill={RAW.blue} stroke={RAW.cream} strokeWidth="2" />
                     <rect x="12" y="5" width="15" height="21" rx="2.5" transform="rotate(-3 19.5 15.5)" fill={RAW.red} stroke={RAW.cream} strokeWidth="2" />
@@ -1974,7 +1975,7 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
                   textDecoration: "none",
                 }}
               >
-                <span className="ww-daily-link">Looking for Whoop! Whoop! Daily?</span>
+                <span className="ww-daily-link">{tr("Looking for Whoop! Whoop! Daily?")}</span>
               </a>
             ) : showHomeSignup ? (
               <div style={{ marginTop: SPACE[2] }}>
@@ -2009,10 +2010,10 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
   };
 
   // ---- Section 1: Table code ----
-  const codeTileLabel = codeFlash ? "Copied" : `Tap to copy code ${room.room_code}`;
+  const codeTileLabel = codeFlash ? tr("Copied") : tr("Tap to copy code {code}", { code: room.room_code });
   const tableInfoSection = (
     <div style={sectionStyle}>
-      <div style={sectionTitleStyle}>Table code</div>
+      <div style={sectionTitleStyle}>{tr("Table code")}</div>
       <div style={{ display: "flex", gap: SPACE[5], height: tileH, alignSelf: "stretch" }}>
         <button
           type="button"
@@ -2032,7 +2033,7 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
             userSelect: "none",
           }}
         >
-          <AutoFitText minScale={0.5}>{codeFlash ? "Copied" : room.room_code}</AutoFitText>
+          <AutoFitText minScale={0.5}>{codeFlash ? tr("Copied") : room.room_code}</AutoFitText>
         </button>
         {isHost ? (
           <button
@@ -2047,7 +2048,7 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
               padding: 0,
             }}
           >
-            <AutoFitText minScale={0.5}>{shareFlash ? "Copied!" : "Share"}</AutoFitText>
+            <AutoFitText minScale={0.5}>{shareFlash ? tr("Copied!") : tr("Share")}</AutoFitText>
           </button>
         ) : null}
       </div>
@@ -2060,7 +2061,7 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
 
   const playersSection = (
     <div style={sectionStyle}>
-      <div style={sectionTitleStyle}>Players (must have at least 2)</div>
+      <div style={sectionTitleStyle}>{tr("Players (must have at least 2)")}</div>
       <div style={{
         display: "grid",
         gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
@@ -2071,7 +2072,7 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
           // The host sits in seat 1 from the first frame: until the roster
           // arrives, show them rather than an empty "---".
           const hostPending = !p && i === 0 && isHost && visibleParticipants.length === 0;
-          const name = p ? (p.display_name || p.pid.slice(0, 6)) : hostPending ? (displayName || "You") : "---";
+          const name = p ? (p.display_name || p.pid.slice(0, 6)) : hostPending ? (displayName || tr("You")) : "---";
           const label = p ? (isYou ? `${name} (you)` : name) : hostPending ? `${name} (you)` : "---";
           return (
             <div key={i} style={{
@@ -2132,7 +2133,7 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
         disabled={starting}
         className="ww-press" style={railButtonStyle(starting)}
       >
-        <AutoFitText minScale={0.6}>Back</AutoFitText>
+        <AutoFitText minScale={0.6}>{tr("Back")}</AutoFitText>
       </button>
       {isHost ? (
         <button
@@ -2148,7 +2149,7 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
               <span className="ww-shine-wide" aria-hidden="true" style={{ pointerEvents: "none", background: "#F8F2E9", transformOrigin: "0 0" }} />
             </>
           ) : null}
-          <AutoFitText minScale={0.55}>{starting ? "Starting…" : "Let's Play!"}</AutoFitText>
+          <AutoFitText minScale={0.55}>{starting ? tr("Starting…") : tr("Let's Play!")}</AutoFitText>
         </button>
       ) : null}
     </div>
@@ -2171,9 +2172,9 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
 
   const startingBanner = starting && startFailed ? (
     <div role="status" aria-live="polite" style={statusBarStyle}>
-      Starting…
+      {tr("Starting…")}
         <AppButton roleStyle="primary" size="sm" onClick={() => void handleStartGame()}>
-        Try again
+        {tr("Try again")}
       </AppButton>
     </div>
   ) : starting ? (
@@ -2191,7 +2192,7 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
         }}
         className="ww-progress-spinner"
       />
-      Starting game…
+      {tr("Starting game…")}
       <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
     </div>
   ) : null;
@@ -2226,12 +2227,12 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
           id="leave-confirm-title"
           style={{ ...textStyle("title", mobile), fontStyle: "italic", color: COLORS.ink }}
         >
-          Leave the table?
+          {tr("Leave the table?")}
         </div>
         <div style={{ ...textStyle("body", mobile), color: COLORS.ink }}>
           {isHost
-            ? "The table will end for everyone if you leave."
-            : "You'll drop out of this lobby."}
+            ? tr("The table will end for everyone if you leave.")
+            : tr("You'll drop out of this lobby.")}
         </div>
         <div style={{ display: "flex", gap: SPACE[5] }}>
           <button
@@ -2245,7 +2246,7 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
               padding: 0,
             }}
           >
-            <AutoFitText minScale={0.6}>Stay</AutoFitText>
+            <AutoFitText minScale={0.6}>{tr("Stay")}</AutoFitText>
           </button>
           <button
             type="button"
@@ -2258,7 +2259,7 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
               padding: 0,
             }}
           >
-            <AutoFitText minScale={0.6}>Leave</AutoFitText>
+            <AutoFitText minScale={0.6}>{tr("Leave")}</AutoFitText>
           </button>
         </div>
       </div>
@@ -2269,14 +2270,14 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
 
   const joinerStatusBar = !isHost ? (
     <div style={{ ...statusBarStyle, height: CONTROL_H.lg + SPACE[2] }}>
-      Your host will start the game soon.
+      {tr("Your host will start the game soon.")}
     </div>
   ) : null;
 
   return entryFrame({
     logo: false,
     homeControl: false,
-    headline: isHost ? "Your table is ready." : "You're at the table.",
+    headline: isHost ? tr("Your table is ready.") : tr("You're at the table."),
     children: (
       <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: sectionGap }}>
         {joinerStatusBar}

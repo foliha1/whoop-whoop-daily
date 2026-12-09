@@ -20,6 +20,7 @@ import { useDismiss } from "@/hooks/useDismiss";
 import { DAILY_MATCH_HOLD_MS, DAILY_MATCH_REVEAL_MS, DAILY_MATCH_SETTLE_MS, DEAL_LAND_MS, DEAL_MOVE_MS, DEAL_STAGGER_MS, DEMO_BEAT_MS, DEMO_COPY_SETTLE_MS, GREAT_MATCH_DELAY_MS, WRONG_ANIM_MS, UI_ENTER_MS } from "@/lib/animationTiming";
 import { COLORS, BORDER, SPACE, FONT_SIZE, MOTION, RADIUS, buttonStyle, textStyle, panelStyle } from "@/lib/tokens";
 import { playDeal, playFlip, playDiceRoll, playCorrect, playWrong, playSelect, playDeselect, playWhoopCall, playPeek, playTick, startTheme, leaveThemeZone, prewarmTheme, HOW_TO_PLAY_THEME_FILE } from "@/lib/sounds";
+import { tr } from "@/lib/i18n";
 
 export interface DailyDemoProps {
   mode: "gate" | "reference";
@@ -38,20 +39,20 @@ export const DAILY_DEMO_CARDS: Card[] = IDS.map((id) => {
 });
 
 export const DAILY_DEMO_STEPS = [
-  { title: "9 Cards on Deck", body: "Nine cards, face down. One board to remember. Let's take a look.", region: "board" },
-  { title: "Study, Study, Study", body: "Pick your time: Relaxed 15s, Focused 10s, or Intense 5s (+0.5 per round solved). Remember each card's shape, number, and color. The die hasn't rolled yet.", region: "board" },
-  { title: "The Die Decides", body: `Match the shape, number, or color on the die. ${DAILY_ROUNDS} rounds. Same board, a new roll each round.`, region: "readout" },
-  { title: "Find Your Match", body: "Tap a card to pick it. Tap it again to change your mind. Your second selection locks the pair. These two stars match the SHAPE rule.", region: "board" },
-  { title: "Match or Miss", body: `A match removes the pair. A miss keeps the cards and fills a dot. ${MISSES_PER_ROUND} misses ends that round, not the whole game. Here, a circle and a square don't match.`, region: "misses" },
-  { title: "One PEEK", body: `One PEEK per game reveals the remaining cards for ${PEEK_MS / 1000} seconds. Use it before selecting a card. It shows in your results.`, region: "peek" },
-  { title: "You're Ready!", body: "Three rounds. Trust your memory. Have fun, and try not to blink.", region: "board" },
+  { title: tr("9 Cards on Deck"), body: tr("Nine cards, face down. One board to remember. Let's take a look."), region: "board" },
+  { title: tr("Study, Study, Study"), body: tr("Pick your time: Relaxed 15s, Focused 10s, or Intense 5s (+0.5 per round solved). Remember each card's shape, number, and color. The die hasn't rolled yet."), region: "board" },
+  { title: tr("The Die Decides"), body: tr("Match the shape, number, or color on the die. {n} rounds. Same board, a new roll each round.", { n: DAILY_ROUNDS }), region: "readout" },
+  { title: tr("Find Your Match"), body: tr("Tap a card to pick it. Tap it again to change your mind. Your second selection locks the pair. These two stars match the SHAPE rule."), region: "board" },
+  { title: tr("Match or Miss"), body: tr("A match removes the pair. A miss keeps the cards and fills a dot. {n} misses ends that round, not the whole game. Here, a circle and a square don't match.", { n: MISSES_PER_ROUND }), region: "misses" },
+  { title: tr("One PEEK"), body: tr("One PEEK per game reveals the remaining cards for {n} seconds. Use it before selecting a card. It shows in your results.", { n: PEEK_MS / 1000 }), region: "peek" },
+  { title: tr("You're Ready!"), body: tr("Three rounds. Trust your memory. Have fun, and try not to blink."), region: "board" },
 ] as const;
 
 type Rule = "SHAPE" | "NUMBER" | "COLOR";
 type Scene = { face: number[]; selected: number[]; removed: number[]; wrong: number[]; ghost: boolean; seconds: number | null; rule: Rule | null; peekSpent: boolean; peeking: boolean; dealing: boolean; misses: number; roll: number; rolling: boolean; settled: boolean };
 const blank = (): Scene => ({ face: [], selected: [], removed: [], wrong: [], ghost: false, seconds: null, rule: null, peekSpent: false, peeking: false, dealing: false, misses: 0, roll: 0, rolling: false, settled: false });
 // Same labels as the live board's readout.
-const RULE_LABEL: Record<Rule, string> = { SHAPE: "Match the Shape", NUMBER: "Match the Number", COLOR: "Match the Color" };
+const RULE_LABEL: Record<Rule, string> = { SHAPE: tr("Match the Shape"), NUMBER: tr("Match the Number"), COLOR: tr("Match the Color") };
 /** Gap between cards on the live board. */
 const BOARD_GAP = 8;
 /** The live board's claim-resolution beat between the second tap and the reveal. */
@@ -222,8 +223,8 @@ export default function DailyDemo({ mode, onStart, onClose }: DailyDemoProps) {
   const readout: React.ReactNode = step === 0 ? (scene.dealing ? "Dealing" : "\u00A0")
     : step === 1 ? (scene.seconds !== null ? countdown(scene.seconds) : "\u00A0")
     : scene.peeking ? (scene.seconds ? countdown(scene.seconds) : "\u00A0")
-    : scene.ghost ? "Great Match!"
-    : scene.wrong.length > 0 ? "Not Quite"
+    : scene.ghost ? tr("Great Match!")
+    : scene.wrong.length > 0 ? tr("Not Quite")
     : scene.rule ? RULE_LABEL[scene.rule] : "Rolling";
 
   const onKeyDown = (event: React.KeyboardEvent) => {
@@ -238,14 +239,14 @@ export default function DailyDemo({ mode, onStart, onClose }: DailyDemoProps) {
     if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
   };
 
-  return <div ref={root} role="dialog" aria-modal="true" aria-label="How to Play Whoop! Whoop! Daily" data-testid="daily-demo" onKeyDown={onKeyDown}
+  return <div ref={root} role="dialog" aria-modal="true" aria-label={tr("How to Play Whoop! Whoop! Daily")} data-testid="daily-demo" onKeyDown={onKeyDown}
     style={{ position: "fixed", inset: 0, height: "var(--ww-vh)", zIndex: 1000, background: COLORS.panel, color: COLORS.ink, padding: SPACE[6], paddingBottom: `calc(${SPACE[6]}px + env(safe-area-inset-bottom))`, boxSizing: "border-box", overflowY: "auto", display: "flex", justifyContent: "center" }}>
     <div style={{ width: "100%", maxWidth: landscape ? 760 : roomy ? 460 : 420, minHeight: 0, display: "flex", flexDirection: "column", gap: short ? SPACE[3] : SPACE[4] }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flex: "none", gap: SPACE[8] }}>
-        <div aria-label={`Step ${step + 1} of ${DAILY_DEMO_STEPS.length}`} style={{ display: "flex", gap: SPACE[4] }}>
+        <div aria-label={tr("Step {n} of {total}", { n: step + 1, total: DAILY_DEMO_STEPS.length })} style={{ display: "flex", gap: SPACE[4] }}>
           {DAILY_DEMO_STEPS.map((_, i) => <span key={i} aria-hidden="true" style={{ width: SPACE[3] * 1.5, height: SPACE[3] * 1.5, borderRadius: "50%", border: BORDER.standard, background: i <= step ? COLORS.ink : "transparent" }} />)}
         </div>
-        <CloseButton label="Skip" ariaLabel={mode === "gate" ? "Skip how to play and continue" : "Close how to play"} onClick={dismiss} />
+        <CloseButton label={tr("Skip")} ariaLabel={mode === "gate" ? tr("Skip how to play and continue") : tr("Close how to play")} onClick={dismiss} />
       </div>
       <div style={landscape ? { flex: "1 1 auto", minHeight: 0, display: "flex", gap: SPACE[8] } : { display: "contents" }}>
       <div style={landscape ? { flex: "1 1 0", minWidth: 0, minHeight: 0, display: "flex", flexDirection: "column", gap: SPACE[3] } : { display: "contents" }}>
@@ -254,7 +255,7 @@ export default function DailyDemo({ mode, onStart, onClose }: DailyDemoProps) {
         <DailyStatusBar
           control={null}
           fitTitle={false}
-          caption={<>Round {step === 2 && scene.roll ? scene.roll : 1} of {DAILY_ROUNDS}</>}
+          caption={<>{tr("Round {n} of {total}", { n: step === 2 && scene.roll ? scene.roll : 1, total: DAILY_ROUNDS })}</>}
           title={
             <Spot on={lit("readout") || lit("board") && step === 1} style={{ width: "100%" }}>
               <div data-testid="daily-demo-readout" style={{ ...textStyle("title", false), lineHeight: 1.1, color: COLORS.ink, fontVariantNumeric: "tabular-nums", minHeight: "1.1em", whiteSpace: "nowrap", textAlign: "center" }}>
@@ -270,7 +271,7 @@ export default function DailyDemo({ mode, onStart, onClose }: DailyDemoProps) {
           }
           peek={
             <Spot on={lit("peek")} style={{ flex: "0 0 auto" }}>
-              <button type="button" tabIndex={-1} aria-hidden="true" disabled style={{ ...peekButtonStyle(scene.peekSpent), pointerEvents: "none" }}>Peek</button>
+              <button type="button" tabIndex={-1} aria-hidden="true" disabled style={{ ...peekButtonStyle(scene.peekSpent), pointerEvents: "none" }}>{tr("Peek")}</button>
             </Spot>
           }
         />
@@ -297,9 +298,9 @@ export default function DailyDemo({ mode, onStart, onClose }: DailyDemoProps) {
         <p style={{ ...textStyle("body", true), fontSize: roomy ? FONT_SIZE.lg : undefined, textWrap: "balance", margin: 0 }}>{tieLastWords(current.body)}</p>
       </div>
       <div style={{ display: "flex", gap: SPACE[4], flex: "none", paddingBottom: SPACE[2] }}>
-        {step > 0 && <Button className="ww-press" onClick={() => changeStep(step - 1)} style={{ ...buttonStyle("neutral", "md", { mobile: true }), flex: 1 }}><ChevronLeft aria-hidden="true" />Back</Button>}
+        {step > 0 && <Button className="ww-press" onClick={() => changeStep(step - 1)} style={{ ...buttonStyle("neutral", "md", { mobile: true }), flex: 1 }}><ChevronLeft aria-hidden="true" />{tr("Back")}</Button>}
         <Button data-demo-next className="ww-press" onClick={step === DAILY_DEMO_STEPS.length - 1 ? finish : () => changeStep(step + 1)} style={{ ...buttonStyle("primary", "md", { mobile: true }), flex: step === DAILY_DEMO_STEPS.length - 1 ? 2 : 1 }}>
-          {step === DAILY_DEMO_STEPS.length - 1 ? `Start Daily #${getDailyNumber()}` : "Next"}<ChevronRight aria-hidden="true" />
+          {step === DAILY_DEMO_STEPS.length - 1 ? tr("Start Daily #{n}", { n: getDailyNumber() }) : tr("Next")}<ChevronRight aria-hidden="true" />
         </Button>
       </div>
       </div>

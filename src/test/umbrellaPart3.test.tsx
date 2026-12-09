@@ -115,8 +115,8 @@ describe("Part 3 Home control", () => {
     const view = src("src/components/together/TogetherHeader.tsx");
     expect(view).toContain("{umbrella ? leaveButton : null}");
     expect(view).toContain("{umbrella ? null : leaveButton}");
-    expect(view.indexOf("{umbrella ? leaveButton : null}")).toBeLessThan(view.indexOf("Round: {round}"));
-    expect(view.indexOf("{umbrella ? null : leaveButton}")).toBeGreaterThan(view.indexOf('aria-label="Settings"'));
+    expect(view.indexOf("{umbrella ? leaveButton : null}")).toBeLessThan(view.indexOf('tr("Round: {n}", { n: round })'));
+    expect(view.indexOf("{umbrella ? null : leaveButton}")).toBeGreaterThan(view.indexOf('aria-label={tr("Settings")}'));
     expect(view).toContain('data-testid="classic-game-leave"');
   });
 

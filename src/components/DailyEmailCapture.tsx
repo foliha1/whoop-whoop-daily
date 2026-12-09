@@ -8,6 +8,7 @@ import { playSubscribed } from "@/lib/sounds";
 import { trackDaily } from "@/lib/dailyEvents";
 import { BORDER, COLORS, FONT_FAMILY, RADIUS, SPACE, buttonStyle } from "@/lib/tokens";
 import { SIGN_IN_ENABLED } from "@/lib/featureFlags";
+import { tr } from "@/lib/i18n";
 
 
 const GEIST = '"Geist", "Geist Sans", system-ui, -apple-system, "Segoe UI", sans-serif';
@@ -54,10 +55,10 @@ const DailyEmailCapture: React.FC<{
 }> = ({
   source,
   onSubscribed,
-  heading = "Get tomorrow's grid.",
-  body = "A new game every morning, plus the odd game update.",
-  note = "New here, or coming back? Drop in your email.",
-  submitLabel = "Sign Me Up",
+  heading = tr("Get tomorrow's grid."),
+  body = tr("A new game every morning, plus the odd game update."),
+  note = tr("New here, or coming back? Drop in your email."),
+  submitLabel = tr("Sign Me Up"),
   successMessage,
   autoFocus = false,
   onChoiceRequiredChange,
@@ -152,11 +153,11 @@ const ReminderSignup: React.FC<{
     if (status === "sending") return;
     hapticTap();
     if (email.trim().length === 0) {
-      fail("Add your email first.");
+      fail(tr("Add your email first."));
       return;
     }
     if (!isValidEmail(email)) {
-      fail("That doesn't look like an email.");
+      fail(tr("That doesn't look like an email."));
       return;
     }
     setStatus("sending");
@@ -182,7 +183,7 @@ const ReminderSignup: React.FC<{
     } else {
 
       setStatus("error");
-      setErrorMessage("We couldn't confirm your signup. Please try again.");
+      setErrorMessage(tr("We couldn't confirm your signup. Please try again."));
       hapticError();
     }
   };
@@ -198,7 +199,7 @@ const ReminderSignup: React.FC<{
           <p style={{ ...bodyStyle, overflowWrap: "anywhere", fontWeight: 700 }}>{email.trim().toLowerCase()}</p>
           <p style={{ ...bodyStyle, color: COLORS.inkMuted }}>See you at tomorrow's grid. You can unsubscribe from any email.</p>
         </div>
-        <AppButton ref={doneRef} type="button" roleStyle="secondary" size="lg" fullWidth onClick={onDone}>Let's play</AppButton>
+        <AppButton ref={doneRef} type="button" roleStyle="secondary" size="lg" fullWidth onClick={onDone}>{tr("Let's play")}</AppButton>
       </div>
     );
     return (
@@ -214,8 +215,8 @@ const ReminderSignup: React.FC<{
         }}
       >
         {restored
-          ? "Welcome back."
-          : (successMessage ?? "You're in. See you tomorrow.")}
+          ? tr("Welcome back.")
+          : (successMessage ?? tr("You're in. See you tomorrow."))}
       </p>
     );
   }
@@ -259,7 +260,7 @@ const ReminderSignup: React.FC<{
         inputMode="email"
         autoComplete="email"
         maxLength={255}
-        aria-label="Email address"
+        aria-label={tr("Email address")}
         aria-invalid={invalidEmail ? true : undefined}
         aria-describedby={status === "error" ? errorId : undefined}
         readOnly={status === "sending"}
@@ -300,7 +301,7 @@ const ReminderSignup: React.FC<{
           rel="noopener noreferrer"
           style={{ color: COLORS.inkMuted, textDecoration: "underline" }}
         >
-          Privacy
+          {tr("Privacy")}
         </a>
         .
       </p>

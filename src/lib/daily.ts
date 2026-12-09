@@ -9,6 +9,7 @@ import { STUDY_LEVELS_ENABLED } from "@/lib/featureFlags";
 import { umbrellaOn } from "@/lib/launch";
 import { debugAllowedHost } from "@/lib/previewHost";
 import { DAILY_ROUNDS, type DailyMark } from "@/lib/dailyEngine";
+import { tr, trn } from "@/lib/i18n";
 
 /** Fixed launch day. Puzzle #1 is the local calendar date 2026-08-11. */
 export const DAILY_LAUNCH_UTC = Date.UTC(2026, 7, 11); // 2026-08-11
@@ -293,8 +294,8 @@ export function dailyShareUrl(): string {
  */
 export function formatDailyShareCaption(puzzleNumber: number): string {
   return [
-    `Hey! Look at my Whoop! Whoop! Daily #${puzzleNumber}.`,
-    "Have you done it yet?",
+    tr("Hey! Look at my Whoop! Whoop! Daily #{n}.", { n: puzzleNumber }),
+    tr("Have you done it yet?"),
     umbrellaOn() ? "whoop-whoop.com/daily" : "whoop-whoop.com",
   ].join("\n");
 }
@@ -326,19 +327,19 @@ export function formatDailyShare(
   const misses = result.totalMisses ?? 0;
   const streakTag =
     typeof streak === "number" && streak >= SHARE_STREAK_MIN
-      ? ` · ${streak} day streak`
+      ? ` · ${tr("{n} day streak", { n: streak })}`
       : "";
   const percentileTag =
     typeof percentile === "number" && Number.isFinite(percentile)
-      ? ` · Better than ${percentile}% today`
+      ? ` · ${tr("Better than {pct}% today", { pct: percentile })}`
       : "";
   const missTag =
-    misses === 0 ? "Clean" : `${misses} ${misses === 1 ? "miss" : "misses"}`;
+    misses === 0 ? tr("Clean") : trn(misses, "{n} miss", "{n} misses");
   const studyTag = STUDY_LEVELS_ENABLED ? ` · ${studyLevelLabel(result.studyLevel)}` : "";
   const line3 =
     (solved === 0
-      ? "Whooped! Better luck tomorrow."
-      : `${solved} of ${DAILY_ROUNDS} · ${missTag}`) +
+      ? tr("Whooped! Better luck tomorrow.")
+      : `${tr("{n} of {total}", { n: solved, total: DAILY_ROUNDS })} · ${missTag}`) +
     studyTag +
     streakTag +
     percentileTag;

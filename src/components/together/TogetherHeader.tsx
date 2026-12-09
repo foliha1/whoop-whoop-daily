@@ -7,6 +7,7 @@ import { INK, SURFACE, ORANGE, R_BOX, BORDER_HEAVY } from "@/lib/togetherViewCon
 import AutoFitText from "@/components/AutoFitText";
 import { usePortalHost } from "@/hooks/usePortalHost";
 import { useMotionExit } from "@/hooks/useMotionExit";
+import { tr } from "@/lib/i18n";
 
 // Top bar — 30px readout row. Settings and leave now live in the fixed
 // site header, so this bar carries only the round / deck readout.
@@ -34,7 +35,7 @@ export const Header: React.FC<{
       type="button"
       className="mp-header-btn"
       onClick={onLeave}
-      aria-label={umbrella && solo ? "Home" : "Leave game"}
+      aria-label={umbrella && solo ? tr("Home") : tr("Leave game")}
       data-testid="classic-game-leave"
       data-icon={umbrella && solo ? "home" : "x"}
       style={{
@@ -64,15 +65,15 @@ export const Header: React.FC<{
         padding: "8px 4px", gap: 4, overflow: "hidden",
         background: INK, border: BORDER_HEAVY, borderRadius: R_BOX,
       }}>
-        <div style={half}><AutoFitText minScale={0.6} style={text}>Round: {round}</AutoFitText></div>
+        <div style={half}><AutoFitText minScale={0.6} style={text}>{tr("Round: {n}", { n: round })}</AutoFitText></div>
         <div aria-hidden="true" style={{ width: 2, background: SURFACE, alignSelf: "stretch", flex: "none" }} />
-        <div style={half}><AutoFitText minScale={0.6} style={text}>{deckCount} Cards Left</AutoFitText></div>
+        <div style={half}><AutoFitText minScale={0.6} style={text}>{tr("{n} Cards Left", { n: deckCount })}</AutoFitText></div>
       </div>
       <button
         type="button"
         className="mp-header-btn"
         onClick={onSettings}
-        aria-label="Settings"
+        aria-label={tr("Settings")}
         style={{
           all: "unset",
           boxSizing: "border-box",

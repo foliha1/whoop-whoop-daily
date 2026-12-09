@@ -31,6 +31,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { StatInfoTile } from "@/components/StatInfo";
 import PlayStatsBlock from "@/components/PlayStatsBlock";
 import { PLAY_MODES, PLAY_MODE_BUTTON } from "@/lib/playModeTheme";
+import { tr } from "@/lib/i18n";
 
 const EARN_ROWS = [
   { label: "Played", value: "+1" },
@@ -122,7 +123,7 @@ const YouPage: React.FC = () => {
             {PLAY_MODES.map((mode) => <TabsTrigger key={mode} value={mode} className="ww-press ww-stats-tab" style={{ ...buttonStyle(activeTab === mode ? PLAY_MODE_BUTTON[mode] : "quiet", "md", { mobile }), minWidth: 0, padding: `0 ${SPACE[4]}px`, gap: SPACE[2] }}>{activeTab === mode && <Check size={SPACE[8]} strokeWidth={2.5} aria-hidden="true" />}{mode === "daily" ? "Daily" : mode === "solo" ? "Solo" : "Together"}</TabsTrigger>)}
           </TabsList>}
           <TabsContent value="daily" style={{ marginTop: 0, display: umbrella && activeTab !== "daily" ? "none" : undefined }}>
-        {loading ? <CardFlipLoader label="Loading Your Stats" /> : points === null ? (
+        {loading ? <CardFlipLoader label={tr("Loading Your Stats")} /> : points === null ? (
           <p data-testid="you-score-error" style={{ ...textStyle("body", mobile), color: COLORS.inkMuted, margin: 0 }}>
             {SCORE_LABEL} could not be loaded. Try again in a moment.
           </p>

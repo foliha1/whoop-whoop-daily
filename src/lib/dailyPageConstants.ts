@@ -1,13 +1,14 @@
 import React from "react";
 import { UI_ENTER_MS, UI_SECTION_STAGGER_MS, UI_SMALL_ENTER_MS } from "@/lib/animationTiming";
+import { tr } from "@/lib/i18n";
 
 /** Countdowns (study, Peek) turn red for their last three seconds. */
 export const COUNTDOWN_RED_FROM = 3;
 
 export const ATTR_LABEL: Record<string, string> = {
-  SHAPE: "Match the Shape",
-  NUMBER: "Match the Number",
-  COLOR: "Match the Color",
+  SHAPE: tr("Match the Shape"),
+  NUMBER: tr("Match the Number"),
+  COLOR: tr("Match the Color"),
 };
 
 // Results-screen entrance motion: block stagger and the per-mark sequence.

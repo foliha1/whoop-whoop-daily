@@ -10,11 +10,12 @@ import { BarChart3 } from "lucide-react";
 import DailyEmailModal from "@/components/DailyEmailModal";
 import { hapticTap } from "@/lib/haptics";
 import { COLORS, FONT_FAMILY, SPACE } from "@/lib/tokens";
+import { tr } from "@/lib/i18n";
 
 export const SUBSCRIBE_BENEFITS: { title: string; text: string; color: string }[] = [
-  { title: "Daily reminder", text: "Tomorrow's grid in your inbox every morning.", color: COLORS.blue },
-  { title: "Score keeper", text: "Your streak and stats, kept safe on any device.", color: COLORS.red },
-  { title: "Game updates", text: "The odd note when something new drops. No spam, ever.", color: COLORS.orange },
+  { title: tr("Daily reminder"), text: tr("Tomorrow's grid in your inbox every morning."), color: COLORS.blue },
+  { title: tr("Score keeper"), text: tr("Your streak and stats, kept safe on any device."), color: COLORS.red },
+  { title: tr("Game updates"), text: tr("The odd note when something new drops. No spam, ever."), color: COLORS.orange },
 ];
 
 const GEIST = '"Geist", "Geist Sans", system-ui, -apple-system, "Segoe UI", sans-serif';
@@ -56,15 +57,15 @@ const SubscribeChip: React.FC<{ style: React.CSSProperties; onSubscribed?: (emai
       >
         <span aria-hidden="true" className="ww-sub-shine" />
         <BarChart3 size={16} aria-hidden="true" />
-        Score Keeper
+        {tr("Score Keeper")}
       </button>}
       {open ? (
         <DailyEmailModal
           mode="subscribe"
           source="home"
-          heading="Stay in the loop loop."
+          heading={tr("Stay in the loop loop.")}
           intro={<SubscribeBenefits />}
-          submitLabel="Subscribe"
+          submitLabel={tr("Subscribe")}
           floating
           onClose={close}
           onSubscribed={(email) => { doneRef.current = email; }}

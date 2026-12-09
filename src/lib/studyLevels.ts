@@ -5,6 +5,7 @@
 // so they stay as they were; only names and times are player-facing.
 import { STUDY_MS } from "@/lib/dailyEngine";
 import type { Mood } from "@/components/MoodLevelRow";
+import { tr } from "@/lib/i18n";
 
 export type StudyLevel = "blink" | "glance" | "look" | "study";
 
@@ -12,9 +13,9 @@ type LevelInfo = { key: StudyLevel; name: string; ms: number };
 
 /** The levels offered at Start, easiest first (same order as Solo). */
 export const STUDY_LEVELS: readonly (LevelInfo & { mood: Mood; line: string })[] = [
-  { key: "study", name: "Relaxed", ms: 15000, mood: "relaxed", line: "Take your sweet time." },
-  { key: "look", name: "Focused", ms: STUDY_MS, mood: "focused", line: "The classic ten." },
-  { key: "blink", name: "Intense", ms: 5000, mood: "intense", line: "Blink and it's gone." },
+  { key: "study", name: "Relaxed", ms: 15000, mood: "relaxed", line: tr("Take your sweet time.") },
+  { key: "look", name: "Focused", ms: STUDY_MS, mood: "focused", line: tr("The classic ten.") },
+  { key: "blink", name: "Intense", ms: 5000, mood: "intense", line: tr("Blink and it's gone.") },
 ];
 
 /** Glance was in the first trial only; kept so any saved result still reads. */
@@ -50,7 +51,7 @@ export function studyMsFor(level: unknown): number {
 export function studyLevelLabel(level: unknown): string {
   const key = normalizeStudyLevel(level);
   const l = ALL_LEVELS.find((x) => x.key === key)!;
-  return `${l.name} ${Math.round(l.ms / 1000)}s`;
+  return `${tr(l.name)} ${Math.round(l.ms / 1000)}s`;
 }
 
 /** Where the player's chosen Daily level is kept on this device. */

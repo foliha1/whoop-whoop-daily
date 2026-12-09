@@ -4,6 +4,7 @@ import { Home } from "lucide-react";
 import { BORDER, COLORS, FONT_FAMILY, RADIUS, RAW, SPACE, buttonStyle, textStyle } from "@/lib/tokens";
 import AnimatedFelix from "@/components/AnimatedFelix";
 import type { FelixReaction } from "@/lib/felixRig";
+import { tr } from "@/lib/i18n";
 
 export interface FelixContext {
   streak?: number | null;
@@ -23,59 +24,59 @@ export function felixDailyComment(
   const allSolved = roundsSolved >= 3;
   if (peekUsed && !allSolved) {
     return pick([
-      "Even with the peek? Don't worry, your secret is safe with me. Rematch in Solo?",
-      "A quick peek and still a miss? Hey, it happens. Shake it off in Solo.",
-      "I saw that peek! Even a second look couldn't save that round. Come get your revenge.",
+      tr("Even with the peek? Don't worry, your secret is safe with me. Rematch in Solo?"),
+      tr("A quick peek and still a miss? Hey, it happens. Shake it off in Solo."),
+      tr("I saw that peek! Even a second look couldn't save that round. Come get your revenge."),
     ], seed);
   }
   if (peekUsed && allSolved) {
     return pick([
-      "Hey, a win is a win, even if you had to take a little peek. Try Solo with no helpers!",
-      "Sneaking a peek to seal the deal? I respect the hustle. Let's see how you do in Solo.",
+      tr("Hey, a win is a win, even if you had to take a little peek. Try Solo with no helpers!"),
+      tr("Sneaking a peek to seal the deal? I respect the hustle. Let's see how you do in Solo."),
     ], seed);
   }
   if (streak !== null && streak >= 10 && roundsSolved >= 2) {
     return pick([
-      `A ${streak}-day streak? Don't let it go to your head. Solo is a whole different beast.`,
-      `${streak} days in a row! You're on fire. Think you can keep that pace against me?`,
+      tr("A {n}-day streak? Don't let it go to your head. Solo is a whole different beast.", { n: streak }),
+      tr("{n} days in a row! You're on fire. Think you can keep that pace against me?", { n: streak }),
     ], seed);
   }
   if (streak !== null && streak >= 3 && roundsSolved >= 2 && seed % 2 === 0) {
     return pick([
-      `${streak}-day streak and climbing. Keep the momentum going in Solo!`,
-      "Building up quite the streak! Care to test those reflexes against me?",
+      tr("{n}-day streak and climbing. Keep the momentum going in Solo!", { n: streak }),
+      tr("Building up quite the streak! Care to test those reflexes against me?"),
     ], seed >> 1);
   }
   if (allSolved && totalMisses === 0) {
     return pick([
-      "A perfect Daily? Show-off. Now come try that against me.",
-      "Zero misses, clean sweep. Impressive. But can you do it with me on the clock?",
-      "Flawless memory today! Solo is waiting whenever you want a real challenge.",
+      tr("A perfect Daily? Show-off. Now come try that against me."),
+      tr("Zero misses, clean sweep. Impressive. But can you do it with me on the clock?"),
+      tr("Flawless memory today! Solo is waiting whenever you want a real challenge."),
     ], seed);
   }
   if (allSolved) {
     return pick([
-      "Three rounds solved. I may have met my match. Care to test that theory?",
-      "You got there in the end! Ready to see how fast you are in Solo?",
-      "A few bumps along the way, but all three solved. Let's see what you've got in Solo.",
+      tr("Three rounds solved. I may have met my match. Care to test that theory?"),
+      tr("You got there in the end! Ready to see how fast you are in Solo?"),
+      tr("A few bumps along the way, but all three solved. Let's see what you've got in Solo."),
     ], seed);
   }
   if (roundsSolved === 2) {
     return pick([
-      "Two out of three. Not bad, but I think you have one more in you.",
-      "So close to a clean sweep. Come shake off that last round in Solo.",
-      "Two down, one got away. Quick warm-up before you play me?",
+      tr("Two out of three. Not bad, but I think you have one more in you."),
+      tr("So close to a clean sweep. Come shake off that last round in Solo."),
+      tr("Two down, one got away. Quick warm-up before you play me?"),
     ], seed);
   }
   if (roundsSolved === 1) {
     return pick([
-      "One round solved. I have a feeling you are just warming up.",
-      "Just getting your bearings today. Come play a round of Solo to get in the groove.",
+      tr("One round solved. I have a feeling you are just warming up."),
+      tr("Just getting your bearings today. Come play a round of Solo to get in the groove."),
     ], seed);
   }
   return pick([
-    "That Daily was a tricky one. Come play me in Solo and get your revenge.",
-    "Rough board today! Happens to the best of us. Solo is ready when you want payback.",
+    tr("That Daily was a tricky one. Come play me in Solo and get your revenge."),
+    tr("Rough board today! Happens to the best of us. Solo is ready when you want payback."),
   ], seed);
 }
 
@@ -129,7 +130,7 @@ const DailySoloPrompt: React.FC<{
 
   return (
     <section
-      aria-label="FELIX's Solo challenge"
+      aria-label={tr("FELIX's Solo challenge")}
       data-testid="results-solo-prompt"
       style={{
         alignSelf: "stretch",
@@ -200,7 +201,7 @@ const DailySoloPrompt: React.FC<{
             <circle cx="16" cy="11" r="5" fill="none" stroke="currentColor" strokeWidth="2.5" />
             <path d="M6 27c2-5 6-7 10-7s8 2 10 7" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
           </svg>
-          Play Solo
+          {tr("Play Solo")}
         </Link>
         {onDone && (
           <button
@@ -219,7 +220,7 @@ const DailySoloPrompt: React.FC<{
             }}
           >
             <Home size={20} aria-hidden="true" />
-            Done
+            {tr("Done")}
           </button>
         )}
       </div>

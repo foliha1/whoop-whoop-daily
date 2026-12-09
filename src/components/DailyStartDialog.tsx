@@ -6,6 +6,7 @@ import { STUDY_LEVELS_ENABLED } from "@/lib/featureFlags";
 import { DEFAULT_STUDY_LEVEL, STUDY_LEVELS, getDailyStudyLevel, setDailyStudyLevel, studyMsFor, type StudyLevel } from "@/lib/studyLevels";
 import MoodLevelRow from "@/components/MoodLevelRow";
 import { playConfirm, unlockAudio } from "@/lib/sounds";
+import { tr } from "@/lib/i18n";
 
 /** Returning-player welcome lines; one per puzzle, cycling by puzzle number. */
 export const DAILY_WELCOME_LINES = [
@@ -27,7 +28,7 @@ export const dailyWelcomeLine = (puzzleNumber: number): readonly [string, string
   DAILY_WELCOME_LINES[((puzzleNumber % DAILY_WELCOME_LINES.length) + DAILY_WELCOME_LINES.length) % DAILY_WELCOME_LINES.length];
 
 /** Felix's pick, 7 Dec 2026. The puzzle name sits in the status bar above. */
-export const DAILY_LEVEL_QUESTION = "How long do you need?";
+export const DAILY_LEVEL_QUESTION = tr("How long do you need?");
 /** Only Intense (key blink) earns a bonus: +0.5 per solved round, server-side
  *  (public.whoop_points_study_bonus, mirrored by studyLevelBonus). */
 const BONUS_LEVEL: StudyLevel = "blink";
@@ -126,12 +127,12 @@ const DailyStartDialog: React.FC<{
                 {DAILY_LEVEL_QUESTION}
               </h1>
               <p id="daily-start-body" style={{ ...textStyle("caption", mobile), color: COLORS.inkMuted, margin: 0 }}>
-                Intense = Bonus +{BONUS_PER_ROUND} per round solved
+                {tr("Intense = Bonus +{n} per round solved", { n: BONUS_PER_ROUND })}
               </p>
             </div>
             <div
               role="radiogroup"
-              aria-label="Study time"
+              aria-label={tr("Study time")}
               style={{ display: "flex", flexDirection: "column", gap: compact ? SPACE[3] : SPACE[4] }}
             >
               {STUDY_LEVELS.map((opt, i) => (
@@ -149,7 +150,7 @@ const DailyStartDialog: React.FC<{
                   }
                   label={
                     <span style={{ display: "inline-flex", alignItems: "center", gap: SPACE[4] }}>
-                      {opt.name}
+                      {tr(opt.name)}
                       {opt.key === BONUS_LEVEL ? (
                         // Same size as Solo's score chips (TogetherChips ChipCell):
                         // 22px tall, 4px radius, filled black (cream at night), set in Geist.
@@ -172,7 +173,7 @@ const DailyStartDialog: React.FC<{
                             color: BONUS_TONE.fg,
                           }}
                         >
-                          +{BONUS_PER_ROUND} / round
+                          {tr("+{n} / round", { n: BONUS_PER_ROUND })}
                         </span>
                       ) : null}
                     </span>
@@ -195,7 +196,7 @@ const DailyStartDialog: React.FC<{
               {dailyTitle(puzzleNumber)}
             </h1>
             <p id="daily-start-body" style={{ ...textStyle("body", mobile), color: COLORS.ink, margin: 0 }}>
-              {dailyWelcomeLine(puzzleNumber)[0]}<br />{dailyWelcomeLine(puzzleNumber)[1]}
+              {tr(dailyWelcomeLine(puzzleNumber)[0])}<br />{tr(dailyWelcomeLine(puzzleNumber)[1])}
             </p>
           </>
         )}
@@ -210,7 +211,7 @@ const DailyStartDialog: React.FC<{
             className="ww-press"
             style={{ ...buttonStyle("ink", "lg", { mobile, fullWidth: true, disabled: busy || exiting }), width: "100%" }}
           >
-            {busy ? "Dealing…" : STUDY_LEVELS_ENABLED ? `Start (you have ${studyMsFor(level) / 1000}s)` : "Start"}
+            {busy ? tr("Dealing…") : STUDY_LEVELS_ENABLED ? tr("Start (you have {n}s)", { n: studyMsFor(level) / 1000 }) : tr("Start")}
           </button>
           {onHowTo ? (
             <button
@@ -228,7 +229,7 @@ const DailyStartDialog: React.FC<{
                 textDecoration: "underline",
               }}
             >
-              How to Play
+              {tr("How to Play")}
             </button>
           ) : null}
         </div>

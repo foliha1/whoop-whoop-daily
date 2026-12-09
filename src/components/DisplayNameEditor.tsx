@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n";
 import React from "react";
 import { DISPLAY_NAME_ERROR, DISPLAY_NAME_MAX, sliceDisplayName } from "@/lib/displayName";
 import { resolveDisplayName, saveDisplayName } from "@/lib/profile";
@@ -14,7 +15,7 @@ const DisplayNameEditor: React.FC<{ mobile: boolean }> = ({ mobile }) => {
     if (value === savedRef.current) return;
     setMessage(null);
     void saveDisplayName(value)
-      .then((name) => { savedRef.current = name; setValue(name); setMessage("Name saved."); })
+      .then((name) => { savedRef.current = name; setValue(name); setMessage(tr("Name saved.")); })
       .catch(() => setMessage(DISPLAY_NAME_ERROR));
   };
 
@@ -34,7 +35,7 @@ const DisplayNameEditor: React.FC<{ mobile: boolean }> = ({ mobile }) => {
       style={{ display: "flex", flexDirection: "column", gap: SPACE[3] }}
     >
       <label htmlFor="global-display-name" style={{ ...textStyle("label", mobile), color: COLORS.inkMuted }}>
-        Your name
+        {tr("Your name")}
       </label>
       <div style={{ display: "flex", gap: SPACE[3] }}>
         <input

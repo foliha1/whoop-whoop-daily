@@ -2,6 +2,7 @@ import { COLORS, RAW } from "@/lib/tokens";
 import type { PublicState } from "@/lib/publicState";
 import type { TransientEvent } from "@/lib/multiplayer";
 import { INK, SURFACE, PANEL, MUTED, RED, BLUE, ORANGE, GREEN } from "@/lib/togetherViewConstants";
+import { tr } from "@/lib/i18n";
 
 export type ChipKind =
   | "WHOOP"
@@ -25,21 +26,21 @@ export const CHIP: Record<ChipKind, ChipStyle> = {
   // use onRed/onBlue, orange and green carry RAW.warmBlack — never themed
   // surface/ink, which flips in night mode. Spook purple supports large text at 3:1.
   IDLE:         { bg: PANEL,  border: INK,   nameBg: SURFACE, nameBorder: INK,   name: INK,   badgeBg: INK,   badgeText: SURFACE, label: INK,     labelText: null,           italic: false },
-  ROLLING:      { bg: ORANGE, border: INK,   nameBg: SURFACE, nameBorder: INK,   name: INK,   badgeBg: INK,   badgeText: SURFACE, label: RAW.warmBlack, labelText: "ROLLING",      italic: false },
+  ROLLING:      { bg: ORANGE, border: INK,   nameBg: SURFACE, nameBorder: INK,   name: INK,   badgeBg: INK,   badgeText: SURFACE, label: RAW.warmBlack, labelText: tr("ROLLING"),      italic: false },
   WHOOP:        { bg: RED,    border: INK,   nameBg: SURFACE, nameBorder: INK,   name: INK,   badgeBg: INK,   badgeText: SURFACE, label: COLORS.onRed,     labelText: "WHOOP!", italic: true  },
-  FLIPPING:     { bg: BLUE,   border: INK,   nameBg: SURFACE, nameBorder: INK,   name: INK,   badgeBg: INK,   badgeText: SURFACE, label: COLORS.onBlue,     labelText: "FLIPPING",     italic: false },
-  GREAT_MATCH:  { bg: GREEN,  border: INK,   nameBg: SURFACE, nameBorder: INK,   name: INK,   badgeBg: INK,   badgeText: SURFACE, label: RAW.warmBlack, labelText: "GREAT MATCH!", italic: true  },
+  FLIPPING:     { bg: BLUE,   border: INK,   nameBg: SURFACE, nameBorder: INK,   name: INK,   badgeBg: INK,   badgeText: SURFACE, label: COLORS.onBlue,     labelText: tr("FLIPPING"),     italic: false },
+  GREAT_MATCH:  { bg: GREEN,  border: INK,   nameBg: SURFACE, nameBorder: INK,   name: INK,   badgeBg: INK,   badgeText: SURFACE, label: RAW.warmBlack, labelText: tr("GREAT MATCH!"), italic: true  },
   // Round-scoped wrong-claim lockout (v6.4).
   // Red-on-themed-surface text fails contrast (red on panel/surface drops
   // below 4.5:1, worst in night mode), so the name/label use theme ink and
   // the red survives as the border and badge cue — same pattern as the
   // destructive button correction.
-  PENALTY:      { bg: RED,    border: RED,   nameBg: PANEL,   nameBorder: RED,   name: INK,   badgeBg: RED,   badgeText: COLORS.onRed, label: COLORS.onRed,  labelText: "PENALTY",      italic: false },
+  PENALTY:      { bg: RED,    border: RED,   nameBg: PANEL,   nameBorder: RED,   name: INK,   badgeBg: RED,   badgeText: COLORS.onRed, label: COLORS.onRed,  labelText: tr("PENALTY"),      italic: false },
   // GONE — heartbeat stale, seat presumed lost. Harsher than DISCONNECTED.
-  GONE:         { bg: PANEL,  border: RED,   nameBg: SURFACE, nameBorder: RED,   name: INK,   badgeBg: RED,   badgeText: COLORS.onRed, label: INK,     labelText: "GONE",         italic: false },
+  GONE:         { bg: PANEL,  border: RED,   nameBg: SURFACE, nameBorder: RED,   name: INK,   badgeBg: RED,   badgeText: COLORS.onRed, label: INK,     labelText: tr("GONE"),         italic: false },
   // DISCONNECTED — self-reported backgrounded tab; gentler, takes precedence
   // over GONE so a reversible absence never reads as the harsher state.
-  DISCONNECTED: { bg: MUTED,  border: MUTED, nameBg: PANEL,   nameBorder: MUTED, name: MUTED, badgeBg: MUTED, badgeText: PANEL,   label: PANEL,   labelText: "DISCONNECTED", italic: false },
+  DISCONNECTED: { bg: MUTED,  border: MUTED, nameBg: PANEL,   nameBorder: MUTED, name: MUTED, badgeBg: MUTED, badgeText: PANEL,   label: PANEL,   labelText: tr("DISCONNECTED"), italic: false },
   EMPTY:        { bg: PANEL,  border: MUTED, nameBg: PANEL,   nameBorder: MUTED, name: MUTED, badgeBg: MUTED, badgeText: PANEL,   label: MUTED,   labelText: null,           italic: false },
 };
 
@@ -74,7 +75,7 @@ export function deriveChips(
     else if (s.phase === "FLIPPING" && s.flipper === seat) kind = "FLIPPING";
     out.push({
       kind,
-      name: seat === mySeat ? "YOU" : entry.display_name,
+      name: seat === mySeat ? tr("YOU") : entry.display_name,
       score: s.scores[seat] ?? 0,
       seat,
     });

@@ -4,12 +4,13 @@ import MoodLevelRow, { type Mood } from "@/components/MoodLevelRow";
 import { COLORS, SPACE, textStyle } from "@/lib/tokens";
 import { BOT_LEVEL_ORDER, type BotLevel } from "@/lib/whoopBrain";
 import { SOLO_LEVEL_LABEL } from "@/lib/soloLevel";
+import { tr } from "@/lib/i18n";
 
 /** One line per mood, in FELIX's own voice. */
 const LEVEL_LINE: Record<BotLevel, string> = {
-  easy: "Here for a good time.",
-  normal: "May the best memory win.",
-  hard: "I don't miss.",
+  easy: tr("Here for a good time."),
+  normal: tr("May the best memory win."),
+  hard: tr("I don't miss."),
 };
 /** Solo levels are the three moods of FELIX (colours and pips in MoodLevelRow). */
 const LEVEL_MOOD: Record<BotLevel, Mood> = { easy: "relaxed", normal: "focused", hard: "intense" };
@@ -100,7 +101,7 @@ const SoloStartCard: React.FC<{
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: SPACE[3] }}>
           <AnimatedFelix size={felixSize} mood={LEVEL_MOOD[level]} />
           <h1 id="solo-start-title" style={{ ...textStyle("title", mobile), color: COLORS.ink, margin: 0 }}>
-            Which FELIX are you up against?
+            {tr("Which FELIX are you up against?")}
           </h1>
         </div>
 
@@ -145,7 +146,7 @@ const SoloStartCard: React.FC<{
               cursor: "pointer",
             }}
           >
-            How to Play
+            {tr("How to Play")}
           </button>
         ) : null}
 

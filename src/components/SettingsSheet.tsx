@@ -41,13 +41,14 @@ import DailyRecognition from "@/components/DailyRecognition";
 import { formatStreakLine } from "@/lib/dailyResults";
 import { useUmbrella } from "@/lib/launch";
 import InstallAppButton from "@/components/InstallAppButton";
+import { LANG, LANGS, setLang, tr } from "@/lib/i18n";
 
 const TOUCH = 44;
 
 const APPEARANCE_OPTIONS: { value: ThemeMode; label: string }[] = [
-  { value: "light", label: "Light" },
-  { value: "night", label: "Night" },
-  { value: "system", label: "System" },
+  { value: "light", label: tr("Light") },
+  { value: "night", label: tr("Night") },
+  { value: "system", label: tr("System") },
 ];
 
 const labelStyle: React.CSSProperties = {
@@ -242,20 +243,20 @@ const SettingsSheet: React.FC<SettingsSheetProps> = ({ onClose, product, onHowTo
               color: COLORS.ink,
             }}
           >
-            Settings
+            {tr("Settings")}
           </h2>
           <CloseButton
-            label="Close"
+            label={tr("Close")}
             onClick={requestExit}
-            ariaLabel="Close settings"
+            ariaLabel={tr("Close settings")}
             data-testid="settings-sheet-close"
           />
         </div>
 
         {/* Appearance */}
         <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-          <p style={labelStyle}>Appearance</p>
-          <div role="group" aria-label="Appearance" style={{ display: "flex", gap: 8 }}>
+          <p style={labelStyle}>{tr("Appearance")}</p>
+          <div role="group" aria-label={tr("Appearance")} style={{ display: "flex", gap: 8 }}>
             {APPEARANCE_OPTIONS.map((opt) => {
               const active = mode === opt.value;
               return (
@@ -264,6 +265,39 @@ const SettingsSheet: React.FC<SettingsSheetProps> = ({ onClose, product, onHowTo
                   type="button"
                   aria-pressed={active}
                   onClick={() => setMode(opt.value)}
+                  className="ww-press"
+                  style={{
+                    flex: 1,
+                    minHeight: TOUCH,
+                    cursor: "pointer",
+                    fontFamily: FONT_FAMILY,
+                    fontSize: 15,
+                    letterSpacing: "0.03em",
+                    ...buttonStyle("quiet", "md", { selected: active }),
+                    boxSizing: "border-box",
+                  }}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Language: saved per device; the page reloads so every screen switches together. */}
+        <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+          <p style={labelStyle}>{tr("Language")}</p>
+          <div role="group" aria-label={tr("Language")} style={{ display: "flex", gap: 8 }}>
+            {LANGS.map((opt) => {
+              const active = LANG === opt.value;
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  lang={opt.value}
+                  aria-pressed={active}
+                  data-testid={`settings-lang-${opt.value}`}
+                  onClick={() => setLang(opt.value)}
                   className="ww-press"
                   style={{
                     flex: 1,
@@ -292,7 +326,7 @@ const SettingsSheet: React.FC<SettingsSheetProps> = ({ onClose, product, onHowTo
               onChange={(next) => setSkinEnabled(next)}
             />
             <p style={{ ...textStyle("caption"), color: COLORS.inkMuted, margin: 0 }}>
-              Updates next time you open the game.
+              {tr("Updates next time you open the game.")}
             </p>
           </div>
         )}
@@ -306,7 +340,7 @@ const SettingsSheet: React.FC<SettingsSheetProps> = ({ onClose, product, onHowTo
               onChange={(next) => setHoloSkinEnabled(next)}
             />
             <p style={{ ...textStyle("caption"), color: COLORS.inkMuted, margin: 0 }}>
-              Updates next time you open the game.
+              {tr("Updates next time you open the game.")}
             </p>
           </div>
         )}
@@ -315,19 +349,19 @@ const SettingsSheet: React.FC<SettingsSheetProps> = ({ onClose, product, onHowTo
         {snowSeasonOpen() && (
           <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
             <Toggle
-              label="Holiday Snow"
+              label={tr("Holiday Snow")}
               checked={snow}
               onChange={(next) => setSnowSkinEnabled(next)}
             />
             <p style={{ ...textStyle("caption"), color: COLORS.inkMuted, margin: 0 }}>
-              Updates next time you open the game.
+              {tr("Updates next time you open the game.")}
             </p>
           </div>
         )}
 
         {/* Sound effects */}
         <Toggle
-          label="Sound effects"
+          label={tr("Sound effects")}
           checked={sfx}
           onChange={(next) => {
             setSfxEnabled(next);
@@ -336,7 +370,7 @@ const SettingsSheet: React.FC<SettingsSheetProps> = ({ onClose, product, onHowTo
         />
 
         <Toggle
-          label="Music"
+          label={tr("Music")}
           checked={music}
           onChange={(next) => {
             setMusicEnabled(next);
@@ -351,11 +385,11 @@ const SettingsSheet: React.FC<SettingsSheetProps> = ({ onClose, product, onHowTo
         {/* Home already has a How to Play button beside the gear. */}
         {product === "home" ? null : onHowTo ? (
           <button type="button" onClick={onHowTo} style={{ ...buttonStyle("ink", "md", { fullWidth: true }), width: "100%" }}>
-            How to Play
+            {tr("How to Play")}
           </button>
         ) : (
           <a href="/about#how-to-play" style={{ ...buttonStyle("ink", "md", { fullWidth: true }), width: "100%" }}>
-            How to Play
+            {tr("How to Play")}
           </a>
         )}
 
@@ -363,7 +397,7 @@ const SettingsSheet: React.FC<SettingsSheetProps> = ({ onClose, product, onHowTo
 
         {umbrella && product === "home" && dailyHistory ? (
           <section data-testid="settings-daily-history" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-            <p style={labelStyle}>Daily history</p>
+            <p style={labelStyle}>{tr("Daily history")}</p>
             {dailyHistory.streak !== null && dailyHistory.streak >= 1 ? (
               <p style={{ ...labelStyle, textTransform: "none", letterSpacing: 0, color: COLORS.ink, textAlign: "center" }}>
                 {formatStreakLine(dailyHistory.streak)}
@@ -380,19 +414,19 @@ const SettingsSheet: React.FC<SettingsSheetProps> = ({ onClose, product, onHowTo
         {/* The Whoop Score and all-time numbers require an account. */}
         {SIGN_IN_ENABLED && product === "daily" && account && (
           <a href="/you" style={{ ...buttonStyle("secondary", "md", { fullWidth: true }), width: "100%" }} data-testid="settings-you-link">
-            Your Stats
+            {tr("Your Stats")}
           </a>
         )}
 
         {SIGN_IN_ENABLED && product === "daily" && account && (
           <div data-testid="settings-account" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-            <p style={labelStyle}>Account</p>
+            <p style={labelStyle}>{tr("Account")}</p>
             <p style={{ ...labelStyle, textTransform: "none", letterSpacing: 0, fontSize: 14, color: COLORS.ink, overflowWrap: "anywhere" }}>
-              Signed in as {account}
+              {tr("Signed in as {email}", { email: account ?? "" })}
             </p>
             {reminder !== null && (
               <Toggle
-                label="Daily email"
+                label={tr("Daily email")}
                 checked={reminder}
                 onChange={(next) => {
                   setReminderState(next);
@@ -405,20 +439,20 @@ const SettingsSheet: React.FC<SettingsSheetProps> = ({ onClose, product, onHowTo
               onClick={() => void signOut()}
               style={{ ...buttonStyle("ink", "md", { fullWidth: true }), width: "100%" }}
             >
-              Sign Out
+              {tr("Sign Out")}
             </button>
             {confirmDelete ? (
               <button
                 type="button"
                 onClick={async () => {
                   const ok = await deleteAccount();
-                  setAccountMsg(ok ? "Your account was deleted." : "Couldn't delete right now. Try again.");
+                  setAccountMsg(ok ? tr("Your account was deleted.") : tr("Couldn't delete right now. Try again."));
                   setConfirmDelete(false);
                   if (ok) window.location.reload();
                 }}
                 style={{ ...buttonStyle("dangerConfirm", "md", { fullWidth: true }), width: "100%" }}
               >
-                Tap Again to Delete Everything
+                {tr("Tap Again to Delete Everything")}
               </button>
             ) : (
               <button
@@ -426,7 +460,7 @@ const SettingsSheet: React.FC<SettingsSheetProps> = ({ onClose, product, onHowTo
                 onClick={() => setConfirmDelete(true)}
                 style={{ ...buttonStyle("danger", "md", { fullWidth: true }), width: "100%" }}
               >
-                Delete Account
+                {tr("Delete Account")}
               </button>
             )}
             {accountMsg && <p role="status" style={{ ...labelStyle, textTransform: "none" }}>{accountMsg}</p>}

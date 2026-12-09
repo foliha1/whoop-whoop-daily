@@ -1,4 +1,8 @@
 import { DIE_ART } from "@/lib/assetUrls";
+import { LANG } from "@/lib/i18n";
+import dieShapeEs from "@/assets/dice/es/match-shape.svg?url";
+import dieNumberEs from "@/assets/dice/es/match-number.svg?url";
+import dieColorEs from "@/assets/dice/es/match-color.svg?url";
 // ============================================================================
 // MatchDie — a CSS 3D cube representing the match die. Six faces on a
 // preserve-3d wrapper with perspective. No Three.js, no physics.
@@ -72,11 +76,12 @@ const FACE_ATTR: Record<FaceKey, RollAttribute> = {
   top:   "COLOR",  bottom: "COLOR",
 };
 
-export const MATCH_ART_SRC: Record<RollAttribute, string> = {
-  SHAPE:  DIE_ART.SHAPE,
-  NUMBER: DIE_ART.NUMBER,
-  COLOR:  DIE_ART.COLOR,
-};
+// Spanish faces ("Misma FORMA" / "Mismo NÚMERO" / "Mismo COLOR") are drawn in
+// the same Friend lettering at the same size and viewBox as the English art,
+// so the die looks identical apart from the words.
+export const MATCH_ART_SRC: Record<RollAttribute, string> = LANG === "es"
+  ? { SHAPE: dieShapeEs, NUMBER: dieNumberEs, COLOR: dieColorEs }
+  : { SHAPE: DIE_ART.SHAPE, NUMBER: DIE_ART.NUMBER, COLOR: DIE_ART.COLOR };
 
 const FACES: FaceKey[] = ["front", "back", "right", "left", "top", "bottom"];
 

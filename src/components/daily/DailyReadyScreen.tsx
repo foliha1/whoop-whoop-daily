@@ -10,6 +10,7 @@ import { DAILY_LAUNCH_LABEL } from "@/lib/daily";
 import { formatStreakLine } from "@/lib/dailyResults";
 import { hapticTap } from "@/lib/haptics";
 import { BORDER, COLORS, RAW, RADIUS, SPACE, textStyle } from "@/lib/tokens";
+import { tr } from "@/lib/i18n";
 
 /**
  * Shared visual base for the small icon/text chips on the ready screen.
@@ -47,8 +48,8 @@ export const DailySettingsButton: React.FC<{ mobile?: boolean; onHowTo?: () => v
           hapticTap();
           setOpen(true);
         }}
-        aria-label="Settings"
-        title="Settings"
+        aria-label={tr("Settings")}
+        title={tr("Settings")}
         style={chipButtonBase(mobile)}
       >
         <Settings size={16} aria-hidden="true" />
@@ -170,7 +171,7 @@ export const DailyReadyScreen: React.FC<{
                 color: RAW.warmBlack,
               }}
             >
-              Played today
+              {tr("Played today")}
             </span>
           </div>
         )}
@@ -204,7 +205,7 @@ export const DailyReadyScreen: React.FC<{
           style={chipButtonBase(mobile)}
         >
           <HelpCircle size={16} aria-hidden="true" />
-          How to Play
+          {tr("How to Play")}
         </button>
         {/* HIDDEN: Groups chip lived here; restore when Groups ships. */}
         <DailySettingsButton mobile={mobile} onHowTo={onHowToPlay} />
@@ -233,16 +234,16 @@ export const DailyReadyScreen: React.FC<{
 
         >
           {playLoading
-            ? "Dealing…"
+            ? tr("Dealing…")
             : gated
               ? subscribed
                 ? `Coming ${DAILY_LAUNCH_LABEL}`
-                : "Get the First Daily"
+                : tr("Get the First Daily")
               : played
-                ? "See Today's Result"
+                ? tr("See Today's Result")
                 : umbrella && onboardingComplete
-                  ? "Tap to Start"
-                : "Play Today's Daily"}
+                  ? tr("Tap to Start")
+                : tr("Play Today's Daily")}
         </button>
       </div>
 

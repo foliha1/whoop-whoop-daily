@@ -5,6 +5,7 @@
 // Only rendered behind useUmbrella(); OFF screens never mount it.
 // ============================================================================
 
+import { tr } from "@/lib/i18n";
 import React from "react";
 import { House, X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -37,7 +38,7 @@ const HomeControl: React.FC<{
       type="button"
       className="ww-press ww-home-control"
       data-testid={leave ? "daily-leave" : "home-control"}
-      aria-label={leave ? "Leave today's Daily" : "Home"}
+      aria-label={leave ? tr("Leave today's Daily") : tr("Home")}
       onClick={() => (leave ? onLeave?.() : navigate("/"))}
       style={{
         ...(placement === "inline"
@@ -63,7 +64,7 @@ const HomeControl: React.FC<{
       }}
     >
       {leave ? <X size={22} aria-hidden="true" /> : <House size={22} aria-hidden="true" />}
-      <span style={srOnly}>{leave ? "Leave" : "Home"}</span>
+      <span style={srOnly}>{leave ? tr("Leave") : tr("Home")}</span>
     </button>
   );
 };

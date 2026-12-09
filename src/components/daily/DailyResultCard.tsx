@@ -17,6 +17,7 @@ import DailyMilestoneConfetti from "@/components/DailyMilestoneConfetti";
 import { hasCelebrated, isMilestonePreview, isMilestoneStreak, markCelebrated, PREVIEW_STREAK } from "@/lib/dailyMilestone";
 import { ATTR_LABEL, BLOCK_STAGGER_MS, BLOCK_IN_MS, MARK_STAGGER_MS, MARK_IN_MS, RESULT_BLOCK, blockIn, MARKS_BASE_DELAY_MS } from "@/lib/dailyPageConstants";
 import { RoundMarks, ShareBlock } from "@/components/daily/DailyShareBlock";
+import { tr, trn } from "@/lib/i18n";
 
 export const DailyResultCard: React.FC<{
   puzzleNumber: number;
@@ -246,7 +247,7 @@ export const DailyResultCard: React.FC<{
           className={resultClass}
           style={{ ...textStyle("body", mobile), color: COLORS.inkMuted, textAlign: "center", margin: 0, marginTop: SPACE[6], ...resultMotion("message") }}
         >
-          Whooped! Better luck tomorrow.
+          {tr("Whooped! Better luck tomorrow.")}
         </p>
       )}
       {/* Your daily results: this run's numbers, the round rows, and the
@@ -256,20 +257,20 @@ export const DailyResultCard: React.FC<{
         style={{ alignSelf: "stretch", display: "flex", flexDirection: "column", gap: 0, marginTop: SPACE[6], ...resultMotion("stats") }}
       >
         <h2 style={{ ...textStyle("label", mobile), color: COLORS.inkMuted, textAlign: "center", margin: 0 }}>
-          Your daily results
+          {tr("Your daily results")}
         </h2>
 
         {/* Tier 1 — a label sits close to the content it names. */}
         <div style={{ display: "flex", gap: SPACE[4], alignSelf: "stretch", marginTop: SPACE[4] }}>
 
-          {stat("Solved", `${roundsSolved}/${DAILY_ROUNDS}`)}
-          {stat("Misses", `${totalMisses}`)}
+          {stat(tr("Solved"), `${roundsSolved}/${DAILY_ROUNDS}`)}
+          {stat(tr("Misses"), `${totalMisses}`)}
           {/* Keep the three-column summary stable while the post-write streak
               read is pending. An em dash avoids inventing a zero streak. */}
           {stat(
-            "Streak",
+            tr("Streak"),
             shownStreak !== null && shownStreak >= 1
-              ? `${shownStreak} ${shownStreak === 1 ? "day" : "days"}`
+              ? trn(shownStreak, "{n} day", "{n} days")
               : "—",
             isMilestone
           )}
@@ -280,7 +281,7 @@ export const DailyResultCard: React.FC<{
             data-testid="result-study-level"
             style={{ ...textStyle("caption", mobile), color: COLORS.inkMuted, textAlign: "center", margin: 0, marginTop: SPACE[2] }}
           >
-            Study level: {studyLevelLabel(result.studyLevel)}
+            {tr("Study level: {level}", { level: studyLevelLabel(result.studyLevel) })}
           </p>
         ) : null}
         {/* Round review rows — today's information, so they live here, without
@@ -326,7 +327,7 @@ export const DailyResultCard: React.FC<{
                 >
 
                   {peekUsed && peekRound === i + 1 && (
-                    <span aria-label="Peek used this round" title="Peek used">
+                    <span aria-label={tr("Peek used this round")} title={tr("Peek used")}>
                       👀
                     </span>
                   )}
@@ -429,7 +430,7 @@ export const DailyResultCard: React.FC<{
               data-testid="sign-in-to-save"
               style={{ ...textStyle("body", mobile), color: COLORS.onBlue, margin: 0, marginBottom: SPACE[4] }}
             >
-              Sign in to save this game.
+              {tr("Sign in to save this game.")}
             </p>
           )}
           <DailyEmailCapture

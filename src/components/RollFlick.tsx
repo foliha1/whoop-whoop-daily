@@ -3,6 +3,7 @@ import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 
 import { hapticImpact } from "@/lib/haptics";
 import { playDieGrab, playDieToss } from "@/lib/sounds";
 import { FONT_FAMILY, RAW } from "@/lib/tokens";
+import { tr } from "@/lib/i18n";
 
 // Centre "Your Roll!": the match die itself (cream face, ink border, the
 // hero die's size and the tray's tilt) with "Your Roll!" on its face. Tap it,
@@ -139,7 +140,7 @@ export const RollFlick: React.FC<{
       ref={dieRef}
       data-testid="roll-flick"
       className="ww-no-press"
-      aria-label="Your roll. Tap or flick the die to roll it."
+      aria-label={tr("Your roll. Tap or flick the die to roll it.")}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={(e) => endDrag(e, false)}
@@ -175,7 +176,7 @@ export const RollFlick: React.FC<{
 /** Lettering for the centre die's face: "Your / Roll!". Shared with the roll hero, which
  *  shows it until the tumble starts so the hand-off is seamless. */
 export const DieLetters: React.FC<{ size: number; top?: string; bottom?: string }> = ({
-  size, top = "Your", bottom = "Roll!",
+  size, top = tr("Your"), bottom = tr("Roll!"),
 }) => {
   // Long names step the type down so they stay on one line.
   const longest = Math.max(top.length, bottom.length, 5);

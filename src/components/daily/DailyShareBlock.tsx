@@ -9,6 +9,7 @@ import { trackDaily } from "@/lib/dailyEvents";
 import { hapticTap } from "@/lib/haptics";
 import { BORDER, COLORS, RADIUS, SPACE, buttonStyle, textStyle } from "@/lib/tokens";
 import { MARK_STAGGER_MS } from "@/lib/dailyPageConstants";
+import { tr } from "@/lib/i18n";
 
 /** One marker per resolved call in a round, in the order they happened. */
 export const RoundMarks: React.FC<{
@@ -44,7 +45,7 @@ export const RoundMarks: React.FC<{
           <span
             key={i}
             className={cls}
-            title={m === "SOLVE" ? "Solved" : "Miss"}
+            title={m === "SOLVE" ? tr("Solved") : tr("Miss")}
             style={{
               width: SPACE[6],
               height: SPACE[6],
@@ -275,7 +276,7 @@ export const ShareBlock: React.FC<{
         <span className="ww-shine-thin" aria-hidden="true" style={{ pointerEvents: "none", background: "#F8F2E9", transformOrigin: "0 0", ...(sweep || {}) }} />
         <span className="ww-shine-wide" aria-hidden="true" style={{ pointerEvents: "none", background: "#F8F2E9", transformOrigin: "0 0", ...(sweep || {}) }} />
         <Share size={16} strokeWidth={2.25} aria-hidden="true" />
-        {working ? "Making Image…" : copied ? "Copied" : "Share"}
+        {working ? tr("Making Image…") : copied ? tr("Copied") : tr("Share")}
       </button>
 
 

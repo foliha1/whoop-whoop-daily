@@ -22,6 +22,7 @@ import { maskEmail } from "@/lib/dailySubscribe";
 import { hapticTap } from "@/lib/haptics";
 import { COLORS, FONT_FAMILY_UI, FONT_WEIGHT_UI } from "@/lib/tokens";
 import { SIGN_IN_ENABLED } from "@/lib/featureFlags";
+import { tr } from "@/lib/i18n";
 
 
 /** Text link that keeps a 44px tap target without taking 44px of layout. */
@@ -117,25 +118,25 @@ const DailyRecognition: React.FC<{
         <span>Forget {masked} on this device?</span>
         <InlineAction
           testId="daily-forget-confirm"
-          ariaLabel="Yes, forget this email on this device"
+          ariaLabel={tr("Yes, forget this email on this device")}
           onClick={() => {
             hapticTap();
             setConfirming(false);
             onForget();
           }}
         >
-          Yes, forget
+          {tr("Yes, forget")}
         </InlineAction>
         <span aria-hidden="true">·</span>
         <InlineAction
           testId="daily-forget-cancel"
-          ariaLabel="Keep this email on this device"
+          ariaLabel={tr("Keep this email on this device")}
           onClick={() => {
             hapticTap();
             setConfirming(false);
           }}
         >
-          Keep
+          {tr("Keep")}
         </InlineAction>
       </p>
     ) : email ? (
@@ -145,27 +146,27 @@ const DailyRecognition: React.FC<{
         </span>
         <InlineAction
           testId="daily-not-you"
-          ariaLabel="Not you? Forget this email on this device"
+          ariaLabel={tr("Not you? Forget this email on this device")}
           onClick={() => {
             hapticTap();
             setConfirming(true);
           }}
         >
-          Not you?
+          {tr("Not you?")}
         </InlineAction>
       </p>
     ) : SIGN_IN_ENABLED ? (
       <p style={lineStyle} data-testid="daily-recognition">
-        <span>Already playing?</span>
+        <span>{tr("Already playing?")}</span>
         <InlineAction
           testId="daily-restore-open"
-          ariaLabel="Restore your streak with your email"
+          ariaLabel={tr("Restore your streak with your email")}
           onClick={() => {
             hapticTap();
             setRestoring(true);
           }}
         >
-          Restore your streak.
+          {tr("Restore your streak.")}
         </InlineAction>
       </p>
     ) : null;

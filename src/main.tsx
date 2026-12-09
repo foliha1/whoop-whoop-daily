@@ -8,6 +8,7 @@ import { initTheme } from "./lib/nightMode";
 import { initSkin } from "./lib/skin";
 import { initHoloSkin } from "./lib/holoSkin";
 import { initSnowSkin } from "./lib/snowSkin";
+import { initLang } from "./lib/i18n";
 import "./lib/installPrompt";
 import { installModalExitFade } from "./lib/modalExitFade";
 import { installRotationReset } from "./lib/rotationReset";
@@ -18,6 +19,7 @@ initTheme();
 initSkin();
 initHoloSkin();
 initSnowSkin();
+initLang();
 installModalExitFade();
 // Landscape and back must not leave taps out of line with the screen.
 installRotationReset();

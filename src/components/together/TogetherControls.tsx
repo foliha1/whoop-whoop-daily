@@ -7,14 +7,15 @@ import AutoFitText from "@/components/AutoFitText";
 import { hapticImpact } from "@/lib/haptics";
 import { type RollAttribute } from "@/lib/multiplayer";
 import { MATCH_ART_SRC } from "@/components/MatchDie";
+import { tr } from "@/lib/i18n";
 
 /** Exported so the scripted How to Play demo can show the real call button. */
 export type ButtonKind = "WHOOP" | "YOUR_ROLL" | "SELECT_MATCH" | "DISABLED";
 const ButtonStyles: Record<ButtonKind, { bg: string; text: string; label: string }> = {
   WHOOP:        { bg: RED,    text: COLORS.onRed,     label: "Whoop! Whoop!" },
-  YOUR_ROLL:    { bg: ORANGE, text: RAW.warmBlack, label: "Your Roll!" },
-  SELECT_MATCH: { bg: BLUE,   text: COLORS.onBlue,     label: "Select Match" },
-  DISABLED:     { bg: PANEL,  text: MUTED,   label: "Wait" },
+  YOUR_ROLL:    { bg: ORANGE, text: RAW.warmBlack, label: tr("Your Roll!") },
+  SELECT_MATCH: { bg: BLUE,   text: COLORS.onBlue,     label: tr("Select Match") },
+  DISABLED:     { bg: PANEL,  text: MUTED,   label: tr("Wait") },
 };
 
 export const DieBox: React.FC<{
@@ -46,7 +47,7 @@ export const DieBox: React.FC<{
     >
       {waiting ? (
         <span
-          aria-label="Waiting for roll"
+          aria-label={tr("Waiting for roll")}
           style={{
             fontFamily: FONT_FAMILY, fontStyle: "italic", fontWeight: 400,
             fontSize: 18, lineHeight: "18px", color: RAW.warmBlack, opacity: 0.55,
@@ -54,12 +55,12 @@ export const DieBox: React.FC<{
             userSelect: "none", pointerEvents: "none",
           }}
         >
-          waiting<br/>for roll…
+          {tr("waiting")}<br/>{tr("for roll…")}
         </span>
       ) : (
         <img
           src={MATCH_ART_SRC[rule as RollAttribute]}
-          alt={`Match the ${rule}`}
+          alt={tr(rule === "SHAPE" ? "Match the shape" : rule === "COLOR" ? "Match the color" : "Match the number")}
           draggable={false}
           style={{ width: "100%", height: "100%", objectFit: "contain", display: "block", pointerEvents: "none" }}
         />

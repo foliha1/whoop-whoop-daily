@@ -14,6 +14,7 @@ import MaterialIcon from "@/components/MaterialIcon";
 import { formatPoints, type WhoopPoints } from "@/lib/whoopPoints";
 import { SCORE_LABEL, badgeArt, tierName } from "@/lib/whoopTiers";
 import { BORDER, COLORS, FONT_SIZE, RADIUS, RAW, SPACE, buttonStyle, textStyle } from "@/lib/tokens";
+import { tr } from "@/lib/i18n";
 
 const WhoopPointsChange: React.FC<{
   points: WhoopPoints | null;
@@ -162,9 +163,9 @@ const WhoopPointsChange: React.FC<{
             <Daily100Badge size={FONT_SIZE["6xl"]} fluid />
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }}>
-            <span style={{ ...textStyle("control", mobile), color: COLORS.ink }}>New Badge!</span>
+            <span style={{ ...textStyle("control", mobile), color: COLORS.ink }}>{tr("New Badge!")}</span>
             <span style={{ ...textStyle("caption", mobile), color: COLORS.inkMuted }}>
-              {KEEPSAKE_NAME}. Only for players of Daily #100.
+              {KEEPSAKE_NAME}. {tr("Only for players of Daily #100.")}
             </span>
           </div>
         </div>
@@ -195,7 +196,7 @@ const WhoopPointsChange: React.FC<{
               }}
             >
               <MaterialIcon name="leaderboard" size={16} />
-              Your Stats
+              {tr("Your Stats")}
             </Link>
           )}
           {shareAction}
@@ -206,7 +207,7 @@ const WhoopPointsChange: React.FC<{
           data-testid="result-tier-up"
           style={{ ...textStyle("captionItalic", mobile), color: RAW.warmBlack, textAlign: "center" }}
         >
-          New tier!
+          {tr("New tier!")}
         </span>
       )}
     </div>

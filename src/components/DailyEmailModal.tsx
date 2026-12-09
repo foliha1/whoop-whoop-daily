@@ -31,6 +31,7 @@ import CloseButton from "@/components/CloseButton";
 import { useDismiss } from "@/hooks/useDismiss";
 import { useMotionExit } from "@/hooks/useMotionExit";
 import { COLORS, RADIUS, SPACE, panelStyle } from "@/lib/tokens";
+import { tr } from "@/lib/i18n";
 
 const FOCUSABLE =
   'button:not([disabled]), input:not([disabled]), [href], select, textarea, [tabindex]:not([tabindex="-1"])';
@@ -39,10 +40,10 @@ export const dailyEmailModalBody = (
   mode: "restore" | "subscribe",
   source: "daily_result" | "home" = "daily_result",
 ) => mode === "restore"
-  ? "Enter the address you used before and your streak and history come back."
+  ? tr("Enter the address you used before and your streak and history come back.")
   : source === "home"
-    ? "A new game every morning, plus the odd game update."
-    : "A new game every morning, plus the odd game update.";
+    ? tr("A new game every morning, plus the odd game update.")
+    : tr("A new game every morning, plus the odd game update.");
 
 /** Live visual viewport box, so the keyboard cannot push the submit off screen. */
 function useVisualViewportBox() {
@@ -137,7 +138,7 @@ const DailyEmailModal: React.FC<{
       ref={hostRef}
       role="dialog"
       aria-modal="true"
-      aria-label={mode === "restore" ? "Restore your streak" : "Get tomorrow's grid"}
+      aria-label={mode === "restore" ? tr("Restore your streak") : tr("Get tomorrow's grid")}
       data-testid="daily-email-modal"
       className="ww-ui-modal-backdrop"
       data-motion-exit={exiting ? "true" : undefined}
@@ -193,9 +194,9 @@ const DailyEmailModal: React.FC<{
           {!choiceRequired && (
             <CloseButton
               ref={closeRef}
-              label="Close"
+              label={tr("Close")}
               onClick={requestExit}
-              ariaLabel="Close"
+              ariaLabel={tr("Close")}
               data-testid="daily-restore-close"
             />
           )}
@@ -208,11 +209,11 @@ const DailyEmailModal: React.FC<{
           onDone={floating ? requestExit : undefined}
           source={mode === "restore" ? "restore" : source}
           autoFocus
-          heading={heading ?? (mode === "restore" ? "Restore your streak." : "Get tomorrow's grid.")}
-          body={intro ? "A little more joy, right in your inbox." : dailyEmailModalBody(mode, source)}
+          heading={heading ?? (mode === "restore" ? tr("Restore your streak.") : tr("Get tomorrow's grid."))}
+          body={intro ? tr("A little more joy, right in your inbox.") : dailyEmailModalBody(mode, source)}
           note={null}
           intro={intro}
-          submitLabel={submitLabel ?? (mode === "restore" ? "Restore" : "Sign Me Up")}
+          submitLabel={submitLabel ?? (mode === "restore" ? tr("Restore") : tr("Sign Me Up"))}
           onChoiceRequiredChange={setChoiceRequired}
           onSubscribed={(email, restored) => {
             onSubscribed?.(email, restored);
