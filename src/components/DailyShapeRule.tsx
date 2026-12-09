@@ -31,6 +31,35 @@ export const PATTERN_URL_NIGHT_SPOOK = "/WhoopWhoop_Daily_Pattern_Seamless_Night
  * together at the player's own midnight. Always a whole cell, so the seamless
  * loop is never broken.
  */
+/**
+ * The strip eases in once per page load: the first time any strip has a
+ * measured band and its tile has decoded, it opens from the centre out while
+ * fading up, so it no longer lands all at once. Every later mount (moving
+ * between screens) shows it at rest, so the frame never re-plays.
+ */
+let revealSpent = false;
+const decoded = new Map<string, Promise<void>>();
+const decodeTile = (src: string): Promise<void> => {
+  let p = decoded.get(src);
+  if (!p) {
+    p = new Promise<void>((resolve) => {
+      const img = new Image();
+      img.decoding = "async";
+      img.onload = () => {
+        const d = img.decode?.();
+        if (d) d.then(() => resolve()).catch(() => resolve());
+        else resolve();
+      };
+      img.onerror = () => resolve();
+      img.src = src;
+    });
+    decoded.set(src, p);
+  }
+  return p;
+};
+/** Longest the strip waits for its tile before easing in anyway. */
+const REVEAL_WAIT_MS = 700;
+
 const dayCellOffset = (now = new Date()) => {
   const [y, m, d] = getLocalDateString(now).split("-").map(Number);
   const days = Math.floor(Date.UTC(y, m - 1, d) / 86400000);
@@ -54,6 +83,9 @@ const DailyShapeRule: React.FC<{ style?: React.CSSProperties; clearStart?: numbe
     ? (umbrella ? (theme === "night" ? PATTERN_URL_NIGHT_SPOOK : PATTERN_URL_INK_SPOOK) : PATTERN_URL_SPOOK)
     : (umbrella ? (theme === "night" ? PATTERN_URL_NIGHT : PATTERN_URL_INK) : PATTERN_URL);
   const [box, setBox] = useState({ width: 0, height: 0 });
+  // "rest" = visible, no animation. "wait" = hidden until the tile is ready.
+  // "in" = playing the one-time ease-in.
+  const [reveal, setReveal] = useState<"rest" | "wait" | "in">(() => (revealSpent ? "rest" : "wait"));
 
   useEffect(() => {
     const el = hostRef.current;
@@ -67,6 +99,31 @@ const DailyShapeRule: React.FC<{ style?: React.CSSProperties; clearStart?: numbe
   }, []);
 
   const { width, height } = box;
+
+  useEffect(() => {
+    if (reveal !== "wait" || width <= 0) return;
+    if (revealSpent) {
+      setReveal("rest");
+      return;
+    }
+    let live = true;
+    const go = () => {
+      if (!live) return;
+      live = false;
+      // A second strip on the same screen (top and bottom) claims the same
+      // load, so both ease in together; only later mounts rest.
+      queueMicrotask(() => {
+        revealSpent = true;
+      });
+      setReveal("in");
+    };
+    decodeTile(patternUrl).then(go);
+    const cap = window.setTimeout(go, REVEAL_WAIT_MS);
+    return () => {
+      live = false;
+      window.clearTimeout(cap);
+    };
+  }, [reveal, width, patternUrl]);
   const scale = height > 0 ? height / TILE_H : 1;
   const pitch = PITCH * scale;
 
@@ -104,7 +161,9 @@ const DailyShapeRule: React.FC<{ style?: React.CSSProperties; clearStart?: numbe
     ...baseBand,
     backgroundImage: `url(${patternUrl})`,
     transition: `opacity ${MOTION.slow}`,
+    ...(reveal === "wait" ? { opacity: 0 } : {}),
   };
+  const layerClass = reveal === "in" ? "daily-shape-rule-in" : undefined;
 
   if (clearStart <= 0) {
     return (
@@ -114,7 +173,7 @@ const DailyShapeRule: React.FC<{ style?: React.CSSProperties; clearStart?: numbe
         aria-hidden="true"
         style={{ ...style, position: "relative" }}
       >
-        <div style={layerStyle} />
+        <div className={layerClass} style={layerStyle} />
       </div>
     );
   }
@@ -127,7 +186,7 @@ const DailyShapeRule: React.FC<{ style?: React.CSSProperties; clearStart?: numbe
       style={{ ...style, position: "relative", paddingLeft: clearStart, boxSizing: "border-box" }}
     >
       <div ref={hostRef} style={{ position: "relative", width: "100%", height: "100%", overflow: "hidden" }}>
-        <div style={layerStyle} />
+        <div className={layerClass} style={layerStyle} />
       </div>
     </div>
   );
