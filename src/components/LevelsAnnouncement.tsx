@@ -14,8 +14,8 @@ import { BUTTON_PALETTE, COLORS, SPACE, textStyle } from "@/lib/tokens";
 export const LEVELS_NOTE_KEY = "ww-levels-note-v1";
 export const LEVELS_NOTE_HEADLINE = "Pick how hard it gets";
 
-/** Flip to false to stop showing the pop-up. */
-export const LEVELS_NOTE_ENABLED = true;
+/** Off since Dec 9 2026 (Felix: the Home pop-up got in the way). Flip to true to bring it back. */
+export const LEVELS_NOTE_ENABLED = false;
 
 /** Admin preview (pre-launch) shows it every time for review; after launch, once per player. */
 export function shouldShowLevelsNote(): boolean {
