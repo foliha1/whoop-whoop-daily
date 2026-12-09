@@ -2008,11 +2008,11 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
     gap: innerGap,
   };
 
-  // ---- Section 1: Your Table Info ----
+  // ---- Section 1: Table code ----
   const codeTileLabel = codeFlash ? "Copied" : `Tap to copy code ${room.room_code}`;
   const tableInfoSection = (
     <div style={sectionStyle}>
-      <div style={sectionTitleStyle}>Your Table Info</div>
+      <div style={sectionTitleStyle}>Table code</div>
       <div style={{ display: "flex", gap: SPACE[5], height: tileH, alignSelf: "stretch" }}>
         <button
           type="button"
@@ -2068,8 +2068,11 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
       }}>
         {seatSlots.map((p, i) => {
           const isYou = !!p && p.pid === visitorId;
-          const name = p ? (p.display_name || p.pid.slice(0, 6)) : "---";
-          const label = p ? (isYou ? `${name} (you)` : name) : "---";
+          // The host sits in seat 1 from the first frame: until the roster
+          // arrives, show them rather than an empty "---".
+          const hostPending = !p && i === 0 && isHost && visibleParticipants.length === 0;
+          const name = p ? (p.display_name || p.pid.slice(0, 6)) : hostPending ? (displayName || "You") : "---";
+          const label = p ? (isYou ? `${name} (you)` : name) : hostPending ? `${name} (you)` : "---";
           return (
             <div key={i} style={{
               height: lerpCompress(t, 30, CONTROL_H.sm),

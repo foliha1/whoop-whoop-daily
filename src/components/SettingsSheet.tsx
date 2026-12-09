@@ -292,7 +292,7 @@ const SettingsSheet: React.FC<SettingsSheetProps> = ({ onClose, product, onHowTo
               onChange={(next) => setSkinEnabled(next)}
             />
             <p style={{ ...textStyle("caption"), color: COLORS.inkMuted, margin: 0 }}>
-              Colors update next time you open Whoop! Whoop!
+              Updates next time you open the game.
             </p>
           </div>
         )}
@@ -306,7 +306,7 @@ const SettingsSheet: React.FC<SettingsSheetProps> = ({ onClose, product, onHowTo
               onChange={(next) => setHoloSkinEnabled(next)}
             />
             <p style={{ ...textStyle("caption"), color: COLORS.inkMuted, margin: 0 }}>
-              Look updates next time you open Whoop! Whoop!
+              Updates next time you open the game.
             </p>
           </div>
         )}
@@ -320,7 +320,7 @@ const SettingsSheet: React.FC<SettingsSheetProps> = ({ onClose, product, onHowTo
               onChange={(next) => setSnowSkinEnabled(next)}
             />
             <p style={{ ...textStyle("caption"), color: COLORS.inkMuted, margin: 0 }}>
-              Look updates next time you open Whoop! Whoop!
+              Updates next time you open the game.
             </p>
           </div>
         )}
@@ -348,7 +348,8 @@ const SettingsSheet: React.FC<SettingsSheetProps> = ({ onClose, product, onHowTo
             (or for a signed-in admin previewing). */}
         {umbrella && <DisplayNameEditor mobile={false} />}
 
-        {onHowTo ? (
+        {/* Home already has a How to Play button beside the gear. */}
+        {product === "home" ? null : onHowTo ? (
           <button type="button" onClick={onHowTo} style={{ ...buttonStyle("ink", "md", { fullWidth: true }), width: "100%" }}>
             How to Play
           </button>
