@@ -1,3 +1,4 @@
+import { trRich } from "@/lib/i18nRich";
 import React from "react";
 import { Helmet } from "react-helmet-async";
 import { ArrowDown, Dices } from "lucide-react";
@@ -13,24 +14,25 @@ import { useUmbrella } from "@/lib/launch";
 import { useSkin } from "@/lib/skin";
 import { trackEvent } from "@/lib/analytics";
 import { BORDER, COLORS, RADIUS, SPACE, TEXT, textStyle } from "@/lib/tokens";
+import { tr } from "@/lib/i18n";
 
 // Add a direct video file URL here to replace the poster with a video player.
 export const RULES_VIDEO_URL: string | null = null;
 
-const CHIPS = ["2 to 6 players", "Ages 7+", "15 to 20 minutes"];
+const CHIPS = [tr("2 to 6 players"), tr("Ages 7+"), tr("15 to 20 minutes")];
 const JUMP_LINKS = [
-  { href: "#quick-start", label: "Quick Start" },
-  { href: "#full-rules", label: "Full Rules" },
-  { href: "#sticky", label: "Sticky Situations" },
+  { href: "#quick-start", label: tr("Quick Start") },
+  { href: "#full-rules", label: tr("Full Rules") },
+  { href: "#sticky", label: tr("Sticky Situations") },
 ];
 
 const QUICK_STEPS: React.ReactNode[] = [
-  <><strong>Deal 9 cards face down</strong> in a 3 by 3 grid. The rest is the draw pile.</>,
-  <><strong>Roll the die.</strong> It says what counts as a match this round: same shape, same number, or same color.</>,
-  <><strong>Take turns flipping two cards.</strong> Show each one, then turn it back down.</>,
-  <><strong>Spot a match? Shout Whoop! Whoop!</strong> Touch the two cards and flip them.</>,
-  <><strong>Right? Keep the pair</strong> and roll the next rule. <strong>Wrong?</strong> Put one of your cards back.</>,
-  <><strong>First to 12 cards wins.</strong></>,
+  trRich("**Deal 9 cards face down** in a 3 by 3 grid. The rest is the draw pile."),
+  trRich("**Roll the die.** It says what counts as a match this round: same shape, same number, or same color."),
+  trRich("**Take turns flipping two cards.** Show each one, then turn it back down."),
+  trRich("**Spot a match? Shout Whoop! Whoop!** Touch the two cards and flip them."),
+  trRich("**Right? Keep the pair** and roll the next rule. **Wrong?** Put one of your cards back."),
+  trRich("**First to 12 cards wins.**"),
 ];
 
 const RulesPage: React.FC = () => {
@@ -89,16 +91,16 @@ const RulesPage: React.FC = () => {
               <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: SPACE[6] }}>
                 <p style={{ ...textStyle("label", mobile), color: COLORS.inkMuted, margin: 0 }}>{"\n"}</p>
                 <h1 style={{ ...textStyle("resultHero", mobile), fontSize: HEADLINE, lineHeight: 1.05, color: COLORS.ink, margin: 0, letterSpacing: 0 }}>
-                  How to Play<br />
+                  {tr("How to Play")}<br />
                   <span style={{ whiteSpace: "nowrap" }}>
                     <span>Wh</span><span style={{ color: COLORS.orange }}>oo</span><span style={{ color: COLORS.blue }}>p</span><span style={{ color: COLORS.red }}>!</span>{" "}
                     <span>Wh</span><span style={{ color: COLORS.orange }}>oo</span><span style={{ color: COLORS.blue }}>p</span><span style={{ color: COLORS.red }}>!</span>
                   </span>
                 </h1>
-                <p style={body}>The memory game where the rules keep changing.</p>
-                <ul aria-label="Game details" style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexWrap: "wrap", justifyContent: "center", gap: SPACE[3] }}>
+                <p style={body}>{tr("The memory game where the rules keep changing.")}</p>
+                <ul aria-label={tr("Game details")} style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexWrap: "wrap", justifyContent: "center", gap: SPACE[3] }}>
                   {CHIPS.map((chip) => (
-                    <li key={chip} style={{ ...textStyle("caption", mobile), color: COLORS.ink, margin: 0, border: BORDER.standard, borderRadius: 999, padding: `${SPACE[2]}px ${SPACE[5]}px`, whiteSpace: "nowrap" }}>{chip}</li>
+                    <li key={chip} style={{ ...textStyle("caption", mobile), color: COLORS.ink, margin: 0, border: BORDER.standard, borderRadius: 999, padding: `${SPACE[2]}px ${SPACE[5]}px`, whiteSpace: "nowrap" }}>{tr(chip)}</li>
                   ))}
                 </ul>
               </div>
@@ -106,7 +108,7 @@ const RulesPage: React.FC = () => {
               <div style={{ position: "relative", width: "100%", aspectRatio: "16 / 9", overflow: "hidden", borderRadius: RADIUS.md, border: BORDER.heavy, background: COLORS.surface }}>
                 {RULES_VIDEO_URL ? (
                   <video
-                    aria-label="How to play Whoop! Whoop!"
+                    aria-label={tr("How to play Whoop! Whoop!")}
                     controls
                     playsInline
                     preload="metadata"
@@ -116,15 +118,15 @@ const RulesPage: React.FC = () => {
                 ) : (
                   <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: SPACE[4], color: COLORS.ink }}>
                     <Dices size={mobile ? 40 : 48} strokeWidth={1.5} aria-hidden="true" />
-                    <span style={{ ...textStyle("subhead", mobile), margin: 0 }}>Video coming soon</span>
+                    <span style={{ ...textStyle("subhead", mobile), margin: 0 }}>{tr("Video coming soon")}</span>
                   </div>
                 )}
               </div>
 
-              <nav aria-label="On this page" style={{ display: "flex", justifyContent: "center", flexWrap: "wrap", gap: `${SPACE[1]}px ${SPACE[8]}px` }}>
+              <nav aria-label={tr("On this page")} style={{ display: "flex", justifyContent: "center", flexWrap: "wrap", gap: `${SPACE[1]}px ${SPACE[8]}px` }}>
                 {JUMP_LINKS.map((link) => (
                   <a key={link.href} href={link.href} className="hover:opacity-80" style={{ ...textStyle("chip", mobile), color: COLORS.blueText, textDecoration: "underline", textUnderlineOffset: SPACE[2], textDecorationThickness: 2, minHeight: 44, display: "inline-flex", alignItems: "center", gap: SPACE[2] }}>
-                    {link.label}<ArrowDown size={16} strokeWidth={2.5} aria-hidden="true" />
+                    {tr(link.label)}<ArrowDown size={16} strokeWidth={2.5} aria-hidden="true" />
                   </a>
                 ))}
               </nav>
@@ -152,8 +154,8 @@ const RulesPage: React.FC = () => {
               }}
             >
               <header style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: SPACE[3], textAlign: "center" }}>
-                <h2 id="quick-start-title" style={{ ...textStyle("resultHero", mobile), fontSize: mobile ? TEXT.resultHero.mobileSize : TEXT.resultHero.size, lineHeight: 1.05, color: "inherit", margin: 0, letterSpacing: 0 }}>Quick Start</h2>
-                <p style={{ ...textStyle("subhead", mobile), fontStyle: "italic", color: "inherit", opacity: 0.8, margin: 0, letterSpacing: 0 }}>Play in 60 seconds</p>
+                <h2 id="quick-start-title" style={{ ...textStyle("resultHero", mobile), fontSize: mobile ? TEXT.resultHero.mobileSize : TEXT.resultHero.size, lineHeight: 1.05, color: "inherit", margin: 0, letterSpacing: 0 }}>{tr("Quick Start")}</h2>
+                <p style={{ ...textStyle("subhead", mobile), fontStyle: "italic", color: "inherit", opacity: 0.8, margin: 0, letterSpacing: 0 }}>{tr("Play in 60 seconds")}</p>
               </header>
               <ol style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 0 }}>
                 {QUICK_STEPS.map((step, i) => (
@@ -163,7 +165,7 @@ const RulesPage: React.FC = () => {
                   </li>
                 ))}
               </ol>
-              <p style={{ ...textStyle("title", mobile), fontStyle: "italic", textAlign: "center", color: "inherit", margin: 0, letterSpacing: 0, borderTop: `2px solid ${COLORS.orange}`, paddingTop: SPACE[12] }}>That&apos;s it. The rest of this page is for when someone at the table starts arguing.</p>
+              <p style={{ ...textStyle("title", mobile), fontStyle: "italic", textAlign: "center", color: "inherit", margin: 0, letterSpacing: 0, borderTop: `2px solid ${COLORS.orange}`, paddingTop: SPACE[12] }}>{tr("That's it. The rest of this page is for when someone at the table starts arguing.")}</p>
             </section>
           </ScrollReveal>
 

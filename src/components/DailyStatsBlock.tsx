@@ -22,6 +22,7 @@ import {
   TEXT,
   textStyle,
 } from "@/lib/tokens";
+import { tr } from "@/lib/i18n";
 
 const DailyStatsBlock: React.FC<{
   stats: DailyStats | null;
@@ -70,14 +71,14 @@ const DailyStatsBlock: React.FC<{
       style={{ alignSelf: "stretch", display: "flex", flexDirection: "column", gap: 0 }}
     >
       <h2 style={{ ...textStyle("label", mobile), color: COLORS.inkMuted, margin: 0 }}>
-        All time results
+        {tr("All time results")}
       </h2>
       {stats !== null && (
         <div style={{ display: "flex", gap: SPACE[4], alignSelf: "stretch", marginTop: SPACE[4] }}>
-          {tile("Days played", `${stats.totalPlayed}`)}
-          {tile("Clean runs", `${stats.cleanRuns}`)}
-          {tile("Longest streak", `${stats.bestStreak}`)}
-          {tile("Average misses", formatAvgMisses(stats.avgMisses))}
+          {tile(tr("Days played"), `${stats.totalPlayed}`)}
+          {tile(tr("Clean runs"), `${stats.cleanRuns}`)}
+          {tile(tr("Longest streak"), `${stats.bestStreak}`)}
+          {tile(tr("Average misses"), formatAvgMisses(stats.avgMisses))}
         </div>
       )}
       {recall !== null && (

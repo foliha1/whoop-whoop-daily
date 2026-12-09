@@ -17,6 +17,7 @@ import CardWaterfall from "@/components/CardWaterfall";
 import { trackEvent } from "@/lib/analytics";
 import FelixSignature from "@/components/FelixSignature";
 import teamPlaceholder from "@/assets/team-placeholder.jpg.asset.json";
+import { tr } from "@/lib/i18n";
 
 const ART = [
   { name: "1-circle-blue", alt: "One blue circle", rotation: "-9deg" },
@@ -61,7 +62,7 @@ const SupportPage: React.FC = () => {
   };
   // The story opens one notch above the system's largest heading role.
   const HEADLINE = Math.round((mobile ? TEXT.resultHero.mobileSize : TEXT.resultHero.size) * 1.2);
-  const title = "About Whoop! Whoop! — A game by Felix Oliha";
+  const title = tr("About Whoop! Whoop! — A game by Felix Oliha");
   const description = "The story behind Whoop! Whoop!: Felix Oliha, a graphic designer exploring world building through games, under Oleeha & Co.";
   const url = "https://whoop-whoop.com/about";
   const body: React.CSSProperties = { ...textStyle("body", mobile), color: COLORS.ink, margin: 0, letterSpacing: 0 };
@@ -85,27 +86,27 @@ const SupportPage: React.FC = () => {
           <ScrollReveal index={0}>
             <header style={{ ...stack, gap: SPACE[12], textAlign: "center" }}>
               <h1 style={{ ...textStyle("resultHero", mobile), fontSize: HEADLINE, lineHeight: 1.08, color: COLORS.ink, margin: 0, letterSpacing: 0 }}>
-                A peek{" "}
+                {tr("A peek")}{" "}
                 <span aria-hidden="true" style={{ fontFamily: '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif' }}>👀</span>
                 <br />
 
-                behind the cards.
+                {tr("behind the cards.")}
               </h1>
 
             </header>
           </ScrollReveal>
 
           <ScrollReveal index={1}>
-            <section aria-label="My story" style={stack}>
-              <p style={body}>Hi, I’m Felix. A graphic designer, and now, somewhat accidentally, an indie game builder.</p>
-              <p style={body}>My work has lived in brand identities, layouts, and visual systems. But I wanted to see what happened beyond the logo. Less designing how something looks. More building a world people can step into.</p>
-              <p style={body}>Whoop! Whoop! is my way of following that curiosity. Colors, numbers, shapes — familiar design ingredients, turned into something you can play with.</p>
-              <p style={body}>It turns out a few simple cards can make people surprisingly competitive. Myself included.</p>
+            <section aria-label={tr("My story")} style={stack}>
+              <p style={body}>{tr("Hi, I’m Felix. A graphic designer, and now, somewhat accidentally, an indie game builder.")}</p>
+              <p style={body}>{tr("My work has lived in brand identities, layouts, and visual systems. But I wanted to see what happened beyond the logo. Less designing how something looks. More building a world people can step into.")}</p>
+              <p style={body}>{tr("Whoop! Whoop! is my way of following that curiosity. Colors, numbers, shapes — familiar design ingredients, turned into something you can play with.")}</p>
+              <p style={body}>{tr("It turns out a few simple cards can make people surprisingly competitive. Myself included.")}</p>
             </section>
           </ScrollReveal>
 
           <ScrollReveal index={2}>
-                <button type="button" onClick={() => { setCascade(true); try { if (!localStorage.getItem("ww_egg_found")) { localStorage.setItem("ww_egg_found", "1"); trackEvent("easter_egg_found"); } } catch { trackEvent("easter_egg_found"); } }} aria-label="Whoop! Whoop! card designs" data-testid="card-waterfall-trigger" style={{ margin: 0, padding: `${SPACE[12]}px ${SPACE[6]}px`, width: "100%", background: "transparent", border: 0, cursor: "pointer", display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: SPACE[6], alignItems: "center" }}>
+                <button type="button" onClick={() => { setCascade(true); try { if (!localStorage.getItem("ww_egg_found")) { localStorage.setItem("ww_egg_found", "1"); trackEvent("easter_egg_found"); } } catch { trackEvent("easter_egg_found"); } }} aria-label={tr("Whoop! Whoop! card designs")} data-testid="card-waterfall-trigger" style={{ margin: 0, padding: `${SPACE[12]}px ${SPACE[6]}px`, width: "100%", background: "transparent", border: 0, cursor: "pointer", display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: SPACE[6], alignItems: "center" }}>
                   {ART.map((card) => (
                     <img key={card.name} src={skinArt(cardArt(card.name))} alt="" loading="lazy" decoding="async" style={{ display: "block", width: "100%", aspectRatio: "5 / 7", objectFit: "contain", borderRadius: RADIUS.md, boxShadow: cardShadow, transform: `rotate(${card.rotation})` }} />
                   ))}
@@ -115,9 +116,9 @@ const SupportPage: React.FC = () => {
 
           <ScrollReveal index={3}>
             <section style={stack} aria-labelledby="real-table-title">
-              <h2 id="real-table-title" style={{ ...textStyle("hero", mobile), color: COLORS.ink, margin: 0, letterSpacing: 0 }}>Made for a real table, too.</h2>
-              <p style={body}>You can play here in your browser, but the idea reaches beyond the screen: real cards, rolling dice, and a table full of people shouting over each other.</p>
-              <p style={body}>A physical edition is part of that world. More on that when it’s ready. For now, I’m glad you’re here, playing along.</p>
+              <h2 id="real-table-title" style={{ ...textStyle("hero", mobile), color: COLORS.ink, margin: 0, letterSpacing: 0 }}>{tr("Made for a real table, too.")}</h2>
+              <p style={body}>{tr("You can play here in your browser, but the idea reaches beyond the screen: real cards, rolling dice, and a table full of people shouting over each other.")}</p>
+              <p style={body}>{tr("A physical edition is part of that world. More on that when it’s ready. For now, I’m glad you’re here, playing along.")}</p>
             </section>
           </ScrollReveal>
 
@@ -147,16 +148,16 @@ const SupportPage: React.FC = () => {
             <footer style={{ ...stack, gap: SPACE[12], paddingTop: SPACE[8], alignItems: "center", textAlign: "center" }}>
               <div style={{ ...stack, gap: SPACE[3], alignItems: "center" }}>
                 <p style={{ ...textStyle("hero", mobile), color: COLORS.ink, fontStyle: "italic", margin: 0, letterSpacing: 0 }}>
-                  Here&rsquo;s to more joy
+                  {tr("Here’s to more joy")}
                   <br />
-                  and less everything else,
+                  {tr("and less everything else,")}
                 </p>
                 <FelixSignature style={{ height: mobile ? 76 : 104, marginTop: SPACE[2], color: COLORS.ink }} />
-                <p style={{ ...textStyle("caption", mobile), color: COLORS.inkMuted, margin: 0 }}>Felix · Designer &amp; game builder, Oleeha &amp; Co</p>
+                <p style={{ ...textStyle("caption", mobile), color: COLORS.inkMuted, margin: 0 }}>Felix · {tr("Designer & game builder, Oleeha & Co")}</p>
               </div>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: SPACE[5], flexWrap: "wrap" }}>
                 <Link to={umbrella ? "/daily" : "/"} style={{ textDecoration: "none", display: "inline-flex" }}>
-                  <AppButton roleStyle="primary" size="md">Play Whoop! Whoop! <ArrowUpRight size={18} aria-hidden="true" /></AppButton>
+                  <AppButton roleStyle="primary" size="md">{tr("Play Whoop! Whoop!")} <ArrowUpRight size={18} aria-hidden="true" /></AppButton>
                 </Link>
               </div>
             </footer>
