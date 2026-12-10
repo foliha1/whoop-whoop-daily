@@ -21,7 +21,8 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 
 const PAGE = 1000;
 
-type Client = ReturnType<typeof createClient>;
+// deno-lint-ignore no-explicit-any
+type Client = ReturnType<typeof createClient<any>>;
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
