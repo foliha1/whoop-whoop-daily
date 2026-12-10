@@ -16,7 +16,7 @@ import { AppButton } from "@/components/ui/AppButton";
 import CardWaterfall from "@/components/CardWaterfall";
 import { trackEvent } from "@/lib/analytics";
 import FelixSignature from "@/components/FelixSignature";
-import teamPlaceholder from "@/assets/team-placeholder.jpg.asset.json";
+import teamPlaceholder from "@/assets/team-placeholder.jpg";
 import { tr } from "@/lib/i18n";
 
 const ART = [
@@ -27,7 +27,7 @@ const ART = [
 ];
 
 // Stand-in until the real team photo arrives: swap this for the imported photo.
-const TEAM_PHOTO: string | null = teamPlaceholder.url;
+const TEAM_PHOTO: string | null = teamPlaceholder;
 
 // The team section stays off the page until the real photo and the studio line
 // are settled. Flip this to true to bring the whole section back as it was.

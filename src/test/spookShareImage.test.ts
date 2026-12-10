@@ -7,8 +7,8 @@
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { DailyResult } from "@/lib/daily";
-import lockupAsset from "@/assets/WhoopWhoop_Daily_Lockup.svg.asset.json";
-import lockupCreamAsset from "@/assets/WhoopWhoop_Daily_Lockup_Cream.svg.asset.json";
+import lockupAsset from "@/assets/WhoopWhoop_Daily_Lockup.svg";
+import lockupCreamAsset from "@/assets/WhoopWhoop_Daily_Lockup_Cream.svg";
 import spookLogoLight from "@/assets/spook/spook-logo-light.svg?url";
 import spookLogoNight from "@/assets/spook/spook-logo-night.svg?url";
 
@@ -106,20 +106,20 @@ describe("Spook share image logo", () => {
   it("loads the light Spook logo for the light card under the skin", async () => {
     const { sources } = await capture("on", "light");
     expect(sources).toContain(spookLogoLight);
-    expect(sources).not.toContain(lockupAsset.url);
+    expect(sources).not.toContain(lockupAsset);
   });
 
   it("loads the night Spook logo for the night card under the skin", async () => {
     const { sources } = await capture("on", "night");
     expect(sources).toContain(spookLogoNight);
-    expect(sources).not.toContain(lockupCreamAsset.url);
+    expect(sources).not.toContain(lockupCreamAsset);
   });
 
   it("loads the classic lockups with the skin off", async () => {
     const light = await capture("off", "light");
-    expect(light.sources).toContain(lockupAsset.url);
+    expect(light.sources).toContain(lockupAsset);
     const night = await capture("off", "night");
-    expect(night.sources).toContain(lockupCreamAsset.url);
+    expect(night.sources).toContain(lockupCreamAsset);
     expect(night.sources.some((s) => s.includes("spook/spook-logo"))).toBe(false);
   });
 
@@ -130,7 +130,7 @@ describe("Spook share image logo", () => {
     const [classicX, , classicW, classicH] = rectOf(
       off.draws,
       off.elementBySrc,
-      lockupAsset.url
+      lockupAsset
     );
     const [x, y, w, h] = rectOf(on.draws, on.elementBySrc, spookLogoLight);
 

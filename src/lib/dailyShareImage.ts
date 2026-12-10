@@ -12,9 +12,9 @@ import type { DailyResult } from "@/lib/daily";
 import { RAW, FONT_FAMILY } from "@/lib/tokens";
 import { DAILY_100_NUMBER } from "@/lib/daily100";
 import { SPOOK_AT_LOAD } from "@/lib/skin";
-import patternAsset from "@/assets/WhoopWhoop_Daily_Pattern_Seamless.svg.asset.json";
-import lockupAsset from "@/assets/WhoopWhoop_Daily_Lockup.svg.asset.json";
-import lockupCreamAsset from "@/assets/WhoopWhoop_Daily_Lockup_Cream.svg.asset.json";
+import patternAsset from "@/assets/WhoopWhoop_Daily_Pattern_Seamless.svg";
+import lockupAsset from "@/assets/WhoopWhoop_Daily_Lockup.svg";
+import lockupCreamAsset from "@/assets/WhoopWhoop_Daily_Lockup_Cream.svg";
 import spookLogoLight from "@/assets/spook/spook-logo-light.svg?url";
 import spookLogoNight from "@/assets/spook/spook-logo-night.svg?url";
 import { tr, trn } from "@/lib/i18n";
@@ -46,10 +46,10 @@ const THEME = {
     /** Peek pill: ink chip with surface-coloured type. */
     pillBg: RAW.warmBlack,
     pillFg: RAW.cream,
-    lockup: SPOOK_AT_LOAD ? spookLogoLight : lockupAsset.url,
+    lockup: SPOOK_AT_LOAD ? spookLogoLight : lockupAsset,
     pattern: SPOOK_AT_LOAD
       ? "/WhoopWhoop_Daily_Pattern_Seamless_Spook.svg"
-      : patternAsset.url,
+      : patternAsset,
   },
   night: {
     surface: RAW.warmBlack,
@@ -58,7 +58,7 @@ const THEME = {
     panel: "#3A3335",
     pillBg: RAW.cream,
     pillFg: RAW.warmBlack,
-    lockup: SPOOK_AT_LOAD ? spookLogoNight : lockupCreamAsset.url,
+    lockup: SPOOK_AT_LOAD ? spookLogoNight : lockupCreamAsset,
     pattern: SPOOK_AT_LOAD
       ? "/WhoopWhoop_Daily_Pattern_Seamless_Night_Spook.svg"
       : "/WhoopWhoop_Daily_Pattern_Seamless_Night.svg",
