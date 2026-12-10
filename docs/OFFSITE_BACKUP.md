@@ -19,9 +19,7 @@ copy somewhere Felix owns: a private GitHub repo, `foliha1/whoop-whoop-backups`.
 ## Setup (once)
 
 - Lovable Cloud secret `OFFSITE_BACKUP_SECRET`: a random password, 32+ characters.
-- Backups repo secrets:
-  - `OFFSITE_EXPORT_URL` = `https://ykbsctucsvmdaliersjm.supabase.co/functions/v1/offsite-export`
-  - `OFFSITE_BACKUP_SECRET` = the same password.
+- Backups repo secret `OFFSITE_BACKUP_SECRET` = the same password (the export address is in the workflow file).
 
 ## What a backup holds
 
