@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import type { LottieRefCurrentProps } from "lottie-react";
-import lockupAsset from "@/assets/WhoopWhoop_Daily_Lockup.svg.asset.json";
-import lockupCreamAsset from "@/assets/WhoopWhoop_Daily_Lockup_Cream.svg.asset.json";
-import animationAsset from "@/assets/whoop-daily-logo.json.asset.json";
+import lockupAsset from "@/assets/WhoopWhoop_Daily_Lockup.svg";
+import lockupCreamAsset from "@/assets/WhoopWhoop_Daily_Lockup_Cream.svg";
+import animationAsset from "@/assets/whoop-daily-logo.json?url";
 import { useThemeMode } from "@/lib/nightMode";
 import { afterPaintIdleOrInteraction } from "@/lib/deferredWork";
 import { HOLO_AT_LOAD } from "@/lib/holoSkin";
@@ -25,9 +25,9 @@ const loadData = (url: string) => {
 /** Animation + static art for each wordmark variant. */
 const VARIANTS = {
   daily: {
-    animation: animationAsset.url,
-    still: lockupAsset.url,
-    stillCream: lockupCreamAsset.url,
+    animation: animationAsset,
+    still: lockupAsset,
+    stillCream: lockupCreamAsset,
     alt: "Whoop! Whoop! Daily",
   },
   classic: {

@@ -7,7 +7,7 @@ import { afterPaintIdleOrInteraction } from "@/lib/deferredWork";
 import { useBodyScrollLock } from "@/hooks/useBodyScrollLock";
 const IntroAnimation = React.lazy(() => import("@/components/IntroAnimation"));
 import { hasSeenIntro, preloadIntroJson } from "@/components/IntroAnimation";
-import whoopLightLogo from "@/assets/WhoopWhoop_Light_Logo.svg.asset.json";
+import whoopLightLogo from "@/assets/WhoopWhoop_Light_Logo.svg";
 import spookLightLogo from "@/assets/spook/spook-logo-light.svg?url";
 import spookNightLogo from "@/assets/spook/spook-logo-night.svg?url";
 import { SPOOK_AT_LOAD } from "@/lib/skin";
@@ -74,7 +74,7 @@ const MultiplayerPage: React.FC<MultiplayerPageProps> = ({ home = false }) => {
   // Preload the current lobby mark without changing the classic match-cut.
   useEffect(() => {
     const img = new Image();
-    img.src = SPOOK_AT_LOAD ? (theme === "night" ? spookNightLogo : spookLightLogo) : whoopLightLogo.url;
+    img.src = SPOOK_AT_LOAD ? (theme === "night" ? spookNightLogo : spookLightLogo) : whoopLightLogo;
   }, [theme]);
   useEffect(() => {
     return afterPaintIdleOrInteraction(() => prewarmTheme(CLASSIC_THEME_FILE));
