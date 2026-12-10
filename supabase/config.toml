@@ -3,3 +3,6 @@ project_id = "ykbsctucsvmdaliersjm"
 [functions]
   [functions.auth-email-hook]
     verify_jwt = false
+
+  [functions.offsite-export]
+    verify_jwt = false
