@@ -489,6 +489,30 @@ describe("CLAIM_START", () => {
     expect(next.peekingCard).toBeNull();
   });
 
+  it("keeps a mid-flip card face up when it is part of the called pair", () => {
+    const s = baseState({
+      phase: "FLIPPING",
+      flipper: 1,
+      peekingCard: 2,
+      inFlight: { kind: "flip", token: 3, by: 1, idx: 2 },
+    });
+    const next = reducer(s, { type: "CLAIM_START", by: 1, a: 0, b: 2, token: 7 });
+    expect(next.phase).toBe("CLAIM_RESOLVING");
+    expect(next.peekingCard).toBe(2);
+    expect(next.inFlight).toMatchObject({ kind: "claim", token: 7 });
+  });
+
+  it("still turns a mid-flip card down when it is not in the called pair", () => {
+    const s = baseState({
+      phase: "FLIPPING",
+      flipper: 1,
+      peekingCard: 4,
+      inFlight: { kind: "flip", token: 3, by: 1, idx: 4 },
+    });
+    const next = reducer(s, { type: "CLAIM_START", by: 1, a: 0, b: 2, token: 7 });
+    expect(next.peekingCard).toBeNull();
+  });
+
   it("is a NO-OP outside FLIPPING (e.g. AWAITING_ROLL)", () => {
     const s = baseState({ phase: "AWAITING_ROLL" });
     expect(reducer(s, { type: "CLAIM_START", by: 1, a: 0, b: 2, token: 1 })).toBe(s);

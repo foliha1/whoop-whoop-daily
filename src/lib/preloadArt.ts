@@ -4,6 +4,14 @@ import { SPOOK_AT_LOAD, skinArt } from "@/lib/skin";
 import spookCardBack from "@/assets/spook/card-back.svg?url";
 
 const preloaded = new Map<string, Promise<void>>();
+// The decoded images themselves. Holding a reference keeps each one in the
+// page's list of available images, so when a card's face <img> switches to
+// it mid-flip the browser paints it in the same frame. Without this the
+// browser was free to drop the decoded art, and a flip then re-fetched and
+// re-decoded the face: the card turned over still showing its back (the
+// old picture stays up until the new one is ready) and the face popped in
+// late, which read as a stutter or a card that "did not flip".
+const kept: HTMLImageElement[] = [];
 
 function preloadImage(src: string): Promise<void> {
   const existing = preloaded.get(src);
@@ -11,6 +19,7 @@ function preloadImage(src: string): Promise<void> {
   const promise = new Promise<void>((resolve) => {
     const img = new Image();
     img.decoding = "async";
+    kept.push(img);
     img.onload = () => {
       if (typeof img.decode === "function") void img.decode().catch(() => undefined).then(() => resolve());
       else resolve();
