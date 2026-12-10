@@ -840,10 +840,17 @@ export function reducer(state: State, action: Action): State {
         return state;
 
       // v6.7: claiming never consumes a flip — flippedThisCycle untouched.
+      // A card that is mid-flip and part of the called pair stays face up
+      // until the call resolves. Turning it straight back down made the card
+      // jerk up and down (Solo's Intense FELIX calls mid-flip), and the pair
+      // is revealed at CLAIM_RESOLVE anyway, so nothing new is shown.
+      const keepPeek =
+        state.peekingCard !== null &&
+        (state.peekingCard === action.a || state.peekingCard === action.b);
       return {
         ...state,
         phase: "CLAIM_RESOLVING",
-        peekingCard: null,
+        peekingCard: keepPeek ? state.peekingCard : null,
         claimBy: action.by,
         inFlight: {
           kind: "claim",
