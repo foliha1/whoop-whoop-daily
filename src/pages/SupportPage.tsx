@@ -63,7 +63,7 @@ const SupportPage: React.FC = () => {
   // The story opens one notch above the system's largest heading role.
   const HEADLINE = Math.round((mobile ? TEXT.resultHero.mobileSize : TEXT.resultHero.size) * 1.2);
   const title = tr("About Whoop! Whoop! — A game by Felix Oliha");
-  const description = "The story behind Whoop! Whoop!: Felix Oliha, a graphic designer exploring world building through games, under Oleeha & Co.";
+  const description = "The story behind Whoop! Whoop! (sometimes spelled Woop Woop): Felix Oliha, a graphic designer exploring world building through games, under Oleeha & Co.";
   const url = "https://whoop-whoop.com/about";
   const body: React.CSSProperties = { ...textStyle("body", mobile), color: COLORS.ink, margin: 0, letterSpacing: 0 };
   const stack: React.CSSProperties = { display: "flex", flexDirection: "column", gap: SPACE[8] };
@@ -101,6 +101,7 @@ const SupportPage: React.FC = () => {
               <p style={body}>{tr("Hi, I’m Felix. A graphic designer, and now, somewhat accidentally, an indie game builder.")}</p>
               <p style={body}>{tr("My work has lived in brand identities, layouts, and visual systems. But I wanted to see what happened beyond the logo. Less designing how something looks. More building a world people can step into.")}</p>
               <p style={body}>{tr("Whoop! Whoop! is my way of following that curiosity. Colors, numbers, shapes — familiar design ingredients, turned into something you can play with.")}</p>
+              <p style={body}>{tr("Heard it called Woop Woop? Same game. We just added an h.")}</p>
               <p style={body}>{tr("It turns out a few simple cards can make people surprisingly competitive. Myself included.")}</p>
             </section>
           </ScrollReveal>

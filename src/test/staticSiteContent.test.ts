@@ -65,6 +65,17 @@ describe("build-time readable site content", () => {
     });
   });
 
+  it("helps searches for the Woop Woop spelling find the game", () => {
+    const online = siteGraph.find((node) => Array.isArray(node["@type"]) && node["@type"].includes("VideoGame"));
+    const site = siteGraph.find((node) => node["@type"] === "WebSite");
+    expect(online.alternateName).toContain("Woop Woop");
+    expect(site.alternateName).toContain("Woop Woop");
+    const home = new DOMParser().parseFromString(builtDocuments["index.html"], "text/html");
+    expect(home.querySelector('meta[name="description"]')?.getAttribute("content")).toContain("Woop Woop");
+    expect(home.querySelector('meta[property="og:description"]')?.getAttribute("content")).not.toContain("Woop Woop");
+    expect(FAQ_ITEMS[0].a).toContain("Woop Woop");
+  });
+
   it("leaves About indexable", () => {
     expect(readFileSync(resolve(process.cwd(), "src/pages/SupportPage.tsx"), "utf8")).not.toContain("noindex, nofollow");
   });

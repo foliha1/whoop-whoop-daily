@@ -14,6 +14,9 @@ export const HOME_META = {
   image: `${ORIGIN}/og-home.png`,
 };
 
+/** Search results only (name="description"); social cards keep HOME_META.description. Catches the common misspelling. */
+export const HOME_SEARCH_DESCRIPTION = "The memory game where the rules keep changing. Play the Daily, go Solo, or play Together. Free in your browser. Also spelled Woop Woop.";
+
 function setMeta(html, attr, key, value) {
   const re = new RegExp(`(<meta\\s+${attr}="${key}"\\s+content=")[^"]*(")`, "i");
   return re.test(html) ? html.replace(re, `$1${value}$2`) : html;
@@ -25,7 +28,7 @@ function setLink(html, rel, value) {
 
 export function toHomeHtml(dailyHtml) {
   let html = dailyHtml.replace(/<title>[^<]*<\/title>/i, `<title>${HOME_META.title}</title>`);
-  html = setMeta(html, "name", "description", HOME_META.description);
+  html = setMeta(html, "name", "description", HOME_SEARCH_DESCRIPTION);
   html = setMeta(html, "property", "og:url", HOME_META.url);
   html = setMeta(html, "property", "og:title", HOME_META.title);
   html = setMeta(html, "property", "og:description", HOME_META.description);

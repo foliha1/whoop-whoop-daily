@@ -2,7 +2,7 @@
 export const FAQ_ITEMS = [
   {
     q: "What is Whoop! Whoop!?",
-    a: "Whoop! Whoop! is a free, web-based memory card game created by Felix Oliha and published by Oleeha & Co. Unlike traditional memory games where matches are static, Whoop! Whoop! rolls a die to change what counts as a match, so players find pairs by matching colors, numbers, or shapes under shifting rules.",
+    a: "Whoop! Whoop! is a free, web-based memory card game created by Felix Oliha and published by Oleeha & Co. Unlike traditional memory games where matches are static, Whoop! Whoop! rolls a die to change what counts as a match, so players find pairs by matching colors, numbers, or shapes under shifting rules. You may also see it spelled Woop Woop or Whoop Whoop. It is the same game.",
   },
   {
     q: "How does the Daily puzzle work?",
