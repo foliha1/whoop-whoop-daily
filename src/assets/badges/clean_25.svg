@@ -1,6 +1,6 @@
 <svg width="420" height="420" viewBox="0 0 420 420" fill="none" xmlns="http://www.w3.org/2000/svg">
 <g clip-path="url(#clip0_791_484)">
-<rect width="420" height="420" rx="210" fill="#F8F2E9"/>
+<rect x="4" y="4" width="412" height="412" rx="206" fill="#F8F2E9"/>
 <g clip-path="url(#clip1_791_484)">
 <path d="M14.5 122.5C14.5 108.839 15.9319 95.2157 18.7721 81.8533L210 122.5L14.5 122.5Z" fill="#0072B2"/>
 <path d="M18.7721 81.8533C21.6124 68.4908 25.8454 55.4629 31.4018 42.983L210 122.5L18.7721 81.8533Z" fill="#231F20"/>
@@ -81,7 +81,7 @@
 <rect x="8" y="8" width="404" height="404" rx="202" stroke="#231F20" stroke-width="16"/>
 <defs>
 <clipPath id="clip0_791_484">
-<rect width="420" height="420" rx="210" fill="white"/>
+<rect x="4" y="4" width="412" height="412" rx="206" fill="white"/>
 </clipPath>
 <clipPath id="clip1_791_484">
 <rect width="391" height="391" fill="white" transform="translate(14.5 318) rotate(-90)"/>

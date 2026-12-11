@@ -1168,6 +1168,26 @@ export function playWin(): void {
 }
 
 /**
+ * The badge's coin spin: one soft muted bar each time it turns edge-on, rising
+ * through A4 C5 E5 G5 so the spin counts up into the fanfare's C major.
+ */
+const SPIN_NOTES = [A4, C5, E5, G5];
+export function playBadgeSpin(i: number): void {
+  if (FELT) { feltTick(); return; }
+  const f = SPIN_NOTES[Math.min(i, SPIN_NOTES.length - 1)];
+  run("tick", (b) => bar(b.ctx, b.t0, CLIP_GAIN.tick * 1.3, f, { level: 0.55, ring: 0.3, muted: true, hard: 0.25 }));
+}
+
+/** The glint crossing the badge: a small high bar pair, G5 up to C6. */
+export function playBadgeGlint(): void {
+  if (FELT) { feltSubscribed(); return; }
+  run("subscribed", (b) => {
+    bar(b.ctx, b.t0, CLIP_GAIN.subscribed * 0.6, G5, { level: 0.4, ring: 0.35 });
+    bar(b.ctx, b.t0, CLIP_GAIN.subscribed * 0.6, C5 * 2, { at: 0.07, level: 0.4, ring: 0.7 });
+  });
+}
+
+/**
  * A new badge: a quick fanfare. Three bars climb (G4 C5 E5), a held high C
  * major roll opens over a low C. Brighter and longer than a win, because a
  * badge is rarer than a win.

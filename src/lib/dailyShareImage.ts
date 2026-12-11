@@ -46,9 +46,6 @@ const THEME = {
     surface: RAW.cream,
     ink: RAW.warmBlack,
     panel: RAW.khaki,
-    /** Peek pill: ink chip with surface-coloured type. */
-    pillBg: RAW.warmBlack,
-    pillFg: RAW.cream,
     lockup: SPOOK_AT_LOAD ? spookLogoLight : lockupAsset.url,
     pattern: SPOOK_AT_LOAD
       ? "/WhoopWhoop_Daily_Pattern_Seamless_Spook.svg"
@@ -59,8 +56,6 @@ const THEME = {
     ink: RAW.cream,
     // The night equivalent of the khaki panel (--ww-panel in night mode).
     panel: "#3A3335",
-    pillBg: RAW.cream,
-    pillFg: RAW.warmBlack,
     lockup: SPOOK_AT_LOAD ? spookLogoNight : lockupCreamAsset.url,
     pattern: SPOOK_AT_LOAD
       ? "/WhoopWhoop_Daily_Pattern_Seamless_Night_Spook.svg"
@@ -72,6 +67,9 @@ export const SHARE_IMAGE_W = 1080;
 export const SHARE_IMAGE_H = 1350;
 
 const PAD = 80;
+
+/** Canvas has no emoji font of its own: name the system ones. */
+const EMOJI_FONT = `"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", ${FONT_FAMILY}, sans-serif`;
 
 /** Streaks only make the card at 3+ days — below that it's clutter. */
 const SHARE_STREAK_MIN = 3;
@@ -123,7 +121,9 @@ type Segment = { text: string; color: string };
 export function scoreSegments(
   result: DailyResult,
   streak?: number | null,
-  ink: string = RAW.warmBlack
+  ink: string = RAW.warmBlack,
+  /** The image shows misses as red marks, so it leaves the written count out. */
+  hideMisses = false
 ): Segment[] {
   const solved = result.roundsSolved ?? 0;
   const misses = result.totalMisses ?? 0;
@@ -134,15 +134,17 @@ export function scoreSegments(
     segs.push({ text: tr("Whooped! Better luck tomorrow"), color: TEXT_RED });
   } else {
     segs.push({ text: tr("{n} of {total}", { n: solved, total: DAILY_ROUNDS }), color: TEXT_BLUE });
-    segs.push(dot);
-    segs.push(
-      misses === 0
-        ? { text: tr("Clean"), color: TEXT_BLUE }
-        : {
-            text: trn(misses, "{n} miss", "{n} misses"),
-            color: TEXT_RED,
-          }
-    );
+    if (!hideMisses) {
+      segs.push(dot);
+      segs.push(
+        misses === 0
+          ? { text: tr("Clean"), color: TEXT_BLUE }
+          : {
+              text: trn(misses, "{n} miss", "{n} misses"),
+              color: TEXT_RED,
+            }
+      );
+    }
   }
 
   if (STUDY_LEVELS_ENABLED) {
@@ -166,7 +168,7 @@ function drawScoreLine(
   cy: number,
   ink: string
 ) {
-  const segs = scoreSegments(result, streak, ink);
+  const segs = scoreSegments(result, streak, ink, true);
   ctx.textAlign = "left";
   ctx.textBaseline = "middle";
   // Shrink to fit with the study level and a streak on the same line.
@@ -309,7 +311,7 @@ function drawRoundsStrip(
     ctx.font = `56px ${FONT_FAMILY}`;
     const label = `R${i + 1}`;
     const labelW = ctx.measureText(label).width;
-    const PILL_W = 64;
+    const PILL_W = 56;
     const marksW = marks.length * MARK + Math.max(0, marks.length - 1) * MARK_GAP;
     const groupW = labelW + 18 + (peek ? PILL_W + 12 : 0) + marksW;
     let x = x0 + i * cellW + (cellW - groupW) / 2;
@@ -319,12 +321,11 @@ function drawRoundsStrip(
     ctx.fillText(label, x, midY - 2);
     x += labelW + 18;
     if (peek) {
-      ctx.fillStyle = T.pillBg;
-      roundRect(ctx, x, midY - 16, PILL_W, 32, 4);
-      ctx.fillStyle = T.pillFg;
-      ctx.font = `26px ${FONT_FAMILY}`;
+      // The eyes, like the results screen's peek marker.
+      ctx.font = `44px ${EMOJI_FONT}`;
       ctx.textAlign = "center";
-      ctx.fillText("PEEK", x + PILL_W / 2, midY + 1);
+      ctx.textBaseline = "middle";
+      ctx.fillText("👀", x + PILL_W / 2, midY + 2);
       x += PILL_W + 12;
     }
     for (const ev of marks) {
@@ -526,19 +527,12 @@ export async function renderDailyShareImage(
         ctx.fill();
       }
 
-      // Peek pill, between the label and the marks.
+      // Peek marker: the eyes, like the results screen, between label and marks.
       if (result.peekUsed && result.peekRound === i + 1) {
-        const pillW = 87;
-        const pillH = 44;
-        const pillX = groupX - 24 - pillW;
-        const pillY = midY - pillH / 2;
-        ctx.fillStyle = T.pillBg;
-        roundRect(ctx, pillX, pillY, pillW, pillH, 4);
-        ctx.fillStyle = T.pillFg;
-        ctx.font = `40px ${FONT_FAMILY}`;
+        ctx.font = `56px ${EMOJI_FONT}`;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillText("PEEK", pillX + pillW / 2, pillY + pillH / 2 + 1);
+        ctx.fillText("👀", groupX - 24 - 36, midY + 2);
       }
 
       // Bottom border.
