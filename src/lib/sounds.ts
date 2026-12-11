@@ -1168,14 +1168,15 @@ export function playWin(): void {
 }
 
 /**
- * The badge's coin spin: one soft muted bar each time it turns edge-on, rising
- * through A4 C5 E5 G5 so the spin counts up into the fanfare's C major.
+ * The badge tossed up: a quick rising run, A3 C4 D4 E4 G4, swelling as it
+ * climbs and ending open on G (the dominant), so the landing chord resolves it.
  */
-const SPIN_NOTES = [A4, C5, E5, G5];
-export function playBadgeSpin(i: number): void {
+export function playBadgeToss(): void {
   if (FELT) { feltTick(); return; }
-  const f = SPIN_NOTES[Math.min(i, SPIN_NOTES.length - 1)];
-  run("tick", (b) => bar(b.ctx, b.t0, CLIP_GAIN.tick * 1.3, f, { level: 0.55, ring: 0.3, muted: true, hard: 0.25 }));
+  run("tick", (b) => {
+    const g = CLIP_GAIN.correct;
+    [A3, C4, D4, E4, G4].forEach((f, i) => bar(b.ctx, b.t0, g, f, { at: i * 0.055, level: 0.26 + i * 0.05, ring: 0.2, hard: 0.2 }));
+  });
 }
 
 /** The glint crossing the badge: a small high bar pair, G5 up to C6. */
@@ -1188,19 +1189,20 @@ export function playBadgeGlint(): void {
 }
 
 /**
- * A new badge: a quick fanfare. Three bars climb (G4 C5 E5), a held high C
- * major roll opens over a low C. Brighter and longer than a win, because a
- * badge is rarer than a win.
+ * A new badge, the landing: three bars climb (G4 C5 E5), then a high C major
+ * roll opens over a low C. Brighter than a win, because a badge is rarer.
  */
 export function playBadge(): void {
   if (FELT) { feltSubscribed(); return; }
   run("roundAdvance", (b) => {
     const g = CLIP_GAIN.correct;
-    [G4, C5, E5].forEach((f, i) => bar(b.ctx, b.t0, g, f, { at: i * 0.09, level: 0.4, ring: 0.25 }));
-    const at = 0.3;
-    bar(b.ctx, b.t0, g, C3, { at, level: 0.5, ring: 1.4, hard: 0.1 });
-    bar(b.ctx, b.t0, g, G3, { at: at + 0.01, level: 0.3, ring: 1.2, hard: 0.1 });
-    roll(b.ctx, b.t0, g, [C5, E5, G5, C5 * 2], { at, dur: 1.2, from: 0.4, to: 0.1, step: 0.05 });
+    // Same climb as before (G C E), closer together; the chord lands sooner
+    // and rolls shorter.
+    [G4, C5, E5].forEach((f, i) => bar(b.ctx, b.t0, g, f, { at: i * 0.055, level: 0.4, ring: 0.2 }));
+    const at = 0.17;
+    bar(b.ctx, b.t0, g, C3, { at, level: 0.5, ring: 1.1, hard: 0.1 });
+    bar(b.ctx, b.t0, g, G3, { at: at + 0.008, level: 0.3, ring: 1.0, hard: 0.1 });
+    roll(b.ctx, b.t0, g, [C5, E5, G5, C5 * 2], { at, dur: 0.7, from: 0.4, to: 0.1, step: 0.045 });
   });
 }
 

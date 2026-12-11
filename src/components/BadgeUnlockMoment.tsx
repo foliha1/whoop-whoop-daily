@@ -21,7 +21,7 @@ import { usePortalHost } from "@/hooks/usePortalHost";
 import { badgeCriteria, badgeName } from "@/lib/badgeCatalog";
 import { loadBadgeImage } from "@/lib/badgeImages";
 import { badgeArt } from "@/lib/whoopTiers";
-import { playBadge, playBadgeGlint, playBadgeSpin } from "@/lib/sounds";
+import { playBadge, playBadgeGlint, playBadgeToss } from "@/lib/sounds";
 import { hapticSuccess } from "@/lib/haptics";
 import { RAW, SPACE, buttonStyle, textStyle } from "@/lib/tokens";
 import { tr } from "@/lib/i18n";
@@ -146,11 +146,11 @@ const BadgeUnlockMoment: React.FC<{
     const shakeY = new Spring(0, 0, 900, 0.18);
     const rays = new Spring(0.5, 1, 60, 0.6);
     let burst = false;
-    let spinTicks = 0;
     let stopBurst: () => void = () => {};
     let glintTimer = 0;
     let last = performance.now();
     let raf = 0;
+    playBadgeToss();
     const frame = (now: number) => {
       // Fixed small steps keep the springs stable on slow frames.
       let left = Math.min(0.05, (now - last) / 1000);
@@ -160,8 +160,6 @@ const BadgeUnlockMoment: React.FC<{
         [y, ry, sc, rz, squash, shakeX, shakeY, rays].forEach((q) => q.step(dt));
         left -= dt;
       }
-      // A note each time the coin turns edge-on (90, 270, 450, ...).
-      while (!burst && spinTicks < 4 && ry.v >= 90 + spinTicks * 180) playBadgeSpin(spinTicks++);
       if (!burst && ry.v > ry.t - 70) {
         burst = true;
         glintTimer = window.setTimeout(playBadgeGlint, 520);
