@@ -14,7 +14,9 @@
 
 import React from "react";
 import { createPortal } from "react-dom";
-import DailyMilestoneConfetti from "@/components/DailyMilestoneConfetti";
+import confetti from "canvas-confetti";
+import { getBrandConfettiShapes } from "@/lib/confettiShapes";
+import { SNOW_AT_LOAD } from "@/lib/snowSkin";
 import { usePortalHost } from "@/hooks/usePortalHost";
 import { badgeCriteria, badgeName } from "@/lib/badgeCatalog";
 import { loadBadgeImage } from "@/lib/badgeImages";
@@ -24,8 +26,58 @@ import { hapticSuccess } from "@/lib/haptics";
 import { RAW, SPACE, buttonStyle, textStyle } from "@/lib/tokens";
 import { tr } from "@/lib/i18n";
 
-/** When the spinning badge lands; the flash, burst and sound hang off this. */
-export const BADGE_LAND_MS = 650;
+/** About when the spinning badge turns face-on and bursts (springs decide). */
+export const BADGE_LAND_MS = 620;
+
+// ── Motion rig ──────────────────────────────────────────────────────────────
+// Springs, not keyframes (Felix, 11 Dec: the first cut felt still and linear).
+// The badge is tossed up from below the screen, floats past its spot and
+// settles back, spinning like a coin that slows down on its own. When the face
+// turns to the player it bursts: a squash-and-puff, a flash ring, a shake of
+// the stage, a ray pulse and a confetti blast from the badge itself.
+
+class Spring {
+  vel: number;
+  private c: number;
+  constructor(public v: number, public t: number, private k: number, zeta: number, vel = 0) {
+    this.c = 2 * zeta * Math.sqrt(k);
+    this.vel = vel;
+  }
+  step(dt: number) {
+    const a = -this.k * (this.v - this.t) - this.c * this.vel;
+    this.vel += a * dt;
+    this.v += this.vel * dt;
+  }
+}
+
+const CONFETTI_COLORS = [RAW.blue, RAW.orange, RAW.red, SNOW_AT_LOAD ? "#FFFFFF" : RAW.cream];
+
+/** Three shots from the badge: a ring, then two side fountains. */
+function fireBurst(x: number, y: number): () => void {
+  const canvas = document.createElement("canvas");
+  canvas.setAttribute("aria-hidden", "true");
+  Object.assign(canvas.style, { position: "fixed", inset: "0", width: "100%", height: "100%", pointerEvents: "none", zIndex: "1001" });
+  document.body.appendChild(canvas);
+  const fire = confetti.create(canvas, { resize: true, useWorker: false });
+  const shapes = getBrandConfettiShapes();
+  const base = { colors: CONFETTI_COLORS, shapes, disableForReducedMotion: true, origin: { x, y } };
+  void fire({ ...base, particleCount: 70, spread: 360, startVelocity: 30, decay: 0.9, gravity: 0.65, scalar: 1.1, ticks: 200 });
+  const timers = [
+    window.setTimeout(() => {
+      void fire({ ...base, particleCount: 45, angle: 60, spread: 50, startVelocity: 52, gravity: 0.9, drift: 0.4, ticks: 260, origin: { x: 0.08, y: 0.95 } });
+      void fire({ ...base, particleCount: 45, angle: 120, spread: 50, startVelocity: 52, gravity: 0.9, drift: -0.4, ticks: 260, origin: { x: 0.92, y: 0.95 } });
+    }, 140),
+    window.setTimeout(() => {
+      fire.reset();
+      canvas.remove();
+    }, 4200),
+  ];
+  return () => {
+    timers.forEach((t) => window.clearTimeout(t));
+    fire.reset();
+    canvas.remove();
+  };
+}
 
 const BadgeUnlockMoment: React.FC<{
   badges: string[];
@@ -37,6 +89,10 @@ const BadgeUnlockMoment: React.FC<{
   const [ready, setReady] = React.useState(false);
   const [leaving, setLeaving] = React.useState(false);
   const buttonRef = React.useRef<HTMLButtonElement>(null);
+  const stageRef = React.useRef<HTMLDivElement>(null);
+  const badgeRef = React.useRef<HTMLDivElement>(null);
+  const raysRef = React.useRef<HTMLDivElement>(null);
+  const [popped, setPopped] = React.useState(false);
   const reduced =
     typeof window !== "undefined" &&
     typeof window.matchMedia === "function" &&
@@ -65,16 +121,75 @@ const BadgeUnlockMoment: React.FC<{
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
 
-  // Sound and haptic land with the badge.
+  // The rig: one rAF loop per badge, writing transforms straight to the DOM.
   React.useEffect(() => {
     if (!ready) return;
-    const t = window.setTimeout(() => {
+    setPopped(false);
+    buttonRef.current?.focus();
+    const pop = (x: number, y: number) => {
+      setPopped(true);
       playBadge();
       hapticSuccess();
-    }, reduced ? 0 : BADGE_LAND_MS);
-    buttonRef.current?.focus();
-    return () => window.clearTimeout(t);
-  }, [ready, reduced]);
+      return reduced ? () => {} : fireBurst(x, y);
+    };
+    if (reduced) {
+      const stop = pop(0.5, 0.42);
+      return stop;
+    }
+    const vh = window.innerHeight / 100;
+    const y = new Spring(62, 0, 90, 0.55);
+    const ry = new Spring(0, 1080, 26, 0.9, 1900);
+    const sc = new Spring(0.45, 1, 140, 0.5);
+    const rz = new Spring(-28, 0, 120, 0.35);
+    const squash = new Spring(0, 0, 260, 0.3);
+    const shakeX = new Spring(0, 0, 900, 0.18);
+    const shakeY = new Spring(0, 0, 900, 0.18);
+    const rays = new Spring(0.5, 1, 60, 0.6);
+    let burst = false;
+    let stopBurst: () => void = () => {};
+    let last = performance.now();
+    let raf = 0;
+    const frame = (now: number) => {
+      // Fixed small steps keep the springs stable on slow frames.
+      let left = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      while (left > 0) {
+        const dt = Math.min(left, 1 / 240);
+        [y, ry, sc, rz, squash, shakeX, shakeY, rays].forEach((q) => q.step(dt));
+        left -= dt;
+      }
+      if (!burst && ry.v > ry.t - 70) {
+        burst = true;
+        squash.vel = 7;
+        sc.vel += 2.2;
+        shakeX.vel = 220;
+        shakeY.vel = -160;
+        rays.vel = 2.5;
+        const r = badgeRef.current?.getBoundingClientRect();
+        stopBurst = pop(
+          r ? (r.left + r.width / 2) / window.innerWidth : 0.5,
+          r ? (r.top + r.height / 2) / window.innerHeight : 0.42,
+        );
+      }
+      const face = Math.abs(Math.cos((ry.v * Math.PI) / 180));
+      const b = badgeRef.current;
+      if (b) {
+        const s1 = sc.v * (1 + squash.v * 0.08);
+        const s2 = sc.v * (1 - squash.v * 0.08);
+        b.style.transform = `translateY(${y.v * vh}px) perspective(900px) rotateZ(${rz.v}deg) rotateY(${ry.v}deg) scale(${s1}, ${s2})`;
+        b.style.filter = `brightness(${0.7 + 0.3 * face}) drop-shadow(0 14px 30px rgba(0,0,0,0.45))`;
+        b.style.opacity = "1";
+      }
+      if (stageRef.current) stageRef.current.style.transform = `translate(${shakeX.v * 0.05}px, ${shakeY.v * 0.05}px)`;
+      if (raysRef.current) raysRef.current.style.scale = String(rays.v);
+      raf = window.requestAnimationFrame(frame);
+    };
+    raf = window.requestAnimationFrame(frame);
+    return () => {
+      window.cancelAnimationFrame(raf);
+      stopBurst();
+    };
+  }, [ready, key, reduced]);
 
   const next = React.useCallback(() => {
     if (leaving) return;
@@ -128,44 +243,53 @@ const BadgeUnlockMoment: React.FC<{
       }}
     >
       {/* Rays sit behind everything and never take taps. */}
-      <div aria-hidden="true" className="ww-unlock-rays" />
+      <div ref={raysRef} aria-hidden="true" className="ww-unlock-rays" />
 
       {ready && (
-        <React.Fragment key={key}>
-          {!reduced && (
-            <DailyMilestoneConfetti delayMs={BADGE_LAND_MS} originY={0.42} particleCount={140} />
-          )}
+        <div
+          key={key}
+          ref={stageRef}
+          data-popped={popped ? "1" : undefined}
+          className="ww-unlock-stage"
+          style={{ position: "relative", display: "flex", flexDirection: "column", alignItems: "center" }}
+        >
           <p
             className="ww-unlock-stamp"
             style={{
               ...textStyle("hero", mobile),
-              color: RAW.orange,
+              color: RAW.cream,
               margin: 0,
               marginBottom: SPACE[6],
-              position: "relative",
               textTransform: "uppercase",
             }}
           >
             {title}
           </p>
-          <div
-            className="ww-unlock-badge"
-            style={{ position: "relative", width: size, height: size, flex: "0 0 auto" }}
-          >
+          <div style={{ position: "relative", width: size, height: size, flex: "0 0 auto" }}>
             <span aria-hidden="true" className="ww-unlock-ring" />
-            {art && (
-              <img
-                src={art}
-                alt=""
-                draggable={false}
-                style={{ display: "block", width: "100%", height: "100%", position: "relative" }}
-              />
-            )}
-            <span aria-hidden="true" className="ww-unlock-shine" />
+            <div
+              ref={badgeRef}
+              className="ww-unlock-badge"
+              style={{ position: "absolute", inset: 0, opacity: reduced ? 1 : 0, willChange: "transform" }}
+            >
+              {art && (
+                <img
+                  src={art}
+                  alt=""
+                  draggable={false}
+                  style={{ display: "block", width: "100%", height: "100%" }}
+                />
+              )}
+              {/* The buttons' two-bar glint, in the badge's circle. */}
+              <span aria-hidden="true" className="ww-unlock-shine">
+                <span className="ww-unlock-glint-thin" />
+                <span className="ww-unlock-glint-wide" />
+              </span>
+            </div>
           </div>
           <h2
             className="ww-unlock-words"
-            style={{ ...textStyle("heading", mobile), color: RAW.cream, margin: 0, marginTop: SPACE[8], position: "relative" }}
+            style={{ ...textStyle("heading", mobile), color: RAW.cream, margin: 0, marginTop: SPACE[8] }}
           >
             {badgeName(key)}
           </h2>
@@ -173,12 +297,10 @@ const BadgeUnlockMoment: React.FC<{
             className="ww-unlock-words"
             style={{
               ...textStyle("body", mobile),
-              color: RAW.cream,
-              opacity: 0.75,
+              color: "rgba(248, 242, 233, 0.75)",
               margin: 0,
               marginTop: SPACE[2],
               maxWidth: 320,
-              position: "relative",
             }}
           >
             {badgeCriteria(key)}
@@ -191,14 +313,16 @@ const BadgeUnlockMoment: React.FC<{
             onClick={next}
             style={{
               ...buttonStyle("accent", "lg", { mobile }),
+              // The words class fades it in after the burst; drop the
+              // button's own opacity so the class can hold it at 0 first.
+              opacity: undefined,
               marginTop: SPACE[10],
               minWidth: 200,
-              position: "relative",
             }}
           >
             {last ? tr("Nice!") : tr("Next badge")}
           </button>
-        </React.Fragment>
+        </div>
       )}
     </div>,
     host,

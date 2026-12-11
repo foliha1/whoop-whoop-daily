@@ -1657,58 +1657,59 @@ button:not(.ww-no-press):not(:disabled):not([aria-disabled="true"]):active,
 @media (min-width: 560px) { .ww-top-control-clear { height: 0; } }
 
 /* ── New badge unlock moment (BadgeUnlockMoment) ─────────────────────────────
-   Dark stage, orange rays turning behind the badge, coin spin in, flash ring
-   on landing (650ms = BADGE_LAND_MS), then the words and the button. */
-.ww-unlock { animation: ww-unlock-in 220ms ease-out both; }
+   The badge itself moves on springs in JS (toss, coin spin, squash, shake).
+   CSS only owns the stage, the rays' slow turn, and what waits for the burst:
+   the flash ring, the headline stamp, the words and the button. */
+.ww-unlock { animation: ww-unlock-in 180ms ease-out both; }
 .ww-unlock-leave { animation: ww-unlock-out 260ms ease-in both; }
 @keyframes ww-unlock-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes ww-unlock-out { from { opacity: 1; } to { opacity: 0; transform: scale(1.04); } }
 .ww-unlock-rays {
   position: absolute; left: 50%; top: 42%;
   width: 170vmax; height: 170vmax; margin: -85vmax 0 0 -85vmax;
-  background: repeating-conic-gradient(from 0deg, rgba(231, 144, 36, 0.22) 0deg 9deg, transparent 9deg 22.5deg);
-  -webkit-mask-image: radial-gradient(circle, #000 0, #000 12%, transparent 46%);
-  mask-image: radial-gradient(circle, #000 0, #000 12%, transparent 46%);
+  background: repeating-conic-gradient(from 0deg, rgba(231, 144, 36, 0.2) 0deg 9deg, transparent 9deg 22.5deg);
+  -webkit-mask-image: radial-gradient(circle, #000 0, #000 10%, transparent 42%);
+  mask-image: radial-gradient(circle, #000 0, #000 10%, transparent 42%);
   pointer-events: none;
-  animation: ww-unlock-rays-in 900ms cubic-bezier(.2,.8,.2,1) both, ww-unlock-spin 38s linear infinite;
+  animation: ww-unlock-spin 38s linear infinite;
 }
-@keyframes ww-unlock-rays-in { from { opacity: 0; scale: 0.4; } to { opacity: 1; scale: 1; } }
 @keyframes ww-unlock-spin { to { rotate: 360deg; } }
-.ww-unlock-badge {
-  animation: ww-unlock-coin 650ms cubic-bezier(.2,.9,.25,1.15) both;
-  filter: drop-shadow(0 14px 30px rgba(0, 0, 0, 0.45));
-}
-@keyframes ww-unlock-coin {
-  0%   { transform: perspective(900px) translateY(-38vh) scale(0.35) rotateY(0deg); opacity: 0; }
-  20%  { opacity: 1; }
-  85%  { transform: perspective(900px) translateY(0) scale(1.12) rotateY(720deg); }
-  100% { transform: perspective(900px) translateY(0) scale(1) rotateY(720deg); }
-}
 .ww-unlock-ring {
   position: absolute; inset: 0; border-radius: 50%;
-  border: 6px solid #F8F2E9; opacity: 0; pointer-events: none;
-  animation: ww-unlock-ring 700ms ease-out 650ms both;
+  border: 8px solid #F8F2E9; opacity: 0; pointer-events: none;
 }
-@keyframes ww-unlock-ring { 0% { opacity: 0.9; transform: scale(0.9); } 100% { opacity: 0; transform: scale(1.9); border-width: 1px; } }
-.ww-unlock-shine {
-  position: absolute; inset: 0; border-radius: 50%; overflow: hidden; pointer-events: none;
-  background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.55) 48%, transparent 60%) no-repeat;
-  background-size: 250% 100%;
-  animation: ww-unlock-shine 900ms ease-in-out 800ms both, ww-unlock-shine 900ms ease-in-out 3.8s 3;
-  mix-blend-mode: soft-light;
+.ww-unlock-stage[data-popped] .ww-unlock-ring { animation: ww-unlock-ring 650ms cubic-bezier(.1,.7,.3,1) both; }
+@keyframes ww-unlock-ring { 0% { opacity: 1; transform: scale(0.95); } 100% { opacity: 0; transform: scale(2.1); border-width: 1px; } }
+
+/* Graphic glint: the buttons' two solid cream bars at 30deg, clipped to the
+   badge circle. First pass right after the burst, then every few seconds. */
+.ww-unlock-shine { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; pointer-events: none; }
+.ww-unlock-glint-thin, .ww-unlock-glint-wide {
+  position: absolute; top: -30%; height: 160%; left: -40%;
+  background: #F8F2E9; opacity: 0.85;
+  transform: rotate(30deg);
 }
-@keyframes ww-unlock-shine { from { background-position: 130% 0; } to { background-position: -40% 0; } }
-.ww-unlock-stamp { animation: ww-unlock-stamp 380ms cubic-bezier(.3,1.6,.5,1) 760ms both; }
-@keyframes ww-unlock-stamp { from { opacity: 0; transform: scale(1.8) rotate(-6deg); } to { opacity: 1; transform: scale(1) rotate(-3deg); } }
-.ww-unlock-words { animation: ww-unlock-rise 320ms cubic-bezier(.2,.8,.2,1) 900ms both; }
-.ww-unlock-button { animation-delay: 1100ms; }
-@keyframes ww-unlock-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.ww-unlock-glint-thin { width: 5%; }
+.ww-unlock-glint-wide { width: 14%; margin-left: 9%; }
+.ww-unlock-stage[data-popped] .ww-unlock-glint-thin,
+.ww-unlock-stage[data-popped] .ww-unlock-glint-wide { animation: ww-unlock-glint 3.4s ease-in-out 450ms infinite; }
+@keyframes ww-unlock-glint {
+  0%   { left: -40%; }
+  16%  { left: 125%; }
+  100% { left: 125%; }
+}
+
+.ww-unlock-stamp, .ww-unlock-words { opacity: 0; }
+.ww-unlock-stage[data-popped] .ww-unlock-stamp { animation: ww-unlock-stamp 420ms cubic-bezier(.3,1.7,.5,1) 60ms both; }
+@keyframes ww-unlock-stamp { from { opacity: 0; transform: scale(1.9) rotate(-8deg); } to { opacity: 1; transform: scale(1) rotate(-3deg); } }
+.ww-unlock-stage[data-popped] .ww-unlock-words { animation: ww-unlock-rise 380ms cubic-bezier(.2,1.3,.4,1) 260ms both; }
+.ww-unlock-stage[data-popped] .ww-unlock-button { animation-delay: 420ms; }
+@keyframes ww-unlock-rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
 .ww-unlock-reduced .ww-unlock-rays,
 .ww-unlock-reduced .ww-unlock-ring,
 .ww-unlock-reduced .ww-unlock-shine { display: none; }
-.ww-unlock-reduced .ww-unlock-badge,
-.ww-unlock-reduced .ww-unlock-stamp,
-.ww-unlock-reduced .ww-unlock-words { animation: ww-unlock-in 200ms ease-out both; }
+.ww-unlock-reduced .ww-unlock-stage[data-popped] .ww-unlock-stamp,
+.ww-unlock-reduced .ww-unlock-stage[data-popped] .ww-unlock-words { animation: ww-unlock-in 200ms ease-out both; }
 
 /* Results: the new-badge art lands in the score panel like a sticker. */
 .ww-badge-landed { animation: ww-badge-landed 520ms cubic-bezier(.3,1.5,.5,1) both; animation-delay: var(--ww-land-delay, 0ms); }
