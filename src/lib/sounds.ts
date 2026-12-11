@@ -1168,6 +1168,23 @@ export function playWin(): void {
 }
 
 /**
+ * A new badge: a quick fanfare. Three bars climb (G4 C5 E5), a held high C
+ * major roll opens over a low C. Brighter and longer than a win, because a
+ * badge is rarer than a win.
+ */
+export function playBadge(): void {
+  if (FELT) { feltSubscribed(); return; }
+  run("roundAdvance", (b) => {
+    const g = CLIP_GAIN.correct;
+    [G4, C5, E5].forEach((f, i) => bar(b.ctx, b.t0, g, f, { at: i * 0.09, level: 0.4, ring: 0.25 }));
+    const at = 0.3;
+    bar(b.ctx, b.t0, g, C3, { at, level: 0.5, ring: 1.4, hard: 0.1 });
+    bar(b.ctx, b.t0, g, G3, { at: at + 0.01, level: 0.3, ring: 1.2, hard: 0.1 });
+    roll(b.ctx, b.t0, g, [C5, E5, G5, C5 * 2], { at, dur: 1.2, from: 0.4, to: 0.1, step: 0.05 });
+  });
+}
+
+/**
  * You lost: a kind "aww", not a buzzer. Three soft bars step down (E, D, C)
  * and settle on a quiet D minor. D minor sits inside the results theme's F,
  * so the results music still arrives as a friendly next step.

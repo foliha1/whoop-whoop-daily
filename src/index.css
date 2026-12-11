@@ -1655,3 +1655,62 @@ button:not(.ww-no-press):not(:disabled):not([aria-disabled="true"]):active,
 /* Narrow screens: the content column reaches the fixed top-left control. */
 .ww-top-control-clear { display: block; flex: 0 0 auto; width: 100%; height: var(--ww-top-clear, 0px); }
 @media (min-width: 560px) { .ww-top-control-clear { height: 0; } }
+
+/* ── New badge unlock moment (BadgeUnlockMoment) ─────────────────────────────
+   Dark stage, orange rays turning behind the badge, coin spin in, flash ring
+   on landing (650ms = BADGE_LAND_MS), then the words and the button. */
+.ww-unlock { animation: ww-unlock-in 220ms ease-out both; }
+.ww-unlock-leave { animation: ww-unlock-out 260ms ease-in both; }
+@keyframes ww-unlock-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ww-unlock-out { from { opacity: 1; } to { opacity: 0; transform: scale(1.04); } }
+.ww-unlock-rays {
+  position: absolute; left: 50%; top: 42%;
+  width: 170vmax; height: 170vmax; margin: -85vmax 0 0 -85vmax;
+  background: repeating-conic-gradient(from 0deg, rgba(231, 144, 36, 0.22) 0deg 9deg, transparent 9deg 22.5deg);
+  -webkit-mask-image: radial-gradient(circle, #000 0, #000 12%, transparent 46%);
+  mask-image: radial-gradient(circle, #000 0, #000 12%, transparent 46%);
+  pointer-events: none;
+  animation: ww-unlock-rays-in 900ms cubic-bezier(.2,.8,.2,1) both, ww-unlock-spin 38s linear infinite;
+}
+@keyframes ww-unlock-rays-in { from { opacity: 0; scale: 0.4; } to { opacity: 1; scale: 1; } }
+@keyframes ww-unlock-spin { to { rotate: 360deg; } }
+.ww-unlock-badge {
+  animation: ww-unlock-coin 650ms cubic-bezier(.2,.9,.25,1.15) both;
+  filter: drop-shadow(0 14px 30px rgba(0, 0, 0, 0.45));
+}
+@keyframes ww-unlock-coin {
+  0%   { transform: perspective(900px) translateY(-38vh) scale(0.35) rotateY(0deg); opacity: 0; }
+  20%  { opacity: 1; }
+  85%  { transform: perspective(900px) translateY(0) scale(1.12) rotateY(720deg); }
+  100% { transform: perspective(900px) translateY(0) scale(1) rotateY(720deg); }
+}
+.ww-unlock-ring {
+  position: absolute; inset: 0; border-radius: 50%;
+  border: 6px solid #F8F2E9; opacity: 0; pointer-events: none;
+  animation: ww-unlock-ring 700ms ease-out 650ms both;
+}
+@keyframes ww-unlock-ring { 0% { opacity: 0.9; transform: scale(0.9); } 100% { opacity: 0; transform: scale(1.9); border-width: 1px; } }
+.ww-unlock-shine {
+  position: absolute; inset: 0; border-radius: 50%; overflow: hidden; pointer-events: none;
+  background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.55) 48%, transparent 60%) no-repeat;
+  background-size: 250% 100%;
+  animation: ww-unlock-shine 900ms ease-in-out 800ms both, ww-unlock-shine 900ms ease-in-out 3.8s 3;
+  mix-blend-mode: soft-light;
+}
+@keyframes ww-unlock-shine { from { background-position: 130% 0; } to { background-position: -40% 0; } }
+.ww-unlock-stamp { animation: ww-unlock-stamp 380ms cubic-bezier(.3,1.6,.5,1) 760ms both; }
+@keyframes ww-unlock-stamp { from { opacity: 0; transform: scale(1.8) rotate(-6deg); } to { opacity: 1; transform: scale(1) rotate(-3deg); } }
+.ww-unlock-words { animation: ww-unlock-rise 320ms cubic-bezier(.2,.8,.2,1) 900ms both; }
+.ww-unlock-button { animation-delay: 1100ms; }
+@keyframes ww-unlock-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.ww-unlock-reduced .ww-unlock-rays,
+.ww-unlock-reduced .ww-unlock-ring,
+.ww-unlock-reduced .ww-unlock-shine { display: none; }
+.ww-unlock-reduced .ww-unlock-badge,
+.ww-unlock-reduced .ww-unlock-stamp,
+.ww-unlock-reduced .ww-unlock-words { animation: ww-unlock-in 200ms ease-out both; }
+
+/* Results: the new-badge art lands in the score panel like a sticker. */
+.ww-badge-landed { animation: ww-badge-landed 520ms cubic-bezier(.3,1.5,.5,1) both; animation-delay: var(--ww-land-delay, 0ms); }
+@keyframes ww-badge-landed { from { opacity: 0; transform: scale(1.9) rotate(-14deg); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .ww-badge-landed { animation: none; } }

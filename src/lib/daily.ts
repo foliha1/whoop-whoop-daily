@@ -315,7 +315,9 @@ export function formatDailyShare(
   result: DailyResult,
   streak?: number | null,
   /** Percent of today's players beaten. Omitted/null keeps the segment out. */
-  percentile?: number | null
+  percentile?: number | null,
+  /** Names of badges today's game earned: one 🏅 line under the score. */
+  badgeNames: string[] = []
 ): string {
   const rounds = (result.roundEvents ?? []).map((events, i) => {
     const peek = result.peekUsed && result.peekRound === i + 1 ? "👀" : "";
@@ -344,10 +346,15 @@ export function formatDailyShare(
     streakTag +
     percentileTag;
 
+  const badgeLine = badgeNames.length
+    ? [`🏅 ${badgeNames.length > 1 ? tr("New badges: {names}", { names: badgeNames.join(", ") }) : tr("New badge: {name}", { name: badgeNames[0] })}`]
+    : [];
+
   return [
     `Whoop! Whoop! #${result.puzzleNumber}`,
     rounds.join(" · "),
     line3,
+    ...badgeLine,
     "",
     dailyShareUrl(),
   ].join("\n");

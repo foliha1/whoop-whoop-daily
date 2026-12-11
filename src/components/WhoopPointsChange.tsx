@@ -15,6 +15,7 @@ import { formatPoints, type WhoopPoints } from "@/lib/whoopPoints";
 import { SCORE_LABEL, badgeArt, tierName } from "@/lib/whoopTiers";
 import { BORDER, COLORS, FONT_SIZE, RADIUS, RAW, SPACE, buttonStyle, textStyle } from "@/lib/tokens";
 import { tr } from "@/lib/i18n";
+import { badgeName } from "@/lib/badgeCatalog";
 
 const WhoopPointsChange: React.FC<{
   points: WhoopPoints | null;
@@ -29,7 +30,17 @@ const WhoopPointsChange: React.FC<{
   showStatsLink?: boolean;
   /** Share sits alone when signed out, or beside Your Stats when signed in. */
   shareAction?: React.ReactNode;
-}> = ({ points, mobile, tierUp = false, newBadge = false, animate = true, showStatsLink = true, shareAction }) => {
+  /**
+   * Streak and skill badges today's game earned (tier badges show in the tier
+   * tile). One row under the tiles, so a badge day adds one line, not a block.
+   */
+  earnedBadges?: string[];
+  /** The badges just had their unlock moment: they land here like stickers. */
+  landBadges?: boolean;
+  /** "New tier!" caption; defaults to tierUp. A streak badge alone turns the
+   *  panel orange but is not a new tier. */
+  newTier?: boolean;
+}> = ({ newTier, points, mobile, tierUp = false, newBadge = false, animate = true, showStatsLink = true, shareAction, earnedBadges = [], landBadges = false }) => {
   if (points === null) return null;
 
   const tierHasArt = badgeArt(points.tier) !== null;
@@ -170,6 +181,53 @@ const WhoopPointsChange: React.FC<{
           </div>
         </div>
       )}
+      {!newBadge && earnedBadges.length > 0 && (
+        <Link
+          to="/you"
+          state={{ wwReturn: "results" }}
+          data-testid="result-earned-badges"
+          aria-label={tr("New badges: {names}. See them in Your Stats.", { names: earnedBadges.map(badgeName).join(", ") })}
+          className="ww-press"
+          style={{
+            ...innerPanel,
+            display: "flex",
+            alignItems: "center",
+            gap: SPACE[4],
+            padding: `${SPACE[3]}px ${SPACE[4]}px`,
+            textAlign: "left",
+            textDecoration: "none",
+            color: COLORS.ink,
+          }}
+        >
+          <div style={{ display: "flex", flex: "0 0 auto" }}>
+            {earnedBadges.slice(0, 3).map((key, i) => (
+              <div
+                key={key}
+                className={landBadges ? "ww-badge-landed" : undefined}
+                style={{
+                  width: FONT_SIZE["6xl"],
+                  marginLeft: i === 0 ? 0 : -FONT_SIZE["6xl"] * 0.35,
+                  position: "relative",
+                  zIndex: 3 - i,
+                  ["--ww-land-delay" as string]: `${i * 120}ms`,
+                }}
+              >
+                <CurrentTierBadge tier={key} size={FONT_SIZE["6xl"]} fluid testId="result-earned-badge" />
+              </div>
+            ))}
+          </div>
+          <div style={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }}>
+            <span style={{ ...textStyle("control", mobile), color: COLORS.ink }}>
+              {earnedBadges.length > 1
+                ? tr("{n} new badges!", { n: earnedBadges.length })
+                : tr("New Badge!")}
+            </span>
+            <span style={{ ...textStyle("caption", mobile), color: COLORS.inkMuted }}>
+              {earnedBadges.map(badgeName).join(" · ")}
+            </span>
+          </div>
+        </Link>
+      )}
       {(showStatsLink || shareAction) && (
         <div
           data-testid="result-score-actions"
@@ -202,7 +260,7 @@ const WhoopPointsChange: React.FC<{
           {shareAction}
         </div>
       )}
-      {tierUp && !newBadge && (
+      {(newTier ?? tierUp) && !newBadge && (
         <span
           data-testid="result-tier-up"
           style={{ ...textStyle("captionItalic", mobile), color: RAW.warmBlack, textAlign: "center" }}

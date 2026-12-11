@@ -45,7 +45,9 @@ export function useDailyShareImage(
   result: DailyResult | null,
   streak: number | null,
   enabled = true,
-  initialTheme: ShareImageTheme = "light"
+  initialTheme: ShareImageTheme = "light",
+  /** A badge earned today, drawn beside the rounds. */
+  badge: string | null = null
 ): DailyShareImage {
   const [theme, setThemeState] = useState<ShareImageTheme>(initialTheme);
   const [state, setState] = useState<Omit<DailyShareImage, "theme" | "setTheme">>({
@@ -72,7 +74,7 @@ export function useDailyShareImage(
   }, []);
 
   const cacheKey = result
-    ? `${result.puzzleNumber}:${streakBucket(streak)}:${theme}`
+    ? `${result.puzzleNumber}:${streakBucket(streak)}:${theme}:${badge ?? ""}`
     : null;
 
   useEffect(() => {
@@ -86,7 +88,7 @@ export function useDailyShareImage(
     // the placeholder when there is nothing to show yet.
     setState((prev) => (prev.url ? prev : { blob: null, url: null, status: "pending" }));
 
-    renderDailyShareImage(result, streak, theme).then(
+    renderDailyShareImage(result, streak, theme, badge).then(
       (blob) => {
         if (!liveRef.current) return;
         const url = URL.createObjectURL(blob);

@@ -18,6 +18,8 @@ import lockupCreamAsset from "@/assets/WhoopWhoop_Daily_Lockup_Cream.svg.asset.j
 import spookLogoLight from "@/assets/spook/spook-logo-light.svg?url";
 import spookLogoNight from "@/assets/spook/spook-logo-night.svg?url";
 import { tr, trn } from "@/lib/i18n";
+import { loadBadgeImage } from "@/lib/badgeImages";
+import { badgeName } from "@/lib/badgeCatalog";
 
 /**
  * Blue/red as TEXT on the cream card. Under Spook the brand fills shift with
@@ -280,10 +282,70 @@ function drawDay100Sticker(ctx: CanvasRenderingContext2D, cx: number, cy: number
   ctx.restore();
 }
 
+/**
+ * A badge earned today, beside the rounds panel: an ink "NEW BADGE!" tag, the
+ * badge art tilted like a sticker, and its name. Fits a column `w` wide whose
+ * centre is (cx, cy). Returns without drawing if the art never loaded.
+ */
+function drawNewBadge(
+  ctx: CanvasRenderingContext2D,
+  art: HTMLImageElement,
+  name: string,
+  cx: number,
+  cy: number,
+  w: number,
+  T: (typeof THEME)[ShareImageTheme]
+) {
+  const D = 252;
+  const TAG_H = 58;
+  const GAP = 22;
+  const NAME_H = 48;
+  const top = cy - (TAG_H + GAP + D + GAP + NAME_H) / 2;
+
+  // Tag.
+  ctx.save();
+  ctx.font = `40px ${FONT_FAMILY}`;
+  const label = tr("New Badge!").toUpperCase();
+  const tagW = Math.min(w, ctx.measureText(label).width + 44);
+  ctx.translate(cx, top + TAG_H / 2);
+  ctx.rotate((-4 * Math.PI) / 180);
+  ctx.fillStyle = RAW.orange;
+  roundRect(ctx, -tagW / 2, -TAG_H / 2, tagW, TAG_H, 10);
+  ctx.fillStyle = RAW.warmBlack;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(label, 0, 3);
+  ctx.restore();
+
+  // Badge.
+  const by = top + TAG_H + GAP + D / 2;
+  ctx.save();
+  ctx.translate(cx, by);
+  ctx.rotate((8 * Math.PI) / 180);
+  ctx.shadowColor = "rgba(35, 31, 32, 0.3)";
+  ctx.shadowBlur = 22;
+  ctx.shadowOffsetY = 10;
+  ctx.drawImage(art, -D / 2, -D / 2, D, D);
+  ctx.restore();
+
+  // Name, shrunk to fit the column.
+  ctx.fillStyle = T.ink;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  let size = 44;
+  for (; size > 26; size -= 2) {
+    ctx.font = `${size}px ${FONT_FAMILY}`;
+    if (ctx.measureText(name).width <= w) break;
+  }
+  ctx.fillText(name, cx, top + TAG_H + GAP + D + GAP + NAME_H / 2);
+}
+
 export async function renderDailyShareImage(
   result: DailyResult,
   streak?: number | null,
-  theme: ShareImageTheme = "light"
+  theme: ShareImageTheme = "light",
+  /** A badge earned today: drawn beside the rounds when its art loads. */
+  badge: string | null = null
 ): Promise<Blob> {
   const T = THEME[theme];
   const canvas = document.createElement("canvas");
@@ -300,9 +362,10 @@ export async function renderDailyShareImage(
     }
   }
 
-  const [lockup, pattern] = await Promise.all([
+  const [lockup, pattern, badgeImg] = await Promise.all([
     loadImage(T.lockup),
     loadImage(T.pattern),
+    badge ? loadBadgeImage(badge) : Promise.resolve(null),
   ]);
 
   ctx.fillStyle = T.surface;
@@ -371,7 +434,13 @@ export async function renderDailyShareImage(
 
   // --- 3. Rounds panel ------------------------------------------------------
   const panelTop = advance(PANEL_H);
-  const panelX = (SHARE_IMAGE_W - PANEL_W) / 2;
+  // With a new badge the panel moves left and the badge takes a column on
+  // its right; the pair stays centred on the card.
+  const BADGE_COL_W = 300;
+  const BADGE_COL_GAP = 56;
+  const panelX = badgeImg
+    ? (SHARE_IMAGE_W - (PANEL_W + BADGE_COL_GAP + BADGE_COL_W)) / 2
+    : (SHARE_IMAGE_W - PANEL_W) / 2;
   ctx.fillStyle = T.panel;
   roundRect(ctx, panelX, panelTop, PANEL_W, PANEL_H, 16);
 
@@ -442,6 +511,18 @@ export async function renderDailyShareImage(
     ctx.moveTo(rowsX, rowY + ROW_H);
     ctx.lineTo(rowsX + ROW_W, rowY + ROW_H);
     ctx.stroke();
+  }
+
+  if (badgeImg && badge) {
+    drawNewBadge(
+      ctx,
+      badgeImg,
+      badgeName(badge),
+      panelX + PANEL_W + BADGE_COL_GAP + BADGE_COL_W / 2,
+      panelTop + PANEL_H / 2,
+      BADGE_COL_W,
+      T
+    );
   }
 
   // --- 4. Score line --------------------------------------------------------

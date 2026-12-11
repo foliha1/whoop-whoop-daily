@@ -46,6 +46,10 @@ import { getSubscribedEmail } from "@/lib/dailySubscribe";
 import { isMilestonePreview, isMilestoneStreak } from "@/lib/dailyMilestone";
 import { COUNTDOWN_RED_FROM, ATTR_LABEL, BLOCK_STAGGER_MS, BLOCK_IN_MS, RESULT_BLOCK } from "@/lib/dailyPageConstants";
 import { DailyResultCard } from "@/components/daily/DailyResultCard";
+import BadgeUnlockMoment from "@/components/BadgeUnlockMoment";
+import { useNewBadges } from "@/hooks/useNewBadges";
+import { hasShownUnlock, markUnlockShown, unlockPreview } from "@/lib/newBadges";
+import { badgeName } from "@/lib/badgeCatalog";
 import { DailyReadyScreen } from "@/components/daily/DailyReadyScreen";
 import { DailyBoard, BOARD_COLS } from "@/components/daily/DailyBoard";
 import { tr } from "@/lib/i18n";
@@ -162,6 +166,17 @@ const DailyPage: React.FC = () => {
   // so "+4 today" is the effect of today's game, not yesterday's standing.
   // "Today" is the puzzle just played, not the server's UTC day.
   const { points: whoop, loading: pointsLoading } = useWhoopPointsState(resultsDataReady, profileKey, daily.dateKey);
+
+  // New badges (Felix, 11 Dec 2026: a 30-day streak badge went unnoticed).
+  // Read after the run is saved and scored; the unlock moment plays before
+  // the results the first time, and the results + share image show them too.
+  const newBadges = useNewBadges({
+    ready: resultsDataReady && !pointsLoading,
+    puzzleDate: daily.dateKey,
+    whoop,
+    refreshKey: profileKey,
+  });
+  const newBadgeKeys = newBadges.status === "done" ? newBadges.keys : [];
 
   // -------------------------------------------------------------------------
   // Instrumentation. Read-only observers of the engine: nothing here changes
@@ -419,6 +434,30 @@ const DailyPage: React.FC = () => {
     daily.result !== null && (daily.alreadyPlayed || (phase === "DONE" && runSettled));
   const finished = playedToday && (showResult || directStart);
   const ready = !finished && (!directStart && phase === "READY" || playedToday);
+  // "wait": hold the results (max 2s, usually 0: the reads run during the end reveal) while today's badges are read;
+  // "play": the unlock moment is up; "done": show the results.
+  const [unlock, setUnlock] = useState<"wait" | "play" | "done">("wait");
+  const [badgeWaitOver, setBadgeWaitOver] = useState(false);
+  useEffect(() => {
+    if (!finished || unlock !== "wait") return;
+    const t = window.setTimeout(() => setBadgeWaitOver(true), 2000);
+    return () => window.clearTimeout(t);
+  }, [finished, unlock]);
+  useEffect(() => {
+    if (!finished || unlock !== "wait") return;
+    const preview = unlockPreview() !== null;
+    // Revisits and games kept on this device (not saved yet) never wait.
+    if ((daily.alreadyPlayed || daily.needsSignInToSave) && !preview) { setUnlock("done"); return; }
+    if (newBadges.status === "pending") {
+      if (badgeWaitOver) setUnlock("done");
+      return;
+    }
+    const play = newBadges.keys.length > 0 && (preview || !hasShownUnlock(daily.puzzleNumber));
+    if (play && !preview) markUnlockShown(daily.puzzleNumber);
+    setUnlock(play ? "play" : "done");
+  }, [finished, unlock, newBadges, badgeWaitOver, daily.alreadyPlayed, daily.needsSignInToSave, daily.puzzleNumber]);
+  const badgeHold = finished && unlock !== "done";
+  const unlockCelebrated = React.useRef(false);
   // Home can know about a server-saved result before this browser has restored
   // it. Hold that requested-results entry on a loader instead of flashing the
   // READY board, start dialog, or first-time tutorial while the check resolves.
@@ -845,8 +884,12 @@ const DailyPage: React.FC = () => {
         {!ready && (
         <DailyFrame gap={SPACE[4]} pad={finished || awaitingRequestedResult ? 24 : mobile ? 12 : 8} railGap={0} fill={!finished && !awaitingRequestedResult} tone={finished || awaitingRequestedResult ? "surface" : "panel"} topControl={umbrella && ready} noRails contentMaxWidth={420}>
 
-          {finished ? (
+          {badgeHold ? (
+            unlock === "wait" ? <CardFlipLoader label={tr("Loading today's results")} layout="page" /> : null
+          ) : finished ? (
             <DailyResultCard
+              newBadges={newBadgeKeys}
+              celebrated={unlockCelebrated.current}
               puzzleNumber={daily.result!.puzzleNumber}
               attributes={daily.result!.attributes}
               roundsSolved={daily.result!.roundsSolved}
@@ -858,7 +901,8 @@ const DailyPage: React.FC = () => {
               shareText={formatDailyShare(
                 daily.result!,
                 streak?.current ?? null,
-                percentile
+                percentile,
+                newBadgeKeys.map(badgeName)
               )}
               result={daily.result!}
               streak={streak?.current ?? null}
@@ -1021,6 +1065,16 @@ const DailyPage: React.FC = () => {
         </DailyFrame>
         )}
       </DailyScreenFade>
+      {unlock === "play" && (
+        <BadgeUnlockMoment
+          badges={newBadgeKeys}
+          mobile={mobile}
+          onDone={() => {
+            unlockCelebrated.current = true;
+            setUnlock("done");
+          }}
+        />
+      )}
       {showScoreAnnouncement && whoop && (
         <WhoopScoreAnnouncement
           points={whoop}

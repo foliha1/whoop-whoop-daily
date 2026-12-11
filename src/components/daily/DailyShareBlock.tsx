@@ -75,7 +75,9 @@ export const ShareBlock: React.FC<{
   sweepDelayMs?: number;
   /** Already-rendered share image, reused instead of rendering a second time. */
   image?: DailyShareImage;
-}> = ({ text, result, streak, mobile, sweepDelayMs, image }) => {
+  /** A badge earned today, drawn on the share image. */
+  badge?: string | null;
+}> = ({ text, result, streak, mobile, sweepDelayMs, image, badge = null }) => {
   const [copied, setCopied] = useState(false);
   const [working, setWorking] = useState(false);
   /** The preview modal, opened by SHARE and dismissed by Escape/CLOSE. */
@@ -156,7 +158,7 @@ export const ShareBlock: React.FC<{
     let blob: Blob | null = image?.blob ?? null;
     if (!blob) {
       try {
-        blob = await renderDailyShareImage(result, streak, image?.theme ?? "light");
+        blob = await renderDailyShareImage(result, streak, image?.theme ?? "light", badge);
       } catch {
         blob = null;
       }
