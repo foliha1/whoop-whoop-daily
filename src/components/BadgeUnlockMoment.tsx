@@ -21,7 +21,8 @@ import { usePortalHost } from "@/hooks/usePortalHost";
 import { badgeCriteria, badgeName } from "@/lib/badgeCatalog";
 import { loadBadgeImage } from "@/lib/badgeImages";
 import { badgeArt } from "@/lib/whoopTiers";
-import { playBadge, playBadgeGlint, playBadgeToss } from "@/lib/sounds";
+import { playBadge, playBadgeGlint, playBadgeMajor, playBadgeToss } from "@/lib/sounds";
+import { isMajorBadge } from "@/lib/newBadges";
 import { hapticSuccess } from "@/lib/haptics";
 import { RAW, SPACE, buttonStyle, textStyle } from "@/lib/tokens";
 import { tr } from "@/lib/i18n";
@@ -53,7 +54,7 @@ class Spring {
 const CONFETTI_COLORS = [RAW.blue, RAW.orange, RAW.red, SNOW_AT_LOAD ? "#FFFFFF" : RAW.cream];
 
 /** Three shots from the badge: a ring, then two side fountains. */
-function fireBurst(x: number, y: number): () => void {
+function fireBurst(x: number, y: number, major: boolean): () => void {
   const canvas = document.createElement("canvas");
   canvas.setAttribute("aria-hidden", "true");
   Object.assign(canvas.style, { position: "fixed", inset: "0", width: "100%", height: "100%", pointerEvents: "none", zIndex: "1001" });
@@ -62,7 +63,19 @@ function fireBurst(x: number, y: number): () => void {
   const shapes = getBrandConfettiShapes();
   const base = { colors: CONFETTI_COLORS, shapes, disableForReducedMotion: true, origin: { x, y } };
   void fire({ ...base, particleCount: 70, spread: 360, startVelocity: 30, decay: 0.9, gravity: 0.65, scalar: 1.1, ticks: 200 });
-  const timers = [
+  const timers: number[] = [];
+  if (major) {
+    // The big one: a second ring, a rain from the top and heavier fountains.
+    timers.push(
+      window.setTimeout(() => void fire({ ...base, particleCount: 90, spread: 360, startVelocity: 46, decay: 0.92, gravity: 0.6, scalar: 1.3, ticks: 240 }), 200),
+      window.setTimeout(() => void fire({ ...base, particleCount: 70, angle: 270, spread: 120, startVelocity: 18, gravity: 0.7, ticks: 320, origin: { x: 0.5, y: -0.05 } }), 480),
+      window.setTimeout(() => {
+        void fire({ ...base, particleCount: 60, angle: 65, spread: 55, startVelocity: 60, gravity: 0.9, drift: 0.5, ticks: 300, origin: { x: 0.05, y: 0.95 } });
+        void fire({ ...base, particleCount: 60, angle: 115, spread: 55, startVelocity: 60, gravity: 0.9, drift: -0.5, ticks: 300, origin: { x: 0.95, y: 0.95 } });
+      }, 700),
+    );
+  }
+  timers.push(
     window.setTimeout(() => {
       void fire({ ...base, particleCount: 45, angle: 60, spread: 50, startVelocity: 52, gravity: 0.9, drift: 0.4, ticks: 260, origin: { x: 0.08, y: 0.95 } });
       void fire({ ...base, particleCount: 45, angle: 120, spread: 50, startVelocity: 52, gravity: 0.9, drift: -0.4, ticks: 260, origin: { x: 0.92, y: 0.95 } });
@@ -70,8 +83,8 @@ function fireBurst(x: number, y: number): () => void {
     window.setTimeout(() => {
       fire.reset();
       canvas.remove();
-    }, 4200),
-  ];
+    }, major ? 5600 : 4200),
+  );
   return () => {
     timers.forEach((t) => window.clearTimeout(t));
     fire.reset();
@@ -100,6 +113,7 @@ const BadgeUnlockMoment: React.FC<{
 
   const key = badges[index];
   const last = index >= badges.length - 1;
+  const major = key ? isMajorBadge(key) : false;
 
   // Decode the art before the stage plays, so the spin never starts on an
   // empty frame. A failed image skips straight past that badge.
@@ -128,17 +142,19 @@ const BadgeUnlockMoment: React.FC<{
     buttonRef.current?.focus();
     const pop = (x: number, y: number) => {
       setPopped(true);
-      playBadge();
+      if (major) playBadgeMajor();
+      else playBadge();
       hapticSuccess();
-      return reduced ? () => {} : fireBurst(x, y);
+      return reduced ? () => {} : fireBurst(x, y, major);
     };
     if (reduced) {
       const stop = pop(0.5, 0.42);
       return stop;
     }
     const vh = window.innerHeight / 100;
-    const y = new Spring(62, 0, 90, 0.55);
-    const ry = new Spring(0, 720, 26, 0.9, 1250);
+    // A major milestone is tossed higher and spins three times, not two.
+    const y = new Spring(major ? 80 : 62, 0, 90, 0.55);
+    const ry = major ? new Spring(0, 1080, 26, 0.9, 1900) : new Spring(0, 720, 26, 0.9, 1250);
     const sc = new Spring(0.45, 1, 140, 0.5);
     const rz = new Spring(-28, 0, 120, 0.35);
     const squash = new Spring(0, 0, 260, 0.3);
@@ -150,7 +166,7 @@ const BadgeUnlockMoment: React.FC<{
     let glintTimer = 0;
     let last = performance.now();
     let raf = 0;
-    playBadgeToss();
+    playBadgeToss(major);
     const frame = (now: number) => {
       // Fixed small steps keep the springs stable on slow frames.
       let left = Math.min(0.05, (now - last) / 1000);
@@ -163,11 +179,12 @@ const BadgeUnlockMoment: React.FC<{
       if (!burst && ry.v > ry.t - 70) {
         burst = true;
         glintTimer = window.setTimeout(playBadgeGlint, 520);
-        squash.vel = 7;
-        sc.vel += 2.2;
-        shakeX.vel = 220;
-        shakeY.vel = -160;
-        rays.vel = 2.5;
+        const m = major ? 1.7 : 1;
+        squash.vel = 7 * m;
+        sc.vel += 2.2 * m;
+        shakeX.vel = 220 * m;
+        shakeY.vel = -160 * m;
+        rays.vel = 2.5 * m;
         const r = badgeRef.current?.getBoundingClientRect();
         stopBurst = pop(
           r ? (r.left + r.width / 2) / window.innerWidth : 0.5,
@@ -193,7 +210,7 @@ const BadgeUnlockMoment: React.FC<{
       window.clearTimeout(glintTimer);
       stopBurst();
     };
-  }, [ready, key, reduced]);
+  }, [ready, key, reduced, major]);
 
   const next = React.useCallback(() => {
     if (leaving) return;
@@ -215,8 +232,12 @@ const BadgeUnlockMoment: React.FC<{
 
   if (!host || !key) return null;
   const art = badgeArt(key);
-  const size = mobile ? "min(62vw, 232px)" : "min(48vw, 264px)";
-  const title = badges.length > 1 ? tr("New badge {n} of {total}", { n: index + 1, total: badges.length }) : tr("New Badge!");
+  const size = major
+    ? mobile ? "min(76vw, 292px)" : "min(56vw, 330px)"
+    : mobile ? "min(62vw, 232px)" : "min(48vw, 264px)";
+  const title = major
+    ? tr("Milestone!")
+    : badges.length > 1 ? tr("New badge {n} of {total}", { n: index + 1, total: badges.length }) : tr("New Badge!");
 
   return createPortal(
     <div
@@ -225,7 +246,7 @@ const BadgeUnlockMoment: React.FC<{
       aria-label={`${title} ${badgeName(key)}`}
       data-testid="badge-unlock"
       data-badge={key}
-      className={`ww-unlock${leaving ? " ww-unlock-leave" : ""}${reduced ? " ww-unlock-reduced" : ""}`}
+      className={`ww-unlock${leaving ? " ww-unlock-leave" : ""}${reduced ? " ww-unlock-reduced" : ""}${major ? " ww-unlock-major" : ""}`}
       onClick={(e) => {
         if (e.target === e.currentTarget && ready) next();
       }}
@@ -249,6 +270,7 @@ const BadgeUnlockMoment: React.FC<{
       {/* Rays sit behind everything and never take taps. */}
       <div ref={raysRef} aria-hidden="true" className="ww-unlock-rays" />
 
+      {ready && popped && major && !reduced && <div aria-hidden="true" className="ww-unlock-flash" />}
       {ready && (
         <div
           key={key}
