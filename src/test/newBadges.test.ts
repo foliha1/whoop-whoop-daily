@@ -37,9 +37,9 @@ describe("badgesEarnedOn", () => {
 });
 
 describe("major milestones", () => {
-  it("counts 30+ day streaks and the top two tiers", () => {
-    for (const k of ["streak-30", "streak-50", "streak-100", "streak-200", "streak-365", "xray_vision", "legend"]) expect(isMajorBadge(k)).toBe(true);
-    for (const k of ["streak-3", "streak-7", "streak-14", "perfect-day", "clean-25", "no-peek", "rookie", "great_eye", "match_maker"]) expect(isMajorBadge(k)).toBe(false);
+  it("counts 30+ day streaks and every tier", () => {
+    for (const k of ["streak-30", "streak-50", "streak-100", "streak-200", "streak-365", "rookie", "great_eye", "match_maker", "xray_vision", "legend"]) expect(isMajorBadge(k)).toBe(true);
+    for (const k of ["streak-3", "streak-7", "streak-14", "perfect-day", "clean-25", "no-peek"]) expect(isMajorBadge(k)).toBe(false);
   });
 
   it("plays the major last", () => {

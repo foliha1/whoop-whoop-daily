@@ -27,12 +27,12 @@ const rank = (key: string): number => {
 
 /**
  * Major milestones get the bigger unlock moment: streaks of 30 days or more
- * and the top two tiers (Felix, 11 Dec 2026). Everything else is a regular one.
+ * and every score tier (Felix, 11 Dec 2026). Skill badges are regular ones.
  */
 export function isMajorBadge(key: string): boolean {
   const days = streakDays(key);
   if (days !== null) return days >= 30;
-  return key === "xray_vision" || key === "legend";
+  return rank(key) === 2;
 }
 
 /** Order the moment plays in: regular badges first (rarest first), majors last. */

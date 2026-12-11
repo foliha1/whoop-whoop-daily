@@ -1706,6 +1706,9 @@ button:not(.ww-no-press):not(:disabled):not([aria-disabled="true"]):active,
   mask-image: radial-gradient(circle, #000 0, #000 16%, transparent 52%);
 }
 .ww-unlock-major .ww-unlock-stage[data-popped] .ww-unlock-ring { border-width: 14px; animation-duration: 900ms; }
+/* The hidden major: a flat white copy of the badge fades out at the landing. */
+.ww-unlock-white { filter: brightness(0) invert(1); opacity: 1; }
+.ww-unlock-stage[data-popped] .ww-unlock-white { opacity: 0; transition: opacity 240ms ease-out; }
 .ww-unlock-flash {
   position: absolute; inset: 0; background: #F8F2E9; pointer-events: none; z-index: 2;
   animation: ww-unlock-flash 520ms ease-out both;

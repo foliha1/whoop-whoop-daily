@@ -161,6 +161,9 @@ const BadgeUnlockMoment: React.FC<{
     const shakeX = new Spring(0, 0, 900, 0.18);
     const shakeY = new Spring(0, 0, 900, 0.18);
     const rays = new Spring(0.5, 1, 60, 0.6);
+    // Major milestones arrive as a glowing white silhouette; the colour is
+    // revealed at the landing and the glow burns off.
+    const glow = new Spring(1, 1, 40, 1);
     let burst = false;
     let stopBurst: () => void = () => {};
     let glintTimer = 0;
@@ -173,7 +176,7 @@ const BadgeUnlockMoment: React.FC<{
       last = now;
       while (left > 0) {
         const dt = Math.min(left, 1 / 240);
-        [y, ry, sc, rz, squash, shakeX, shakeY, rays].forEach((q) => q.step(dt));
+        [y, ry, sc, rz, squash, shakeX, shakeY, rays, glow].forEach((q) => q.step(dt));
         left -= dt;
       }
       if (!burst && ry.v > ry.t - 70) {
@@ -185,6 +188,7 @@ const BadgeUnlockMoment: React.FC<{
         shakeX.vel = 220 * m;
         shakeY.vel = -160 * m;
         rays.vel = 2.5 * m;
+        glow.t = 0;
         const r = badgeRef.current?.getBoundingClientRect();
         stopBurst = pop(
           r ? (r.left + r.width / 2) / window.innerWidth : 0.5,
@@ -197,7 +201,13 @@ const BadgeUnlockMoment: React.FC<{
         const s1 = sc.v * (1 + squash.v * 0.08);
         const s2 = sc.v * (1 - squash.v * 0.08);
         b.style.transform = `translateY(${y.v * vh}px) perspective(900px) rotateZ(${rz.v}deg) rotateY(${ry.v}deg) scale(${s1}, ${s2})`;
-        b.style.filter = `brightness(${0.7 + 0.3 * face}) drop-shadow(0 14px 30px rgba(0,0,0,0.45))`;
+        if (major) {
+          const g = Math.max(0, glow.v);
+          const pulse = burst ? 0 : 6 * Math.sin(now / 90);
+          b.style.filter = `drop-shadow(0 0 ${Math.max(0, 10 + 34 * g + pulse)}px rgba(248,242,233,${(0.95 * g).toFixed(3)})) drop-shadow(0 14px 30px rgba(0,0,0,${burst ? 0.45 : 0.2}))`;
+        } else {
+          b.style.filter = `brightness(${0.7 + 0.3 * face}) drop-shadow(0 14px 30px rgba(0,0,0,0.45))`;
+        }
         b.style.opacity = "1";
       }
       if (stageRef.current) stageRef.current.style.transform = `translate(${shakeX.v * 0.05}px, ${shakeY.v * 0.05}px)`;
@@ -304,6 +314,17 @@ const BadgeUnlockMoment: React.FC<{
                   alt=""
                   draggable={false}
                   style={{ display: "block", width: "100%", height: "100%" }}
+                />
+              )}
+              {/* Hidden until the landing: a white copy of the art over the real one. */}
+              {art && major && !reduced && (
+                <img
+                  src={art}
+                  alt=""
+                  draggable={false}
+                  aria-hidden="true"
+                  className="ww-unlock-white"
+                  style={{ display: "block", width: "100%", height: "100%", position: "absolute", inset: 0 }}
                 />
               )}
               {/* The buttons' two-bar glint, in the badge's circle. */}
