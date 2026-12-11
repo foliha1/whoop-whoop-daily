@@ -30,6 +30,8 @@ export interface OverviewSource {
   played: number;
   returned: number;
   signed_up: number;
+  /** Browsers linked to a sign-in account (0061; missing before it). */
+  accounts?: number;
 }
 
 export interface OverviewDay {
@@ -37,7 +39,14 @@ export interface OverviewDay {
   daily: number;
   solo: number;
   together: number;
+  /** Old mixed count (accounts + reminder joins); kept for older reports. */
   signups: number;
+  /** People who played any format that day (0061). */
+  players?: number;
+  /** Sign-ins that finished the email code that day (0061). */
+  accounts?: number;
+  /** Daily reminder email list joins that day (0061). */
+  reminders?: number;
 }
 
 export interface Overview {
@@ -54,6 +63,8 @@ export interface Overview {
     yesterday_back: number;
   };
   list: { total: number; by_source: { source: string; n: number }[]; accounts: number; reminder_yes: number };
+  /** Codes asked for today that were never typed in (0061). */
+  pending_today?: number;
   contacts?: { total: number; unconfirmed: number } | null;
   shares: { lifetime: number; today: number; invites_lifetime: number; invites_today: number };
   preorder: { clicks: number; clicks_today: number; views: number };
@@ -89,7 +100,7 @@ const chartTooltipStyle: CSSProperties = { fontFamily: FONT_FAMILY_UI };
 const grid: CSSProperties = { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: SPACE[5] };
 const section: CSSProperties = { display: "flex", flexDirection: "column", gap: SPACE[5], minWidth: 0 };
 
-const Tile: React.FC<{ value: string; label: string; tone?: "blue" | "orange"; wide?: boolean }> = ({ value, label, tone, wide }) => {
+const Tile: React.FC<{ value: string; label: string; note?: string; tone?: "blue" | "orange"; wide?: boolean }> = ({ value, label, note, tone, wide }) => {
   const bg = tone === "blue" ? COLORS.blue : tone === "orange" ? COLORS.orange : COLORS.surface;
   const fg = tone === "blue" ? COLORS.onBlue : COLORS.ink;
   return (
@@ -105,7 +116,8 @@ const Tile: React.FC<{ value: string; label: string; tone?: "blue" | "orange"; w
       }}
     >
       <div style={{ ...ui, fontSize: wide ? 40 : 30, fontWeight: 600, lineHeight: 1.1, color: fg }}>{value}</div>
-      <div style={{ ...ui, fontSize: FONT_SIZE.xs, color: fg, opacity: 1, marginTop: SPACE[1] }}>{label}</div>
+      <div style={{ ...ui, fontSize: FONT_SIZE.sm, fontWeight: 600, color: fg, marginTop: SPACE[1] }}>{label}</div>
+      {note ? <div style={{ ...ui, fontSize: FONT_SIZE.xs, color: tone === "blue" ? fg : COLORS.inkMuted, marginTop: SPACE[1] }}>{note}</div> : null}
     </div>
   );
 };
@@ -132,17 +144,22 @@ const table: CSSProperties = {
 const th: CSSProperties = { textAlign: "right", fontWeight: 600, color: COLORS.inkMuted, padding: `${SPACE[3]}px ${SPACE[3]}px`, borderBottom: BORDER.standard, whiteSpace: "nowrap" };
 const td: CSSProperties = { textAlign: "right", padding: `${SPACE[3]}px ${SPACE[3]}px`, borderTop: `1px solid ${COLORS.panelMuted}`, color: COLORS.ink, whiteSpace: "nowrap" };
 
+/** Missing (report from before 0061) shows as a dash, never as a zero. */
+const num = (v: number | undefined | null) => (typeof v === "number" ? n(v) : "–");
+
 const TREND_SERIES: { key: keyof OverviewDay; label: string; color: string; bar?: boolean }[] = [
+  { key: "players", label: "Players (any format)", color: COLORS.blue },
+  { key: "accounts", label: "New accounts", color: COLORS.ink, bar: true },
   { key: "daily", label: "Daily players", color: COLORS.blue },
   { key: "solo", label: "Solo players", color: COLORS.orange },
   { key: "together", label: "Together players", color: COLORS.red },
-  { key: "signups", label: "New signups", color: COLORS.ink, bar: true },
+  { key: "reminders", label: "Joined reminder emails", color: COLORS.ink, bar: true },
 ];
 
 /** Small multiples: each line gets its own scale, so one spike day never flattens the rest. */
 const TrendChart: React.FC<{ days: OverviewDay[] }> = ({ days }) => (
   <div style={{ ...grid, gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))" }}>
-    {TREND_SERIES.map((s) => {
+    {TREND_SERIES.filter((s) => days.some((d) => typeof d[s.key] === "number")).map((s) => {
       const total = days.reduce((sum, d) => sum + Number(d[s.key] ?? 0), 0);
       const last = days.length ? Number(days[days.length - 1][s.key] ?? 0) : 0; // yesterday: today is left off
       const data = days.map((d) => ({ day: shortDate(d.day), v: Number(d[s.key] ?? 0) }));
@@ -180,7 +197,12 @@ const TrendChart: React.FC<{ days: OverviewDay[] }> = ({ days }) => (
   </div>
 );
 
-/** Pure view, so it can be tested and previewed without the database. */
+/**
+ * Pure view, so it can be tested and previewed without the database.
+ * Order (Dec 11 2026): today, growth, 30-day trend, sources, then the
+ * lifetime detail (formats, sharing and sales). Accounts are counted from
+ * finished sign-ins, apart from the reminder email list.
+ */
 export const AdminOverviewView: React.FC<{
   data: Overview;
   hideMine: boolean;
@@ -190,7 +212,9 @@ export const AdminOverviewView: React.FC<{
 }> = ({ data, hideMine, onHideMineChange, onTagBrowser, busy = false }) => {
   const p = data.players;
   const r = data.returning;
-  const t = data.trend.find((d) => d.day === data.today) ?? { daily: 0, solo: 0, together: 0, signups: 0 };
+  const t: Partial<OverviewDay> = data.trend.find((d) => d.day === data.today) ?? { daily: 0, solo: 0, together: 0, signups: 0 };
+  const pending = data.pending_today ?? 0;
+  const hasAccounts = data.sources.some((s) => typeof s.accounts === "number");
   return (
     <div data-testid="admin-overview" style={{ display: "flex", flexDirection: "column", gap: SPACE[12], minWidth: 0 }}>
       {/* Whose activity counts */}
@@ -214,82 +238,99 @@ export const AdminOverviewView: React.FC<{
 
       <Section title="Today so far" note={`${shortDate(data.today)} · UTC day in progress`}>
         <div style={grid}>
-          <Tile value={n(t.daily)} label="played the Daily today" />
-          <Tile value={n(t.solo)} label="played Solo today" />
-          <Tile value={n(t.together)} label="played Together today" />
-          <Tile value={n(t.signups)} label="new signups today" />
-          <Tile value={n(data.shares.today)} label={`Daily shares today · ${n(data.shares.invites_today)} invite links opened`} />
-          <Tile value={n(data.preorder.clicks_today)} label="pre-order cart clicks today" />
+          <Tile
+            tone="blue"
+            value={num(t.players)}
+            label="players today"
+            note={`Daily ${n(t.daily ?? 0)} · Solo ${n(t.solo ?? 0)} · Together ${n(t.together ?? 0)}`}
+          />
+          <Tile
+            value={num(t.accounts)}
+            label="new accounts today"
+            note={pending > 0 ? `${n(pending)} asked for a code but didn't finish` : "Finished the email code"}
+          />
+          <Tile value={num(t.reminders)} label="joined reminder emails today" />
+          <Tile value={n(data.shares.today)} label="Daily shares today" note={`${n(data.shares.invites_today)} invite links opened`} />
+          <Tile value={n(data.preorder.clicks_today)} label="cart clicks today" />
         </div>
       </Section>
 
-      <Section title="Players" note={`${data.since ? `Lifetime, since ${shortDate(data.since)}` : "Lifetime"} · format tiles count each mode; multi-mode players appear in each`}>
+      <Section title="Growth" note={data.since ? `All time, since ${shortDate(data.since)}` : "All time"}>
         <div style={grid}>
-          <Tile wide tone="blue" value={n(p.any)} label="unique players across all formats" />
-          <Tile value={n(p.daily)} label="played Daily" />
-          <Tile value={n(p.solo)} label="played Solo" />
-          <Tile value={n(p.together)} label="played Together" />
-          <Tile tone="orange" value={n(p.all_three)} label={`cross-mode overlap · ${n(p.all_three)} played all three · ${n(p.two_plus)} played 2 or more`} />
-        </div>
-      </Section>
-
-      <Section title="Coming back" note="Daily">
-        <div style={grid}>
-          <Tile value={pct(r.lifetime_back, r.lifetime_players)} label={`lifetime · ${n(r.lifetime_back)} of ${n(r.lifetime_players)} played on 2 or more days`} />
+          <Tile tone="blue" value={n(p.any)} label="unique players" note="Counted by browser" />
+          <Tile value={n(data.list.accounts)} label="accounts" note="Signed in with an email code" />
+          <Tile value={data.contacts ? n(data.contacts.total) : "–"} label="email contacts" note="Everyone in WW: Updates" />
+          <Tile value={n(data.list.reminder_yes)} label="said yes to reminders" />
+          <Tile
+            value={pct(r.lifetime_back, r.lifetime_players)}
+            label="came back to the Daily"
+            note={`${n(r.lifetime_back)} of ${n(r.lifetime_players)} played on 2+ days`}
+          />
           <Tile
             value={pct(r.yesterday_back, r.yesterday_players)}
-            label={`yesterday · ${n(r.yesterday_back)} of ${n(r.yesterday_players)} came back on ${shortDate(r.return_day)}`}
+            label="came back yesterday"
+            note={`${n(r.yesterday_back)} of ${n(r.yesterday_players)} came back on ${shortDate(r.return_day)}`}
           />
         </div>
       </Section>
 
-      <Section title="Email list" note="Lifetime · every unique email in WW: Updates">
-        <div style={grid}>
-          <Tile tone="blue" value={data.contacts ? n(data.contacts.total) : "–"} label="total contacts" />
-        </div>
+      <Section title="Last 30 days" note="Per day · today is left off until it ends">
+        <TrendChart days={data.trend.filter((d) => d.day !== data.today)} />
       </Section>
 
-      <Section title="Sharing and sales">
-        <div style={grid}>
-          <Tile value={n(data.shares.lifetime)} label={`Daily shares lifetime · ${n(data.shares.today)} today`} />
-          <Tile value={n(data.shares.invites_lifetime)} label={`Together invite links opened · ${n(data.shares.invites_today)} today`} />
-          <Tile value={n(data.preorder.clicks)} label={`pre-order cart clicks · ${n(data.preorder.clicks_today)} today`} />
-          <Tile value={n(data.preorder.views)} label="pre-order page views" />
-        </div>
-      </Section>
-
-      <Section title="Where players come from" note="Lifetime · first visit to the Daily">
+      <Section title="Where players come from" note="All time · first visit to the Daily">
         <div style={{ overflowX: "auto", minWidth: 0 }}>
           <table style={table}>
             <thead>
               <tr>
                 <th style={{ ...th, textAlign: "left" }}>Source</th>
                 <th style={th}>Visitors</th>
-                <th style={th}>Signed up</th>
-                <th style={th}>Came back</th>
                 <th style={th}>Played</th>
+                <th style={th}>Came back</th>
+                <th style={th}>{hasAccounts ? "Accounts" : "Signed up"}</th>
               </tr>
             </thead>
             <tbody>
-              {data.sources.map((s) => (
-                <tr key={s.source}>
-                  <td style={{ ...td, textAlign: "left", fontWeight: 600 }}>{s.source}</td>
-                  <td style={td}>{n(s.visitors)}</td>
-                  <td style={{ ...td, fontWeight: 600, color: s.visitors >= 50 && s.signed_up === 0 ? COLORS.redText : COLORS.ink }}>
-                    {n(s.signed_up)} · {pct(s.signed_up, s.visitors)}
-                  </td>
-                  <td style={td}>{n(s.returned)} · {pct(s.returned, s.played)}</td>
-                  <td style={td}>{n(s.played)}</td>
-                </tr>
-              ))}
+              {data.sources.map((s) => {
+                const got = hasAccounts ? s.accounts ?? 0 : s.signed_up;
+                return (
+                  <tr key={s.source}>
+                    <td style={{ ...td, textAlign: "left", fontWeight: 600 }}>{s.source}</td>
+                    <td style={td}>{n(s.visitors)}</td>
+                    <td style={td}>{n(s.played)}</td>
+                    <td style={td}>{n(s.returned)} · {pct(s.returned, s.played)}</td>
+                    <td style={{ ...td, fontWeight: 600, color: s.visitors >= 50 && got === 0 ? COLORS.redText : COLORS.ink }}>
+                      {n(got)} · {pct(got, s.visitors)}
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
-        <p style={sub}>"Signed up" is the share of visitors who signed in with email (account, WW: Updates) or joined the Daily reminder list; most sign in without opting in to reminders. "Came back" is the share of players who played on 2 or more days.</p>
+        <p style={sub}>
+          {hasAccounts
+            ? '"Accounts" is the share of visitors who signed in with an email code. "Came back" is the share of players who played on 2 or more days.'
+            : '"Signed up" is the share of visitors who signed in with email or joined the Daily reminder list. "Came back" is the share of players who played on 2 or more days.'}
+        </p>
       </Section>
 
-      <Section title="Last 30 days" note="People per day · today is left off until it ends">
-        <TrendChart days={data.trend.filter((d) => d.day !== data.today)} />
+      <Section title="Players by format" note="All time · a player who tried two formats counts in both">
+        <div style={grid}>
+          <Tile value={n(p.daily)} label="played Daily" />
+          <Tile value={n(p.solo)} label="played Solo" />
+          <Tile value={n(p.together)} label="played Together" />
+          <Tile value={n(p.two_plus)} label="played 2 or more" note={`${n(p.all_three)} played all three`} />
+        </div>
+      </Section>
+
+      <Section title="Sharing and sales" note="All time">
+        <div style={grid}>
+          <Tile value={n(data.shares.lifetime)} label="Daily shares" />
+          <Tile value={n(data.shares.invites_lifetime)} label="Together invite links opened" />
+          <Tile value={n(data.preorder.views)} label="deck page views" />
+          <Tile value={n(data.preorder.clicks)} label="cart clicks" note={pct(data.preorder.clicks, data.preorder.views) + " of page views"} />
+        </div>
       </Section>
     </div>
   );
