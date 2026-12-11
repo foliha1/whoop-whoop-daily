@@ -740,5 +740,12 @@
   "{n}-day streak and climbing. Keep the momentum going in Solo!": "Racha de {n} días y subiendo. ¡Sigue con el impulso en Solo!",
   "{pct}% of players are in the {tier} Tier": "El {pct}% de los jugadores está en el nivel {tier}",
   "{pct}% of players are {tier}": "El {pct}% de los jugadores son {tier}",
-  "{prefix} Daily #{n}": "{prefix} Diario #{n}"
+  "{prefix} Daily #{n}": "{prefix} Diario #{n}",
+  "New badge {n} of {total}": "Nueva insignia {n} de {total}",
+  "Nice!": "¡Genial!",
+  "Next badge": "Siguiente insignia",
+  "New badges: {names}. See them in Your Stats.": "Nuevas insignias: {names}. Míralas en Tus estadísticas.",
+  "{n} new badges!": "¡{n} insignias nuevas!",
+  "New badges: {names}": "Nuevas insignias: {names}",
+  "New badge: {name}": "Nueva insignia: {name}"
 }

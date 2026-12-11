@@ -22,7 +22,13 @@ const CONFETTI_COLORS = [RAW.blue, RAW.orange, RAW.red, SNOW_AT_LOAD ? "#FFFFFF"
 export const BURST_LIFETIME_MS = 3000;
 export const CONFETTI_Z_INDEX = 9999;
 
-const DailyMilestoneConfetti: React.FC<{ delayMs?: number }> = ({ delayMs = 0 }) => {
+const DailyMilestoneConfetti: React.FC<{
+  delayMs?: number;
+  /** Where the burst starts, as a share of the screen. */
+  originY?: number;
+  /** Bigger bursts for rarer moments (a new badge). */
+  particleCount?: number;
+}> = ({ delayMs = 0, originY = 0.35, particleCount = 90 }) => {
   useEffect(() => {
     let canvas: HTMLCanvasElement | null = null;
     let instance: confetti.CreateTypes | null = null;
@@ -45,12 +51,12 @@ const DailyMilestoneConfetti: React.FC<{ delayMs?: number }> = ({ delayMs = 0 })
       const shapes = getBrandConfettiShapes();
       // One burst, not a shower.
       void instance({
-        particleCount: 90,
+        particleCount,
         spread: 70,
         startVelocity: 42,
         gravity: 1,
         ticks: 180,
-        origin: { x: 0.5, y: 0.35 },
+        origin: { x: 0.5, y: originY },
         colors: CONFETTI_COLORS,
         shapes,
         disableForReducedMotion: true,
@@ -70,7 +76,7 @@ const DailyMilestoneConfetti: React.FC<{ delayMs?: number }> = ({ delayMs = 0 })
       instance?.reset();
       canvas?.remove();
     };
-  }, [delayMs]);
+  }, [delayMs, originY, particleCount]);
 
   return null;
 };

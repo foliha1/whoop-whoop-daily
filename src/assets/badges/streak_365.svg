@@ -1,6 +1,6 @@
 <svg width="420" height="420" viewBox="0 0 420 420" fill="none" xmlns="http://www.w3.org/2000/svg">
 <g clip-path="url(#clip0_767_2)">
-<rect width="420" height="420" rx="210" fill="#F8F2E9"/>
+<rect x="4" y="4" width="412" height="412" rx="206" fill="#F8F2E9"/>
 <g clip-path="url(#clip1_767_2)">
 <rect width="498" height="498" transform="translate(-39 -39)" fill="#231F20"/>
 <g clip-path="url(#clip2_767_2)">
@@ -157,7 +157,7 @@
 </g>
 <defs>
 <clipPath id="clip0_767_2">
-<rect width="420" height="420" rx="210" fill="white"/>
+<rect x="4" y="4" width="412" height="412" rx="206" fill="white"/>
 </clipPath>
 <clipPath id="clip1_767_2">
 <rect width="498" height="498" fill="white" transform="translate(-39 -39)"/>

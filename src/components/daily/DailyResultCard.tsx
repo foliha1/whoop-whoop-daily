@@ -18,6 +18,7 @@ import { hasCelebrated, isMilestonePreview, isMilestoneStreak, markCelebrated, P
 import { ATTR_LABEL, BLOCK_STAGGER_MS, BLOCK_IN_MS, MARK_STAGGER_MS, MARK_IN_MS, RESULT_BLOCK, blockIn, MARKS_BASE_DELAY_MS } from "@/lib/dailyPageConstants";
 import { RoundMarks, ShareBlock } from "@/components/daily/DailyShareBlock";
 import { tr, trn } from "@/lib/i18n";
+import { isTierBadge } from "@/lib/newBadges";
 
 export const DailyResultCard: React.FC<{
   puzzleNumber: number;
@@ -47,7 +48,14 @@ export const DailyResultCard: React.FC<{
   mobile: boolean;
   revisit: boolean;
   onLeave: () => void;
+  /** Badges today's game earned, rarest first (tiers included). */
+  newBadges?: string[];
+  /** The unlock moment already celebrated them: no second burst here, and
+   *  the badges land in the score panel instead. */
+  celebrated?: boolean;
 }> = ({
+  newBadges = [],
+  celebrated = false,
   puzzleNumber,
   attributes,
   roundsSolved,
@@ -88,7 +96,11 @@ export const DailyResultCard: React.FC<{
   // The card defaults to whatever theme the app is in; the modal's toggle is
   // per-share and never touches the app's own theme.
   const appTheme = useThemeMode().theme;
-  const shareImage = useDailyShareImage(result, streak, true, appTheme);
+  // The rarest badge earned today goes on the share image.
+  const shareBadge = newBadges[0] ?? null;
+  const shareImage = useDailyShareImage(result, streak, true, appTheme, shareBadge);
+  // Tier badges already show in the tier tile; the row is for everything else.
+  const earnedBadges = newBadges.filter((key) => !isTierBadge(key));
 
   // ── 10-day streak milestone ───────────────────────────────────────────────
   // Every multiple of 10, no hardcoded list. The streak read here is the same
@@ -109,7 +121,7 @@ export const DailyResultCard: React.FC<{
   // The orange tile is STATE, not animation: it applies in both motion modes.
   // Only the confetti and the shine are motion, and both are dropped entirely
   // under reduced motion — no quieter variant.
-  const celebrate = isMilestone && !reducedMotion && !revisit;
+  const celebrate = isMilestone && !reducedMotion && !revisit && !celebrated;
   // Fires once per puzzle: revisits show the orange tile but no burst. Preview
   // never sets (or reads) the guard.
   const [burst] = React.useState(
@@ -135,8 +147,9 @@ export const DailyResultCard: React.FC<{
     );
   // Daily #100 keepsake: same orange block + same burst, with a New Badge! row.
   const keepsakeToday = puzzleNumber === DAILY_100_NUMBER && hasDaily100Keepsake();
-  const tierUp = (scoreChange?.tierUp ?? false) || badgeToday || keepsakeToday;
-  const tierBurst = tierUp && !reducedMotion && !burst && !revisit;
+  const newTier = (scoreChange?.tierUp ?? false) || badgeToday || keepsakeToday;
+  const tierUp = newTier || earnedBadges.length > 0;
+  const tierBurst = tierUp && !reducedMotion && !burst && !revisit && !celebrated;
 
   const resultClass = revisit ? undefined : "ww-res-in";
   const resultMotion = (block: keyof typeof RESULT_BLOCK): React.CSSProperties =>
@@ -370,7 +383,10 @@ export const DailyResultCard: React.FC<{
             points={whoop}
             mobile={mobile}
             tierUp={tierUp}
+            newTier={newTier}
             newBadge={keepsakeToday}
+            earnedBadges={earnedBadges}
+            landBadges={celebrated && !revisit}
             animate={false}
             showStatsLink={subscribed}
             shareAction={
@@ -381,6 +397,7 @@ export const DailyResultCard: React.FC<{
                 mobile={mobile}
                 sweepDelayMs={sweepDelayMs}
                 image={shareImage}
+                badge={shareBadge}
               />
             }
           />
@@ -401,6 +418,7 @@ export const DailyResultCard: React.FC<{
             mobile={mobile}
             sweepDelayMs={sweepDelayMs}
             image={shareImage}
+            badge={shareBadge}
           />
         </div>
       )}

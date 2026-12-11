@@ -18,6 +18,9 @@ import lockupCreamAsset from "@/assets/WhoopWhoop_Daily_Lockup_Cream.svg.asset.j
 import spookLogoLight from "@/assets/spook/spook-logo-light.svg?url";
 import spookLogoNight from "@/assets/spook/spook-logo-night.svg?url";
 import { tr, trn } from "@/lib/i18n";
+import { loadBadgeImage } from "@/lib/badgeImages";
+import { badgeName } from "@/lib/badgeCatalog";
+import { isStreakBadge } from "@/lib/streakBadges";
 
 /**
  * Blue/red as TEXT on the cream card. Under Spook the brand fills shift with
@@ -43,9 +46,6 @@ const THEME = {
     surface: RAW.cream,
     ink: RAW.warmBlack,
     panel: RAW.khaki,
-    /** Peek pill: ink chip with surface-coloured type. */
-    pillBg: RAW.warmBlack,
-    pillFg: RAW.cream,
     lockup: SPOOK_AT_LOAD ? spookLogoLight : lockupAsset.url,
     pattern: SPOOK_AT_LOAD
       ? "/WhoopWhoop_Daily_Pattern_Seamless_Spook.svg"
@@ -56,8 +56,6 @@ const THEME = {
     ink: RAW.cream,
     // The night equivalent of the khaki panel (--ww-panel in night mode).
     panel: "#3A3335",
-    pillBg: RAW.cream,
-    pillFg: RAW.warmBlack,
     lockup: SPOOK_AT_LOAD ? spookLogoNight : lockupCreamAsset.url,
     pattern: SPOOK_AT_LOAD
       ? "/WhoopWhoop_Daily_Pattern_Seamless_Night_Spook.svg"
@@ -69,6 +67,9 @@ export const SHARE_IMAGE_W = 1080;
 export const SHARE_IMAGE_H = 1350;
 
 const PAD = 80;
+
+/** Canvas has no emoji font of its own: name the system ones. */
+const EMOJI_FONT = `"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", ${FONT_FAMILY}, sans-serif`;
 
 /** Streaks only make the card at 3+ days — below that it's clutter. */
 const SHARE_STREAK_MIN = 3;
@@ -120,7 +121,9 @@ type Segment = { text: string; color: string };
 export function scoreSegments(
   result: DailyResult,
   streak?: number | null,
-  ink: string = RAW.warmBlack
+  ink: string = RAW.warmBlack,
+  /** The image shows misses as red marks, so it leaves the written count out. */
+  hideMisses = false
 ): Segment[] {
   const solved = result.roundsSolved ?? 0;
   const misses = result.totalMisses ?? 0;
@@ -131,15 +134,17 @@ export function scoreSegments(
     segs.push({ text: tr("Whooped! Better luck tomorrow"), color: TEXT_RED });
   } else {
     segs.push({ text: tr("{n} of {total}", { n: solved, total: DAILY_ROUNDS }), color: TEXT_BLUE });
-    segs.push(dot);
-    segs.push(
-      misses === 0
-        ? { text: tr("Clean"), color: TEXT_BLUE }
-        : {
-            text: trn(misses, "{n} miss", "{n} misses"),
-            color: TEXT_RED,
-          }
-    );
+    if (!hideMisses) {
+      segs.push(dot);
+      segs.push(
+        misses === 0
+          ? { text: tr("Clean"), color: TEXT_BLUE }
+          : {
+              text: trn(misses, "{n} miss", "{n} misses"),
+              color: TEXT_RED,
+            }
+      );
+    }
   }
 
   if (STUDY_LEVELS_ENABLED) {
@@ -163,7 +168,7 @@ function drawScoreLine(
   cy: number,
   ink: string
 ) {
-  const segs = scoreSegments(result, streak, ink);
+  const segs = scoreSegments(result, streak, ink, true);
   ctx.textAlign = "left";
   ctx.textBaseline = "middle";
   // Shrink to fit with the study level and a streak on the same line.
@@ -280,10 +285,73 @@ function drawDay100Sticker(ctx: CanvasRenderingContext2D, cx: number, cy: number
   ctx.restore();
 }
 
+/**
+ * Badge-day rounds: the three rounds in one khaki strip (label, peek pill,
+ * marks), so the badge can be the hero without a second panel beside it.
+ */
+function drawRoundsStrip(
+  ctx: CanvasRenderingContext2D,
+  result: DailyResult,
+  top: number,
+  w: number,
+  h: number,
+  T: (typeof THEME)[ShareImageTheme]
+) {
+  const x0 = (SHARE_IMAGE_W - w) / 2;
+  ctx.fillStyle = T.panel;
+  roundRect(ctx, x0, top, w, h, 16);
+  const cellW = w / DAILY_ROUNDS;
+  const midY = top + h / 2;
+  const MARK = 44;
+  const MARK_GAP = 12;
+  const events = result.roundEvents ?? [];
+  for (let i = 0; i < DAILY_ROUNDS; i++) {
+    const marks = (events[i] ?? []).slice(-2);
+    const peek = result.peekUsed && result.peekRound === i + 1;
+    ctx.font = `56px ${FONT_FAMILY}`;
+    const label = `R${i + 1}`;
+    const labelW = ctx.measureText(label).width;
+    const PILL_W = 56;
+    const marksW = marks.length * MARK + Math.max(0, marks.length - 1) * MARK_GAP;
+    const groupW = labelW + 18 + (peek ? PILL_W + 12 : 0) + marksW;
+    let x = x0 + i * cellW + (cellW - groupW) / 2;
+    ctx.fillStyle = T.ink;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillText(label, x, midY - 2);
+    x += labelW + 18;
+    if (peek) {
+      // The eyes, like the results screen's peek marker.
+      ctx.font = `44px ${EMOJI_FONT}`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("👀", x + PILL_W / 2, midY + 2);
+      x += PILL_W + 12;
+    }
+    for (const ev of marks) {
+      ctx.fillStyle = ev === "SOLVE" ? RAW.blue : RAW.red;
+      ctx.beginPath();
+      ctx.arc(x + MARK / 2, midY, MARK / 2, 0, Math.PI * 2);
+      ctx.fill();
+      x += MARK + MARK_GAP;
+    }
+    if (i > 0) {
+      ctx.strokeStyle = T.ink;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x0 + i * cellW, top + 24);
+      ctx.lineTo(x0 + i * cellW, top + h - 24);
+      ctx.stroke();
+    }
+  }
+}
+
 export async function renderDailyShareImage(
   result: DailyResult,
   streak?: number | null,
-  theme: ShareImageTheme = "light"
+  theme: ShareImageTheme = "light",
+  /** A badge earned today: drawn beside the rounds when its art loads. */
+  badge: string | null = null
 ): Promise<Blob> {
   const T = THEME[theme];
   const canvas = document.createElement("canvas");
@@ -300,20 +368,30 @@ export async function renderDailyShareImage(
     }
   }
 
-  const [lockup, pattern] = await Promise.all([
+  const [lockup, pattern, badgeImg] = await Promise.all([
     loadImage(T.lockup),
     loadImage(T.pattern),
+    badge ? loadBadgeImage(badge) : Promise.resolve(null),
   ]);
 
   ctx.fillStyle = T.surface;
   ctx.fillRect(0, 0, SHARE_IMAGE_W, SHARE_IMAGE_H);
 
-  // --- Vertical rhythm: space-between between the five stacked blocks -------
-  const HEADER_H = 331.4;
+  // --- Vertical rhythm: space-between between the stacked blocks -----------
+  // A badge day is its own composition: a smaller header, the badge as the
+  // hero with its name, and the rounds folded into one strip under it.
+  const HS = badgeImg ? 0.66 : 1;
+  const HEADER_H = 331.4 * HS;
   const PANEL_W = 484;
   const PANEL_H = 446;
   const SCORE_H = 50;
-  const blocks = [RULE_H, HEADER_H, PANEL_H, SCORE_H, RULE_H];
+  const HERO_D = 380;
+  const NAME_H = 120;
+  const STRIP_W = 840;
+  const STRIP_H = 108;
+  const blocks = badgeImg
+    ? [RULE_H, HEADER_H, HERO_D, NAME_H, STRIP_H, SCORE_H, RULE_H]
+    : [RULE_H, HEADER_H, PANEL_H, SCORE_H, RULE_H];
   const free = SHARE_IMAGE_H - PAD * 2 - blocks.reduce((a, b) => a + b, 0);
   const gap = free / (blocks.length - 1);
 
@@ -329,9 +407,9 @@ export async function renderDailyShareImage(
 
   // --- 2. Header: the Daily lockup + puzzle-number badge --------------------
   const headerTop = advance(HEADER_H);
-  const LOCKUP_W = 394.22;
-  const BADGE_D = 204.56;
-  const HEADER_GAP = 25.1;
+  const LOCKUP_W = 394.22 * HS;
+  const BADGE_D = 204.56 * HS;
+  const HEADER_GAP = 25.1 * HS;
   const rowW = LOCKUP_W + HEADER_GAP + BADGE_D;
   const rowX = (SHARE_IMAGE_W - rowW) / 2;
 
@@ -361,7 +439,7 @@ export async function renderDailyShareImage(
   ctx.arc(0, 0, BADGE_D / 2, 0, Math.PI * 2);
   ctx.fill();
   ctx.fillStyle = RAW.warmBlack;
-  ctx.font = `100px ${FONT_FAMILY}`;
+  ctx.font = `${Math.round(100 * HS)}px ${FONT_FAMILY}`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillText(`#${result.puzzleNumber}`, 0, 0);
@@ -369,84 +447,109 @@ export async function renderDailyShareImage(
   }
 
 
-  // --- 3. Rounds panel ------------------------------------------------------
-  const panelTop = advance(PANEL_H);
-  const panelX = (SHARE_IMAGE_W - PANEL_W) / 2;
-  ctx.fillStyle = T.panel;
-  roundRect(ctx, panelX, panelTop, PANEL_W, PANEL_H, 16);
+  // --- 3. Rounds (or, on a badge day, the badge + a rounds strip) ----------
+  if (badgeImg && badge) {
+    const heroTop = advance(HERO_D);
+    ctx.save();
+    ctx.translate(SHARE_IMAGE_W / 2, heroTop + HERO_D / 2);
+    ctx.rotate((-6 * Math.PI) / 180);
+    ctx.shadowColor = "rgba(35, 31, 32, 0.28)";
+    ctx.shadowBlur = 28;
+    ctx.shadowOffsetY = 14;
+    ctx.drawImage(badgeImg, -HERO_D / 2, -HERO_D / 2, HERO_D, HERO_D);
+    ctx.restore();
 
-  const P_PAD = 48;
-  const ROW_W = PANEL_W - P_PAD * 2; // 388
-  const ROW_H = 96;
-  const ROW_GAP = 31;
-  const rowsX = panelX + P_PAD;
-
-  const events = result.roundEvents ?? [];
-
-  for (let i = 0; i < DAILY_ROUNDS; i++) {
-    const rowY = panelTop + P_PAD + i * (ROW_H + ROW_GAP);
-    const midY = rowY + ROW_H / 2;
-
-    // Label.
+    const nameTop = advance(NAME_H);
     ctx.fillStyle = T.ink;
-    ctx.font = `72px ${FONT_FAMILY}`;
-    ctx.textAlign = "left";
+    ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(`R${i + 1}`, rowsX, midY - 4);
-
-    // Marks: two slots, flush right — unused slots sit on the left.
-    const MARK = 64;
-    const MARK_GAP = 20;
-    const groupW = MARK * 2 + MARK_GAP; // 148
-    const groupX = rowsX + ROW_W - groupW;
-    const roundEvents = events[i] ?? [];
-    const slots: (string | undefined)[] = [undefined, undefined];
-    for (let k = 0; k < roundEvents.length && k < 2; k++) {
-      // right-align: last event lands in the right slot
-      slots[2 - Math.min(roundEvents.length, 2) + k] = roundEvents[k];
+    ctx.font = `600 30px Geist, system-ui, sans-serif`;
+    if ("letterSpacing" in ctx) (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = "4px";
+    ctx.fillText(tr("New Badge!").toUpperCase(), SHARE_IMAGE_W / 2, nameTop + 18);
+    if ("letterSpacing" in ctx) (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = "0px";
+    let size = 76;
+    const name = badgeName(badge);
+    for (; size > 44; size -= 4) {
+      ctx.font = `${size}px ${FONT_FAMILY}`;
+      if (ctx.measureText(name).width <= SHARE_IMAGE_W - PAD * 2) break;
     }
-    for (let s = 0; s < 2; s++) {
-      const ev = slots[s];
-      if (!ev) continue;
-      ctx.fillStyle = ev === "SOLVE" ? RAW.blue : RAW.red;
-      ctx.beginPath();
-      ctx.arc(
-        groupX + s * (MARK + MARK_GAP) + MARK / 2,
-        midY,
-        MARK / 2,
-        0,
-        Math.PI * 2
-      );
-      ctx.fill();
-    }
+    ctx.fillText(name, SHARE_IMAGE_W / 2, nameTop + 18 + 30 + size / 2);
 
-    // Peek pill, between the label and the marks.
-    if (result.peekUsed && result.peekRound === i + 1) {
-      const pillW = 87;
-      const pillH = 44;
-      const pillX = groupX - 24 - pillW;
-      const pillY = midY - pillH / 2;
-      ctx.fillStyle = T.pillBg;
-      roundRect(ctx, pillX, pillY, pillW, pillH, 4);
-      ctx.fillStyle = T.pillFg;
-      ctx.font = `40px ${FONT_FAMILY}`;
-      ctx.textAlign = "center";
+    drawRoundsStrip(ctx, result, advance(STRIP_H), STRIP_W, STRIP_H, T);
+  } else {
+    const panelTop = advance(PANEL_H);
+    const panelX = (SHARE_IMAGE_W - PANEL_W) / 2;
+    ctx.fillStyle = T.panel;
+    roundRect(ctx, panelX, panelTop, PANEL_W, PANEL_H, 16);
+
+    const P_PAD = 48;
+    const ROW_W = PANEL_W - P_PAD * 2; // 388
+    const ROW_H = 96;
+    const ROW_GAP = 31;
+    const rowsX = panelX + P_PAD;
+
+    const events = result.roundEvents ?? [];
+
+    for (let i = 0; i < DAILY_ROUNDS; i++) {
+      const rowY = panelTop + P_PAD + i * (ROW_H + ROW_GAP);
+      const midY = rowY + ROW_H / 2;
+
+      // Label.
+      ctx.fillStyle = T.ink;
+      ctx.font = `72px ${FONT_FAMILY}`;
+      ctx.textAlign = "left";
       ctx.textBaseline = "middle";
-      ctx.fillText("PEEK", pillX + pillW / 2, pillY + pillH / 2 + 1);
-    }
+      ctx.fillText(`R${i + 1}`, rowsX, midY - 4);
 
-    // Bottom border.
-    ctx.strokeStyle = T.ink;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(rowsX, rowY + ROW_H);
-    ctx.lineTo(rowsX + ROW_W, rowY + ROW_H);
-    ctx.stroke();
+      // Marks: two slots, flush right — unused slots sit on the left.
+      const MARK = 64;
+      const MARK_GAP = 20;
+      const groupW = MARK * 2 + MARK_GAP; // 148
+      const groupX = rowsX + ROW_W - groupW;
+      const roundEvents = events[i] ?? [];
+      const slots: (string | undefined)[] = [undefined, undefined];
+      for (let k = 0; k < roundEvents.length && k < 2; k++) {
+        // right-align: last event lands in the right slot
+        slots[2 - Math.min(roundEvents.length, 2) + k] = roundEvents[k];
+      }
+      for (let s = 0; s < 2; s++) {
+        const ev = slots[s];
+        if (!ev) continue;
+        ctx.fillStyle = ev === "SOLVE" ? RAW.blue : RAW.red;
+        ctx.beginPath();
+        ctx.arc(
+          groupX + s * (MARK + MARK_GAP) + MARK / 2,
+          midY,
+          MARK / 2,
+          0,
+          Math.PI * 2
+        );
+        ctx.fill();
+      }
+
+      // Peek marker: the eyes, like the results screen, between label and marks.
+      if (result.peekUsed && result.peekRound === i + 1) {
+        ctx.font = `56px ${EMOJI_FONT}`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("👀", groupX - 24 - 36, midY + 2);
+      }
+
+      // Bottom border.
+      ctx.strokeStyle = T.ink;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(rowsX, rowY + ROW_H);
+      ctx.lineTo(rowsX + ROW_W, rowY + ROW_H);
+      ctx.stroke();
+    }
   }
 
   // --- 4. Score line --------------------------------------------------------
   const scoreTop = advance(SCORE_H);
-  drawScoreLine(ctx, result, streak, scoreTop + SCORE_H / 2, T.ink);
+  // A streak badge already says the streak; don't say it twice.
+  const lineStreak = badgeImg && badge && isStreakBadge(badge) ? null : streak;
+  drawScoreLine(ctx, result, lineStreak, scoreTop + SCORE_H / 2, T.ink);
 
   // --- 5. Bottom shape rule -------------------------------------------------
   ctx.drawImage(pattern, PAD, advance(RULE_H), RULE_W, RULE_H);

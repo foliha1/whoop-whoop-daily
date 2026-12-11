@@ -1,6 +1,6 @@
 <svg width="420" height="420" viewBox="0 0 420 420" fill="none" xmlns="http://www.w3.org/2000/svg">
 <g clip-path="url(#clip0_795_2)">
-<rect width="420" height="420" rx="210" fill="#F8F2E9"/>
+<rect x="4" y="4" width="412" height="412" rx="206" fill="#F8F2E9"/>
 <circle cx="210" cy="210" r="165" fill="#D72229"/>
 <path d="M158 103.163L210 0.163086L262 103.163H158Z" fill="#E79024" stroke-width="16" stroke-linejoin="round" stroke="#231F20"/>
 <path d="M295 127.163L409 144.823L327.189 226.163L295 127.163Z" fill="#E79024" stroke-width="16" stroke-linejoin="round" stroke="#231F20"/>
@@ -14,7 +14,7 @@
 <rect x="8" y="8" width="404" height="404" rx="202" stroke="#231F20" stroke-width="16"/>
 <defs>
 <clipPath id="clip0_795_2">
-<rect width="420" height="420" rx="210" fill="white"/>
+<rect x="4" y="4" width="412" height="412" rx="206" fill="white"/>
 </clipPath>
 </defs>
 </svg>

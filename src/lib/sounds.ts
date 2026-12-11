@@ -859,7 +859,7 @@ const FELT = SOUND_SET === "felt";
 /** Notes, Hz. */
 const A2 = 110, C3 = 130.81, D3 = 146.83, E3 = 164.81, F3 = 174.61, G3 = 196, A3 = 220,
   C4 = 261.63, D4 = 293.66, E4 = 329.63,
-  G4 = 392, A4 = 440, C5 = 523.25, E5 = 659.26, G5 = 783.99, A5 = 880;
+  G4 = 392, A4 = 440, C5 = 523.25, D5 = 587.33, E5 = 659.26, G5 = 783.99, A5 = 880;
 
 interface BarOpts {
   at?: number;
@@ -1164,6 +1164,46 @@ export function playWin(): void {
     const at = 3 * beat;
     bar(b.ctx, b.t0, g, C3, { at, level: 0.45, ring: 0.9, hard: 0.1 });
     [C4, E4, G4, C5].forEach((f, i) => bar(b.ctx, b.t0, g, f, { at: at + i * 0.006, level: 0.27, ring: 0.75, hard: 0.25 }));
+  });
+}
+
+/**
+ * The badge tossed up: a quick rising run, A4 C5 D5 E5 G5 (an octave above the
+ * first cut, Felix 11 Dec), swelling as it climbs and ending open on G so the
+ * landing chord resolves it.
+ */
+export function playBadgeToss(): void {
+  if (FELT) { feltTick(); return; }
+  run("tick", (b) => {
+    const g = CLIP_GAIN.correct;
+    [A4, C5, D5, E5, G5].forEach((f, i) => bar(b.ctx, b.t0, g, f, { at: i * 0.055, level: 0.26 + i * 0.05, ring: 0.2, hard: 0.2 }));
+  });
+}
+
+/** The glint crossing the badge: a small high bar pair, G5 up to C6. */
+export function playBadgeGlint(): void {
+  if (FELT) { feltSubscribed(); return; }
+  run("subscribed", (b) => {
+    bar(b.ctx, b.t0, CLIP_GAIN.subscribed * 0.6, G5, { level: 0.4, ring: 0.35 });
+    bar(b.ctx, b.t0, CLIP_GAIN.subscribed * 0.6, C5 * 2, { at: 0.07, level: 0.4, ring: 0.7 });
+  });
+}
+
+/**
+ * A new badge, the landing: three bars climb (G4 C5 E5), then a high C major
+ * roll opens over a low C. Brighter than a win, because a badge is rarer.
+ */
+export function playBadge(): void {
+  if (FELT) { feltSubscribed(); return; }
+  run("roundAdvance", (b) => {
+    const g = CLIP_GAIN.correct;
+    // The climb (G C E) and the chord, between the first cut and the quick one:
+    // a beat to land, a roll that has time to ring out.
+    [G4, C5, E5].forEach((f, i) => bar(b.ctx, b.t0, g, f, { at: i * 0.075, level: 0.4, ring: 0.25 }));
+    const at = 0.24;
+    bar(b.ctx, b.t0, g, C3, { at, level: 0.5, ring: 1.3, hard: 0.1 });
+    bar(b.ctx, b.t0, g, G3, { at: at + 0.01, level: 0.3, ring: 1.2, hard: 0.1 });
+    roll(b.ctx, b.t0, g, [C5, E5, G5, C5 * 2], { at, dur: 0.95, from: 0.42, to: 0.1, step: 0.05 });
   });
 }
 
