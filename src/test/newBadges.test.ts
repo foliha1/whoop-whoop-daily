@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { badgesEarnedOn, unlockPreview, isTierBadge } from "@/lib/newBadges";
+import { badgesEarnedOn, unlockPreview, isTierBadge, isMajorBadge } from "@/lib/newBadges";
 import { formatDailyShare } from "@/lib/daily";
 
 const row = (n: number, date: string, clean = false) => ({
@@ -36,9 +36,24 @@ describe("badgesEarnedOn", () => {
   });
 });
 
+describe("major milestones", () => {
+  it("counts 30+ day streaks and every tier", () => {
+    for (const k of ["streak-30", "streak-50", "streak-100", "streak-200", "streak-365", "rookie", "great_eye", "match_maker", "xray_vision", "legend"]) expect(isMajorBadge(k)).toBe(true);
+    for (const k of ["streak-3", "streak-7", "streak-14", "perfect-day", "clean-25", "no-peek"]) expect(isMajorBadge(k)).toBe(false);
+  });
+
+  it("plays the major last", () => {
+    expect(unlockPreview("?unlock=streak-30,perfect-day,streak-7")).toEqual(["streak-7", "perfect-day", "streak-30"]);
+    const rows = days(30, "2026-12-10");
+    rows[29] = row(rows[29].puzzle_number, "2026-12-10", true);
+    expect(badgesEarnedOn("2026-12-10", rows, [{ key: "xray_vision", earnedOn: "2026-12-10" }]))
+      .toEqual(["clean-1", "perfect-day", "streak-30", "xray_vision"]);
+  });
+});
+
 describe("unlockPreview", () => {
   it("reads known keys only", () => {
-    expect(unlockPreview("?unlock=perfect-day,nope,streak-30")).toEqual(["streak-30", "perfect-day"]);
+    expect(unlockPreview("?unlock=perfect-day,nope,streak-30")).toEqual(["perfect-day", "streak-30"]);
     expect(unlockPreview("?unlock=nope")).toBeNull();
     expect(unlockPreview("")).toBeNull();
   });

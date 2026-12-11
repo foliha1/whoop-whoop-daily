@@ -1172,11 +1172,36 @@ export function playWin(): void {
  * first cut, Felix 11 Dec), swelling as it climbs and ending open on G so the
  * landing chord resolves it.
  */
-export function playBadgeToss(): void {
+export function playBadgeToss(major = false): void {
   if (FELT) { feltTick(); return; }
   run("tick", (b) => {
     const g = CLIP_GAIN.correct;
+    // A major milestone climbs two octaves' worth: longer, a little slower.
+    if (major) {
+      [A3, C4, E4, G4, A4, C5, D5, E5, G5, C5 * 2].forEach((f, i) =>
+        bar(b.ctx, b.t0, g, f, { at: i * 0.05, level: 0.24 + i * 0.045, ring: 0.2, hard: 0.2 }));
+      return;
+    }
     [A4, C5, D5, E5, G5].forEach((f, i) => bar(b.ctx, b.t0, g, f, { at: i * 0.055, level: 0.26 + i * 0.05, ring: 0.2, hard: 0.2 }));
+  });
+}
+
+/**
+ * The landing of a major milestone: the usual climb opens up to G5, then a
+ * fuller C major (C3 G3 C4 E4 under a long roll) and a high C6 that rings on.
+ */
+export function playBadgeMajor(): void {
+  if (FELT) { feltSubscribed(); return; }
+  run("roundAdvance", (b) => {
+    const g = CLIP_GAIN.correct;
+    [G4, C5, E5, G5].forEach((f, i) => bar(b.ctx, b.t0, g, f, { at: i * 0.075, level: 0.42, ring: 0.3 }));
+    const at = 0.34;
+    bar(b.ctx, b.t0, g, C3, { at, level: 0.6, ring: 1.8, hard: 0.1 });
+    bar(b.ctx, b.t0, g, G3, { at: at + 0.01, level: 0.38, ring: 1.6, hard: 0.1 });
+    bar(b.ctx, b.t0, g, C4, { at: at + 0.02, level: 0.34, ring: 1.5, hard: 0.1 });
+    bar(b.ctx, b.t0, g, E4, { at: at + 0.03, level: 0.3, ring: 1.4, hard: 0.1 });
+    roll(b.ctx, b.t0, g, [C5, E5, G5, C5 * 2], { at, dur: 1.5, from: 0.45, to: 0.1, step: 0.05 });
+    bar(b.ctx, b.t0, g, C5 * 2, { at: at + 0.18, level: 0.4, ring: 1.8, hard: 0.1 });
   });
 }
 

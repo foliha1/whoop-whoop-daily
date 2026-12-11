@@ -1699,6 +1699,21 @@ button:not(.ww-no-press):not(:disabled):not([aria-disabled="true"]):active,
   100% { left: 125%; }
 }
 
+/* Major milestones: brighter, wider rays, a thicker ring and a cream flash. */
+.ww-unlock-major .ww-unlock-rays {
+  background: repeating-conic-gradient(from 0deg, rgba(231, 144, 36, 0.34) 0deg 10deg, transparent 10deg 22.5deg);
+  -webkit-mask-image: radial-gradient(circle, #000 0, #000 16%, transparent 52%);
+  mask-image: radial-gradient(circle, #000 0, #000 16%, transparent 52%);
+}
+.ww-unlock-major .ww-unlock-stage[data-popped] .ww-unlock-ring { border-width: 14px; animation-duration: 900ms; }
+/* The hidden major: a flat white copy of the badge fades out at the landing. */
+.ww-unlock-white { filter: brightness(0) invert(1); opacity: 1; }
+.ww-unlock-stage[data-popped] .ww-unlock-white { opacity: 0; transition: opacity 240ms ease-out; }
+.ww-unlock-flash {
+  position: absolute; inset: 0; background: #F8F2E9; pointer-events: none; z-index: 2;
+  animation: ww-unlock-flash 520ms ease-out both;
+}
+@keyframes ww-unlock-flash { 0% { opacity: 0.85; } 100% { opacity: 0; } }
 .ww-unlock-stamp, .ww-unlock-words { opacity: 0; }
 .ww-unlock-stage[data-popped] .ww-unlock-stamp { animation: ww-unlock-stamp 420ms cubic-bezier(.3,1.7,.5,1) 60ms both; }
 @keyframes ww-unlock-stamp { from { opacity: 0; transform: scale(1.9) rotate(-8deg); } to { opacity: 1; transform: scale(1) rotate(-3deg); } }
