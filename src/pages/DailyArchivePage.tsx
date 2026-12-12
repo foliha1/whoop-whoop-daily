@@ -135,18 +135,14 @@ const DailyArchivePage: React.FC = () => {
     </button>
   );
 
-  const dot = (kind: "day" | "replay"): React.ReactNode => (
+  // Played days are filled (Felix, 12 Dec 2026): light orange when played on
+  // the day, FELIX blue when only replayed here.
+  const PLAYED_FILL = "var(--ww-cal-played)";
+  const REPLAYED_FILL = "var(--ww-cal-replayed)";
+  const swatch = (fill: string): React.ReactNode => (
     <span
       aria-hidden="true"
-      style={{
-        width: 8,
-        height: 8,
-        borderRadius: 999,
-        boxSizing: "border-box",
-        ...(kind === "day"
-          ? { background: RAW.orange, border: `1.5px solid ${RAW.warmBlack}` }
-          : { background: "transparent", border: `2px solid ${COLORS.ink}` }),
-      }}
+      style={{ width: 14, height: 14, borderRadius: 3, boxSizing: "border-box", background: fill, border: `1.5px solid ${COLORS.ink}` }}
     />
   );
 
@@ -241,7 +237,7 @@ const DailyArchivePage: React.FC = () => {
                       gap: 3,
                       borderRadius: RADIUS.sm,
                       border: isToday ? `2px solid ${RAW.warmBlack}` : `1.5px solid ${COLORS.ink}`,
-                      background: isToday ? RAW.orange : COLORS.surface,
+                      background: isToday ? RAW.orange : onDay ? PLAYED_FILL : again ? REPLAYED_FILL : COLORS.surface,
                       color: isToday ? RAW.warmBlack : COLORS.ink,
                       cursor: "pointer",
                       ...textStyle("body", mobile),
@@ -250,10 +246,6 @@ const DailyArchivePage: React.FC = () => {
                     }}
                   >
                     <span>{day}</span>
-                    <span style={{ display: "flex", gap: 3, height: 8 }}>
-                      {onDay ? dot("day") : null}
-                      {again ? dot("replay") : null}
-                    </span>
                   </button>
                 );
               })}
@@ -262,8 +254,8 @@ const DailyArchivePage: React.FC = () => {
               data-testid="archive-legend"
               style={{ display: "flex", justifyContent: "center", gap: SPACE[6], flexWrap: "wrap", ...textStyle("caption", mobile), color: COLORS.inkMuted }}
             >
-              <span style={{ display: "inline-flex", alignItems: "center", gap: SPACE[2] }}>{dot("day")}{tr("Played on the day")}</span>
-              <span style={{ display: "inline-flex", alignItems: "center", gap: SPACE[2] }}>{dot("replay")}{tr("Replayed")}</span>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: SPACE[2] }}>{swatch(PLAYED_FILL)}{tr("Played on the day")}</span>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: SPACE[2] }}>{swatch(REPLAYED_FILL)}{tr("Replayed")}</span>
             </div>
           </section>
         </MotionReveal>

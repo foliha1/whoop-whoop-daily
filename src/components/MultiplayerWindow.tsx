@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import LaunchAnnouncement, { shouldShowLaunchNote } from "@/components/LaunchAnnouncement";
 import LevelsAnnouncement, { shouldShowLevelsNote } from "@/components/LevelsAnnouncement";
 import { dailyTitle } from "@/lib/daily100";
@@ -1986,37 +1987,50 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
           <EntryReveal index={3} ready={entryReady} style={{ width: "100%" }}>
             {/* Once today's Daily is done, Home offers the archive (Felix, 12 Dec 2026). */}
             {umbrella && home && homeNav === "b" ? (
-              <nav
-                data-testid="home-tabbar"
-                aria-label={tr("Main")}
-                style={{
-                  position: "fixed", left: 0, right: 0, bottom: 0, zIndex: 50,
-                  display: "grid", gridTemplateColumns: "repeat(4, 1fr)",
-                  padding: `${SPACE[2]}px ${SPACE[2]}px calc(env(safe-area-inset-bottom) + ${SPACE[2]}px)`,
-                  background: COLORS.surface, borderTop: BORDER.heavy,
-                }}
-              >
-                {[
-                  { label: tr("Play"), icon: <HomeIcon size={22} aria-hidden="true" />, to: "/", on: true },
-                  { label: tr("Leaderboard"), icon: <Trophy size={22} aria-hidden="true" />, to: null as string | null, on: false },
-                  { label: tr("Archive"), icon: <Archive size={22} aria-hidden="true" />, to: "/daily/archive", on: false },
-                  { label: tr("You"), icon: <User size={22} aria-hidden="true" />, to: "/you", on: false },
-                ].map((t) => (
-                  <button
-                    key={t.label}
-                    type="button"
-                    onClick={() => { if (t.to && !t.on) navigate(t.to); }}
+              <>
+                {/* Room for the bar, so it never covers the footer. */}
+                <div aria-hidden="true" style={{ height: 96 }} />
+                {createPortal(
+                  <nav
+                    data-testid="home-tabbar"
+                    aria-label={tr("Main")}
                     style={{
-                      display: "flex", flexDirection: "column", alignItems: "center", gap: 2,
-                      padding: `${SPACE[2]}px 0`, background: "transparent", border: "none", cursor: "pointer",
-                      color: t.on ? COLORS.ink : COLORS.inkMuted, ...textStyle("caption", entryMobile), fontSize: 12,
-                      fontWeight: t.on ? 700 : 500,
+                      position: "fixed", zIndex: 50, left: "50%", transform: "translateX(-50%)",
+                      bottom: "calc(env(safe-area-inset-bottom) + 12px)",
+                      width: "min(412px, calc(100% - 24px))", boxSizing: "border-box",
+                      display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: SPACE[1],
+                      padding: SPACE[1], background: COLORS.surface, border: BORDER.heavy, borderRadius: RADIUS.md,
+                      boxShadow: "0 6px 18px rgba(35, 31, 32, 0.18)",
                     }}
                   >
-                    {t.icon}{t.label}
-                  </button>
-                ))}
-              </nav>
+                    {[
+                      { label: tr("Play"), icon: <HomeIcon size={22} aria-hidden="true" />, to: "/", on: true },
+                      { label: tr("Leaderboard"), icon: <Trophy size={22} aria-hidden="true" />, to: null as string | null, on: false },
+                      { label: tr("Archive"), icon: <Archive size={22} aria-hidden="true" />, to: "/daily/archive", on: false },
+                      { label: tr("Your Stats"), icon: <User size={22} aria-hidden="true" />, to: "/you", on: false },
+                    ].map((t) => (
+                      <button
+                        key={t.label}
+                        type="button"
+                        className="ww-press"
+                        aria-current={t.on ? "page" : undefined}
+                        onClick={() => { if (t.to && !t.on) navigate(t.to); }}
+                        style={{
+                          display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 2,
+                          minWidth: 0, height: 56, padding: 0, cursor: "pointer",
+                          border: "none", borderRadius: RADIUS.sm,
+                          background: t.on ? COLORS.ink : "transparent",
+                          color: t.on ? COLORS.surface : COLORS.ink,
+                          ...textStyle("caption", entryMobile), fontSize: 12, lineHeight: 1.1, whiteSpace: "nowrap",
+                        }}
+                      >
+                        {t.icon}{t.label}
+                      </button>
+                    ))}
+                  </nav>,
+                  document.body,
+                )}
+              </>
             ) : null}
             {umbrella && home && dailyPlayed && homeNav === null ? (
               <button

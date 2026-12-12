@@ -200,10 +200,16 @@ All colors MUST be HSL.
      turns light blue (an offshoot of brand blue) so the archive reads as its
      own place; cream cards, boxes and buttons keep their usual colours. */
   html {
-    --ww-archive-bg: #B9DDEC;
+    /* The established FELIX light blue (RAW.felixTint, the "FELIX says" panel). */
+    --ww-archive-bg: #BDECFF;
+    /* Calendar day fills: played on the day (light Daily orange), replayed (FELIX blue). */
+    --ww-cal-played: #F9D7A8;
+    --ww-cal-replayed: #BDECFF;
   }
   html[data-theme="night"] {
     --ww-archive-bg: #15242B;
+    --ww-cal-played: #5C4126;
+    --ww-cal-replayed: #1F4152;
   }
   html[data-archive] body {
     background-color: var(--ww-archive-bg);
