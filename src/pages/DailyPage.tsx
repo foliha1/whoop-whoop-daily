@@ -53,7 +53,7 @@ import { badgeName } from "@/lib/badgeCatalog";
 import { DailyReadyScreen } from "@/components/daily/DailyReadyScreen";
 import { DailyBoard, BOARD_COLS } from "@/components/daily/DailyBoard";
 import { tr } from "@/lib/i18n";
-import { ARCHIVE_PATH, archiveDayLabel } from "@/lib/dailyArchive";
+import { ARCHIVE_PATH, archiveDayLabel, useArchiveTone } from "@/lib/dailyArchive";
 import ArchiveTag from "@/components/daily/ArchiveTag";
 
 const MissTracker = DailyMissTracker;
@@ -99,6 +99,8 @@ const DailyPage: React.FC = () => {
   const notifyRef = React.useRef<HTMLButtonElement>(null);
   // Nothing is recorded under ?debug=1, same rule as daily_results.
   setDailyTrackingEnabled(!daily.debugBypass && !daily.archive);
+  // The archive wears its own cooler background (Felix, 12 Dec 2026).
+  useArchiveTone(daily.archive);
   // Single entry point for beginning a run: the play CTA and the stepper's
   // Start / Skip / Play controls all route through here.
   // True while a Play tap is waiting on board art: the CTA shows its

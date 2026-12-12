@@ -26,6 +26,7 @@ import {
   archivePuzzlePath,
   isArchivePlayable,
   loadArchiveRecords,
+  useArchiveTone,
 } from "@/lib/dailyArchive";
 import { BORDER, COLORS, RADIUS, RAW, SPACE, buttonStyle, textStyle } from "@/lib/tokens";
 import { hapticTap } from "@/lib/haptics";
@@ -52,6 +53,7 @@ const addMonth = (a: Month, d: number): Month => {
 const DailyArchivePage: React.FC = () => {
   const mobile = useIsMobile();
   const navigate = useNavigate();
+  useArchiveTone(true);
   const now = React.useMemo(() => new Date(), []);
   const todayNumber = getDailyNumber(now);
   const first = archiveFirstDate();

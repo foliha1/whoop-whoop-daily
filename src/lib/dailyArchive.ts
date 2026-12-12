@@ -11,6 +11,7 @@
 // Today's and future puzzles are never playable here.
 // ============================================================================
 
+import { useLayoutEffect } from "react";
 import { LANG } from "@/lib/i18n";
 import { DAILY_LAUNCH_UTC, getDailyNumber, getLocalDateString } from "@/lib/daily";
 
@@ -118,4 +119,33 @@ export function archiveDayLabel(date: Date): string {
     day: "numeric",
     year: "numeric",
   });
+}
+
+// ---------------------------------------------------------------------------
+// Archive tone: the archive's own cooler background, so players can tell they
+// have left today's Daily. Stamped on <html> while an archive screen is up.
+// ---------------------------------------------------------------------------
+
+export type ArchiveTone = "slate" | "sky" | "lilac";
+export const ARCHIVE_TONE: ArchiveTone = "slate";
+
+/** ?tone=slate|sky|lilac previews the other options (review only). */
+function pickTone(): ArchiveTone {
+  try {
+    const t = new URLSearchParams(window.location.search).get("tone");
+    if (t === "slate" || t === "sky" || t === "lilac") return t;
+  } catch {
+    /* no window */
+  }
+  return ARCHIVE_TONE;
+}
+
+/** Sets html[data-archive] while `on`, and removes it on the way out. */
+export function useArchiveTone(on: boolean): void {
+  useLayoutEffect(() => {
+    if (!on) return;
+    const root = document.documentElement;
+    root.dataset.archive = pickTone();
+    return () => { delete root.dataset.archive; };
+  }, [on]);
 }
