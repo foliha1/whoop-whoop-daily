@@ -7,6 +7,7 @@
 // ticks) and the one-attempt-per-day persistence.
 // ============================================================================
 
+import { saveArchiveRecord } from "@/lib/dailyArchive";
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import {
   canPeek as canPeekNow,
@@ -80,6 +81,8 @@ export interface UseDailyGameResult {
   alreadyPlayed: boolean;
   /** True when ?debug=1 disables the one-attempt-per-day lock. */
   debugBypass: boolean;
+  /** True on /daily/archive/N: a past puzzle replayed, never saved or scored. */
+  archive: boolean;
   /** True before launch day: the daily is gated, unplayable and never persisted. */
   preLaunch: boolean;
   /** Which debug override (if any) produced the seed/date in play. */
@@ -137,7 +140,8 @@ export function useDailyGame(): UseDailyGameResult {
   // Testing-only: ?debug=1 ignores (and never writes) the daily lock.
   const ctx = useMemo(() => resolveDailyContext(), []);
   const { seed, puzzleNumber, dateKey } = ctx;
-  const debugBypass = ctx.debug;
+  // Archive replays follow the debug path: no lock, nothing saved or sent.
+  const debugBypass = ctx.debug || ctx.archive;
   const stored = useMemo(
     () => (debugBypass ? null : loadDailyResult(seed)),
     [seed, debugBypass]
@@ -386,6 +390,7 @@ export function useDailyGame(): UseDailyGameResult {
       peekRound: state.peekRound,
       failed: state.failed,
       completedAt: new Date().toISOString(),
+      ...(ctx.archive ? { archive: true } : null),
     };
     if (ctx.preLaunch) {
       // Gated: nothing is written locally or remotely before launch day.
@@ -410,6 +415,14 @@ export function useDailyGame(): UseDailyGameResult {
         setResultSaved(true);
       });
     } else {
+      // Archive: only a device-side mark for the archive calendar.
+      if (ctx.archive) {
+        saveArchiveRecord(puzzleNumber, {
+          roundsSolved: finished.roundsSolved,
+          totalMisses: finished.totalMisses,
+          at: finished.completedAt,
+        });
+      }
       setResultSaved(true);
     }
     setResult(finished);
@@ -545,7 +558,8 @@ export function useDailyGame(): UseDailyGameResult {
     checkingResult,
     needsSignInToSave,
     alreadyPlayed,
-    debugBypass,
+    debugBypass: ctx.debug,
+    archive: ctx.archive,
     preLaunch: ctx.preLaunch,
     debugOverride: ctx.override,
     dateKey,

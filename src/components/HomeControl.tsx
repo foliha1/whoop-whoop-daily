@@ -7,7 +7,7 @@
 
 import { tr } from "@/lib/i18n";
 import React from "react";
-import { House, X } from "lucide-react";
+import { ArrowLeft, House, X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { BORDER, COLORS, RADIUS, buttonStyle } from "@/lib/tokens";
 
@@ -19,7 +19,12 @@ const srOnly: React.CSSProperties = {
 };
 
 const HomeControl: React.FC<{
-  kind?: "home" | "leave";
+  /** "back" shows an arrow and goes to `to` (the Daily Archive uses it). */
+  kind?: "home" | "leave" | "back";
+  /** Back only: where the arrow goes. */
+  to?: string;
+  /** Overrides the spoken label. */
+  label?: string;
   /** Leave only: opens the caller's confirmation. */
   onLeave?: () => void;
   /**
@@ -30,16 +35,18 @@ const HomeControl: React.FC<{
   placement?: "corner" | "inline";
   /** Leave only: "dark" draws the X like the Home box (ink fill, cream icon). */
   tone?: "danger" | "dark";
-}> = ({ kind = "home", onLeave, placement = "corner", tone = "danger" }) => {
+}> = ({ kind = "home", onLeave, placement = "corner", tone = "danger", to = "/", label }) => {
   const navigate = useNavigate();
   const leave = kind === "leave";
+  const back = kind === "back";
+  const spoken = label ?? (leave ? tr("Leave today's Daily") : back ? tr("Back") : tr("Home"));
   return (
     <button
       type="button"
       className="ww-press ww-home-control"
-      data-testid={leave ? "daily-leave" : "home-control"}
-      aria-label={leave ? tr("Leave today's Daily") : tr("Home")}
-      onClick={() => (leave ? onLeave?.() : navigate("/"))}
+      data-testid={leave ? "daily-leave" : back ? "back-control" : "home-control"}
+      aria-label={spoken}
+      onClick={() => (leave ? onLeave?.() : navigate(back ? to : "/"))}
       style={{
         ...(placement === "inline"
           ? { position: "relative" as const }
@@ -63,8 +70,8 @@ const HomeControl: React.FC<{
           : { background: COLORS.ink, color: COLORS.surface, border: BORDER.heavy, borderRadius: RADIUS.sm }),
       }}
     >
-      {leave ? <X size={22} aria-hidden="true" /> : <House size={22} aria-hidden="true" />}
-      <span style={srOnly}>{leave ? tr("Leave") : tr("Home")}</span>
+      {leave ? <X size={22} aria-hidden="true" /> : back ? <ArrowLeft size={22} aria-hidden="true" /> : <House size={22} aria-hidden="true" />}
+      <span style={srOnly}>{leave ? tr("Leave") : back ? spoken : tr("Home")}</span>
     </button>
   );
 };

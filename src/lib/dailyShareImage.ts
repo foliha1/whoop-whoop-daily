@@ -446,6 +446,27 @@ export async function renderDailyShareImage(
   ctx.restore();
   }
 
+  // Archive replay: an ink "ARCHIVE" ribbon across the foot of the number
+  // badge, so a replay never passes for that day's real score.
+  if (result.archive) {
+    const label = tr("Archive").toUpperCase();
+    ctx.save();
+    ctx.translate(badgeCx, badgeCy + BADGE_D * 0.42);
+    ctx.rotate((-4 * Math.PI) / 180);
+    ctx.font = `${Math.round(38 * HS)}px ${FONT_FAMILY}`;
+    const w = ctx.measureText(label).width + 44 * HS;
+    const h = 58 * HS;
+    ctx.fillStyle = T.ink;
+    ctx.beginPath();
+    ctx.roundRect(-w / 2, -h / 2, w, h, 8 * HS);
+    ctx.fill();
+    ctx.fillStyle = T.surface;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(label, 0, 2 * HS);
+    ctx.restore();
+  }
+
 
   // --- 3. Rounds (or, on a badge day, the badge + a rounds strip) ----------
   if (badgeImg && badge) {

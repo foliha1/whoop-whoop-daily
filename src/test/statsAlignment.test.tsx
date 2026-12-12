@@ -38,10 +38,11 @@ describe("Your Stats vertical alignment", () => {
     // Your Stats is switch-gated. About and Rules are editorial pages that are
     // top-aligned in both launch states. The live app's ready/play/result pages
     // stay centred. The pre-order page is an editorial page too, so it is
-    // top-aligned in both launch states.
+    // top-aligned in both launch states. The Daily Archive calendar is an
+    // ON-only list page, so it is top-aligned too.
     const optedIn = readdirSync(resolve(process.cwd(), "src/pages"), { recursive: true })
       .filter((f) => typeof f === "string" && f.endsWith(".tsx"))
       .filter((f) => src(`src/pages/${f}`).includes('align="top"') || src(`src/pages/${f}`).includes("align={umbrella"));
-    expect(optedIn).toEqual(["PreorderPage.tsx", "RulesPage.tsx", "SupportPage.tsx", "YouPage.tsx"]);
+    expect(optedIn).toEqual(["DailyArchivePage.tsx", "PreorderPage.tsx", "RulesPage.tsx", "SupportPage.tsx", "YouPage.tsx"]);
   });
 });

@@ -53,6 +53,8 @@ import { badgeName } from "@/lib/badgeCatalog";
 import { DailyReadyScreen } from "@/components/daily/DailyReadyScreen";
 import { DailyBoard, BOARD_COLS } from "@/components/daily/DailyBoard";
 import { tr } from "@/lib/i18n";
+import { ARCHIVE_PATH, archiveDayLabel } from "@/lib/dailyArchive";
+import ArchiveTag from "@/components/daily/ArchiveTag";
 
 const MissTracker = DailyMissTracker;
 
@@ -96,7 +98,7 @@ const DailyPage: React.FC = () => {
   const [preLaunchSignup, setPreLaunchSignup] = useState(false);
   const notifyRef = React.useRef<HTMLButtonElement>(null);
   // Nothing is recorded under ?debug=1, same rule as daily_results.
-  setDailyTrackingEnabled(!daily.debugBypass);
+  setDailyTrackingEnabled(!daily.debugBypass && !daily.archive);
   // Single entry point for beginning a run: the play CTA and the stepper's
   // Start / Skip / Play controls all route through here.
   // True while a Play tap is waiting on board art: the CTA shows its
@@ -153,10 +155,12 @@ const DailyPage: React.FC = () => {
   // result has saved, then re-read so today's play is included.
   const { streak, loading: streakLoading } = useDailyStreakState(
     daily.puzzleNumber,
-    true,
+    // Archive replays have no streak to show.
+    !daily.archive,
     profileKey * 2 + Number(daily.resultSaved),
   );
-  const resultsDataReady = daily.result !== null && daily.resultSaved;
+  // Archive replays are never saved, so there is no score, rank or badge to read.
+  const resultsDataReady = daily.result !== null && daily.resultSaved && !daily.archive;
   const { percentile } = useDailyProfile(
     daily.puzzleNumber,
     resultsDataReady,
@@ -273,7 +277,7 @@ const DailyPage: React.FC = () => {
   // Reloading or closing mid-run ends today's one attempt (see dailyForfeit.ts).
   // Browsers that honour it ask first, so an accidental swipe or refresh on
   // desktop does not cost the day. Phones mostly ignore it; the Leave dialog covers them.
-  const runLive = umbrella && daily.result === null && runInProgress(state);
+  const runLive = umbrella && !daily.archive && daily.result === null && runInProgress(state);
   useEffect(() => {
     if (!runLive) return;
     const warn = (e: BeforeUnloadEvent) => {
@@ -447,7 +451,7 @@ const DailyPage: React.FC = () => {
     if (!finished || unlock !== "wait") return;
     const preview = unlockPreview() !== null;
     // Revisits and games kept on this device (not saved yet) never wait.
-    if ((daily.alreadyPlayed || daily.needsSignInToSave) && !preview) { setUnlock("done"); return; }
+    if ((daily.alreadyPlayed || daily.needsSignInToSave || daily.archive) && !preview) { setUnlock("done"); return; }
     if (newBadges.status === "pending") {
       if (badgeWaitOver) setUnlock("done");
       return;
@@ -455,7 +459,7 @@ const DailyPage: React.FC = () => {
     const play = newBadges.keys.length > 0 && (preview || !hasShownUnlock(daily.puzzleNumber));
     if (play && !preview) markUnlockShown(daily.puzzleNumber);
     setUnlock(play ? "play" : "done");
-  }, [finished, unlock, newBadges, badgeWaitOver, daily.alreadyPlayed, daily.needsSignInToSave, daily.puzzleNumber]);
+  }, [finished, unlock, newBadges, badgeWaitOver, daily.alreadyPlayed, daily.needsSignInToSave, daily.archive, daily.puzzleNumber]);
   const badgeHold = finished && unlock !== "done";
   const unlockCelebrated = React.useRef(false);
   // Home can know about a server-saved result before this browser has restored
@@ -590,6 +594,10 @@ const DailyPage: React.FC = () => {
   // vanishes mid-screen; once the run is complete a tap has nothing to leave.
   const canLeaveRun = daily.result === null && runInProgress(state);
   const boardControl: React.ReactNode =
+    // Archive: nothing is at stake, so the arrow goes straight back.
+    daily.archive && !finished ? (
+      <HomeControl placement="inline" kind="back" to={ARCHIVE_PATH} label={tr("Back to the Archive")} />
+    ) :
     finished ? null : phase === "READY" ? (
       <HomeControl placement="inline" />
     ) : (
@@ -700,11 +708,13 @@ const DailyPage: React.FC = () => {
     month: "long",
     year: "numeric",
   });
+  // The archive names the puzzle's own day, in the player's language.
+  const archiveDay = archiveDayLabel(new Date(ty, tm - 1, td));
 
   return (
     <>
       <Helmet>
-        <title>{daily.preLaunch ? `Whoop! Whoop! — Daily Memory Game` : `Daily Game #${daily.puzzleNumber} | Whoop! Whoop! — Daily Memory Game`}</title>
+        <title>{daily.archive ? `Daily Game #${daily.puzzleNumber} (Archive) | Whoop! Whoop!` : daily.preLaunch ? `Whoop! Whoop! — Daily Memory Game` : `Daily Game #${daily.puzzleNumber} | Whoop! Whoop! — Daily Memory Game`}</title>
         <meta
           name="description"
           content="Play the free Whoop! Whoop! daily memory game. Nine cards, ten seconds, three rounds, two misses a round. A new memory challenge every day—no signup needed."
@@ -888,6 +898,7 @@ const DailyPage: React.FC = () => {
             unlock === "wait" ? <CardFlipLoader label={tr("Loading today's results")} layout="page" /> : null
           ) : finished ? (
             <DailyResultCard
+              archive={daily.archive ? { date: archiveDay } : undefined}
               newBadges={newBadgeKeys}
               celebrated={unlockCelebrated.current}
               puzzleNumber={daily.result!.puzzleNumber}
@@ -898,7 +909,7 @@ const DailyPage: React.FC = () => {
               peekUsed={daily.result!.peekUsed}
               peekRound={daily.result!.peekRound}
               failed={daily.result!.failed}
-              shareText={formatDailyShare(
+              shareText={daily.archive ? formatDailyShare(daily.result!, null, null, [], true) : formatDailyShare(
                 daily.result!,
                 streak?.current ?? null,
                 percentile,
@@ -924,7 +935,8 @@ const DailyPage: React.FC = () => {
                 // Umbrella ON has no ready screen to return to (directStart
                 // keeps `finished` true), so Done goes Home like the leave
                 // dialog. OFF still toggles back to the ready screen.
-                if (umbrella) navigate("/");
+                if (daily.archive) navigate(ARCHIVE_PATH);
+                else if (umbrella) navigate("/");
                 else setShowResult(false);
               }}
             />
@@ -951,6 +963,7 @@ const DailyPage: React.FC = () => {
                     ? ({ h }) => (
                         <DailyStartDialog
                           puzzleNumber={daily.puzzleNumber}
+                          archiveDate={daily.archive ? archiveDay : undefined}
                           mobile={mobile}
                           busy={playWaiting}
                           areaHeight={h}
@@ -964,7 +977,12 @@ const DailyPage: React.FC = () => {
                   <DailyStatusBar
                     testId="daily-gameplay-status"
                     control={umbrella ? boardControl : null}
-                    caption={<>{tr("Round {n} of {total}", { n: state.roundIndex, total: DAILY_ROUNDS })}</>}
+                    caption={daily.archive ? (
+                      <span data-testid="archive-gameplay-tag" style={{ display: "inline-flex", alignItems: "center", gap: SPACE[2] }}>
+                        <ArchiveTag mobile={mobile} />
+                        {tr("Round {n} of {total}", { n: state.roundIndex, total: DAILY_ROUNDS })}
+                      </span>
+                    ) : <>{tr("Round {n} of {total}", { n: state.roundIndex, total: DAILY_ROUNDS })}</>}
                     title={readout}
                     misses={<MissTracker used={state.roundMisses} />}
                     peek={

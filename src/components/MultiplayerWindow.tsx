@@ -1963,6 +1963,28 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
           {/* Quiet tail — the Daily link and the same legal line the Daily
               ready screen uses. Last step of the entry stagger. */}
           <EntryReveal index={3} ready={entryReady} style={{ width: "100%" }}>
+            {/* Once today's Daily is done, Home offers the archive (Felix, 12 Dec 2026). */}
+            {umbrella && home && dailyPlayed ? (
+              <button
+                type="button"
+                data-testid="home-archive"
+                onClick={() => navigate("/daily/archive")}
+                style={{
+                  ...textStyle("captionItalic", mobile),
+                  color: COLORS.inkMuted,
+                  background: "transparent",
+                  border: "none",
+                  padding: 0,
+                  cursor: "pointer",
+                  display: "block",
+                  margin: "0 auto",
+                  marginTop: SPACE[2],
+                  textAlign: "center",
+                }}
+              >
+                <span className="ww-daily-link">{tr("Missed a day? Play past Dailies")}</span>
+              </button>
+            ) : null}
             {!(umbrella && home) ? (
               <a
                 href={umbrella ? "/daily" : "/"}
