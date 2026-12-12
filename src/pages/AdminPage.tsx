@@ -18,7 +18,7 @@ import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/
 import AdminBackupBanner from "@/components/AdminBackupBanner";
 import AdminOverview from "@/components/AdminOverview";
 import { AdminMetricBars } from "@/components/AdminMetricBars";
-import { adminDateRange } from "@/lib/adminPresentation";
+import { ADMIN_QUICK_RANGES, adminQuickRange } from "@/lib/adminPresentation";
 import {
 
   attributionSection,
@@ -210,7 +210,7 @@ interface DashboardData {
 // ---------------------------------------------------------------------------
 
 function defaultRange(): { from: string; to: string } {
-  return adminDateRange(14);
+  return adminQuickRange("7");
 }
 
 function pct(part: number, whole: number): string {
@@ -849,27 +849,22 @@ const Dashboard: React.FC<{ session: Session }> = ({ session }) => {
       {header}
 
       {/* Lifetime overview first: the numbers checked every day, in plain
-          questions. Everything date-ranged lives in the closed section below. */}
+          questions. Then the quick date ranges and the headline numbers for
+          that range; deeper reports and exports stay in the closed section. */}
       <AdminOverview />
 
-      <Accordion type="single" collapsible style={{ minWidth: 0 }}>
-        <AccordionItem value="detail" style={{ borderColor: COLORS.panelMuted }}>
-          <AccordionTrigger style={{ ...sectionTitle, margin: 0, color: COLORS.ink }}>
-            Detailed reports, diagnostics and exports
-          </AccordionTrigger>
-          <AccordionContent>
-      <div style={{ display: "flex", flexDirection: "column", gap: SPACE[10], minWidth: 0 }}>
+      <section aria-label="By date range" style={{ display: "flex", flexDirection: "column", gap: SPACE[10], minWidth: 0 }}>
       <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: SPACE[5] }}>
         <span style={labelStyle}>Range</span>
         <div role="group" aria-label="Quick date ranges" style={{ display: "flex", flexWrap: "wrap", gap: SPACE[2] }}>
-          {[1, 7, 14, 30].map((days) => {
-            const range = adminDateRange(days);
+          {ADMIN_QUICK_RANGES.map(({ key, label }) => {
+            const range = adminQuickRange(key);
             const selected = from === range.from && to === range.to;
             return (
-              <AppButton key={days} type="button" variant="secondary" size="sm" active={selected} aria-pressed={selected}
+              <AppButton key={key} type="button" variant="secondary" size="sm" active={selected} aria-pressed={selected}
                 style={adminControlFont}
                 onClick={() => { setFrom(range.from); setTo(range.to); }}>
-                {days === 1 ? "Today" : `${days} days`}
+                {label}
               </AppButton>
             );
           })}
@@ -913,65 +908,6 @@ const Dashboard: React.FC<{ session: Session }> = ({ session }) => {
           </p>
         </div>
       ) : null}
-
-
-      <Accordion type="single" collapsible style={{ minWidth: 0 }}>
-        <AccordionItem value="exports" style={{ borderColor: COLORS.panelMuted }}>
-          <AccordionTrigger style={{ ...sectionTitle, margin: 0, color: COLORS.ink }}>Export</AccordionTrigger>
-          <AccordionContent>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: SPACE[5] }}>
-              <ExportButton onClick={exportPitch} label="Pitch Snapshot (.md)" title="One-page headline summary to paste into a deck or an email" />
-              <ExportButton onClick={exportAll} label="Everything (.csv)" />
-              <ExportButton onClick={exportHeadline} label="Headline (.csv)" />
-              <ExportButton onClick={() => exportSection(funnelSection)} label="Funnel (.csv)" />
-              <ExportButton onClick={() => exportSection(difficultySection)} label="Difficulty (.csv)" />
-              <ExportButton onClick={() => exportSection(howtoSection)} label="How to Play (.csv)" />
-              <ExportButton onClick={() => exportSection(attributionSection)} label="Attribution (.csv)" />
-              <ExportButton onClick={() => exportSection(listSection)} label="List summary (.csv)" />
-              <ExportButton onClick={() => exportSection(trendSection)} label="Daily trend (.csv)" />
-            </div>
-            <div style={{ marginTop: SPACE[8], paddingTop: SPACE[5], borderTop: `1px solid ${COLORS.panelMuted}` }}>
-              <AppButton type="button" onClick={() => setConfirmList(true)}
-                style={{ ...exportButtonStyle, color: COLORS.redText, borderColor: COLORS.red }}>
-                ↓ All Emails (Accounts + Daily List)
-              </AppButton>
-            </div>
-      {confirmList ? (
-        <div style={{ ...cardStyle, gap: SPACE[6] }}>
-          <h2 style={sectionTitle}>Export subscriber emails?</h2>
-          <p style={{ ...mono, fontSize: FONT_SIZE.xs, color: COLORS.ink, margin: 0 }}>
-            This downloads every email we hold: Daily reminder subscribers and signed-in player
-            accounts, one row each, with which lists they are on, source, sync state and first seen time. It is personal data — handle it accordingly. The export is recorded against{" "}
-            {session.user.email}.
-          </p>
-          {listError ? (
-            <span style={{ ...mono, fontSize: FONT_SIZE["2xs"], color: COLORS.redText }}>{listError}</span>
-          ) : null}
-          <div style={{ display: "flex", flexWrap: "wrap", gap: SPACE[5] }}>
-            <AppButton
-              type="button"
-              onClick={() => void exportSubscribers()}
-              disabled={listBusy}
-              style={adminButtonStyle("primary", "sm")}
-            >
-              {listBusy ? "Preparing…" : "Download the List"}
-            </AppButton>
-            <AppButton
-              type="button"
-              onClick={() => {
-                setConfirmList(false);
-                setListError(null);
-              }}
-              style={adminButtonStyle("secondary", "sm")}
-            >
-              Cancel
-            </AppButton>
-          </div>
-        </div>
-      ) : null}
-          </AccordionContent>
-        </AccordionItem>
-      </Accordion>
 
       <h2 style={sectionTitle}>Daily overview</h2>
       {(() => {
@@ -1132,6 +1068,73 @@ const Dashboard: React.FC<{ session: Session }> = ({ session }) => {
           );
         })}
       </div>
+      </section>
+
+      <Accordion type="single" collapsible style={{ minWidth: 0 }}>
+        <AccordionItem value="detail" style={{ borderColor: COLORS.panelMuted }}>
+          <AccordionTrigger style={{ ...sectionTitle, margin: 0, color: COLORS.ink }}>
+            Detailed reports, diagnostics and exports
+          </AccordionTrigger>
+          <AccordionContent>
+      <div style={{ display: "flex", flexDirection: "column", gap: SPACE[10], minWidth: 0 }}>
+      <Accordion type="single" collapsible style={{ minWidth: 0 }}>
+        <AccordionItem value="exports" style={{ borderColor: COLORS.panelMuted }}>
+          <AccordionTrigger style={{ ...sectionTitle, margin: 0, color: COLORS.ink }}>Export</AccordionTrigger>
+          <AccordionContent>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: SPACE[5] }}>
+              <ExportButton onClick={exportPitch} label="Pitch Snapshot (.md)" title="One-page headline summary to paste into a deck or an email" />
+              <ExportButton onClick={exportAll} label="Everything (.csv)" />
+              <ExportButton onClick={exportHeadline} label="Headline (.csv)" />
+              <ExportButton onClick={() => exportSection(funnelSection)} label="Funnel (.csv)" />
+              <ExportButton onClick={() => exportSection(difficultySection)} label="Difficulty (.csv)" />
+              <ExportButton onClick={() => exportSection(howtoSection)} label="How to Play (.csv)" />
+              <ExportButton onClick={() => exportSection(attributionSection)} label="Attribution (.csv)" />
+              <ExportButton onClick={() => exportSection(listSection)} label="List summary (.csv)" />
+              <ExportButton onClick={() => exportSection(trendSection)} label="Daily trend (.csv)" />
+            </div>
+            <div style={{ marginTop: SPACE[8], paddingTop: SPACE[5], borderTop: `1px solid ${COLORS.panelMuted}` }}>
+              <AppButton type="button" onClick={() => setConfirmList(true)}
+                style={{ ...exportButtonStyle, color: COLORS.redText, borderColor: COLORS.red }}>
+                ↓ All Emails (Accounts + Daily List)
+              </AppButton>
+            </div>
+      {confirmList ? (
+        <div style={{ ...cardStyle, gap: SPACE[6] }}>
+          <h2 style={sectionTitle}>Export subscriber emails?</h2>
+          <p style={{ ...mono, fontSize: FONT_SIZE.xs, color: COLORS.ink, margin: 0 }}>
+            This downloads every email we hold: Daily reminder subscribers and signed-in player
+            accounts, one row each, with which lists they are on, source, sync state and first seen time. It is personal data — handle it accordingly. The export is recorded against{" "}
+            {session.user.email}.
+          </p>
+          {listError ? (
+            <span style={{ ...mono, fontSize: FONT_SIZE["2xs"], color: COLORS.redText }}>{listError}</span>
+          ) : null}
+          <div style={{ display: "flex", flexWrap: "wrap", gap: SPACE[5] }}>
+            <AppButton
+              type="button"
+              onClick={() => void exportSubscribers()}
+              disabled={listBusy}
+              style={adminButtonStyle("primary", "sm")}
+            >
+              {listBusy ? "Preparing…" : "Download the List"}
+            </AppButton>
+            <AppButton
+              type="button"
+              onClick={() => {
+                setConfirmList(false);
+                setListError(null);
+              }}
+              style={adminButtonStyle("secondary", "sm")}
+            >
+              Cancel
+            </AppButton>
+          </div>
+        </div>
+      ) : null}
+          </AccordionContent>
+        </AccordionItem>
+      </Accordion>
+
       <h2 style={sectionTitle}>Daily reports & diagnostics</h2>
 
       <div
