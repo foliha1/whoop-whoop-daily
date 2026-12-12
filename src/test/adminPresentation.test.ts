@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { adminBarPercent, adminDateRange } from "@/lib/adminPresentation";
+import { adminBarPercent, adminDateRange, adminQuickRange } from "@/lib/adminPresentation";
 
 describe("admin date presets", () => {
   const now = new Date(2026, 10, 5, 17, 32);
@@ -15,6 +15,25 @@ describe("admin date presets", () => {
     const date = new Date(2027, 0, 2, 12);
     expect(adminDateRange(7, date)).toEqual({ from: "2026-12-27", to: "2027-01-02" });
     expect(date.getDate()).toBe(2);
+  });
+});
+
+describe("admin quick ranges", () => {
+  const now = new Date(2026, 11, 12, 20, 34);
+  it.each([
+    ["yesterday", "2026-12-11"],
+    ["7", "2026-12-05"],
+    ["14", "2026-11-28"],
+    ["month", "2026-11-12"],
+  ] as const)("%s ends with yesterday, the last whole day", (key, from) => {
+    expect(adminQuickRange(key, now)).toEqual({ from, to: "2026-12-11" });
+  });
+  it("crosses a year boundary on New Year's Day", () => {
+    expect(adminQuickRange("yesterday", new Date(2027, 0, 1, 9))).toEqual({ from: "2026-12-31", to: "2026-12-31" });
+    expect(adminQuickRange("month", new Date(2027, 0, 1, 9))).toEqual({ from: "2026-12-01", to: "2026-12-31" });
+  });
+  it("clamps Past month to the end of a shorter month", () => {
+    expect(adminQuickRange("month", new Date(2027, 2, 31, 9))).toEqual({ from: "2027-02-28", to: "2027-03-30" });
   });
 });
 
