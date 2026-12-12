@@ -126,14 +126,14 @@ export function archiveDayLabel(date: Date): string {
 // have left today's Daily. Stamped on <html> while an archive screen is up.
 // ---------------------------------------------------------------------------
 
-export type ArchiveTone = "slate" | "sky" | "lilac";
-export const ARCHIVE_TONE: ArchiveTone = "slate";
+export type ArchiveTone = "slate" | "sky" | "lilac" | "apricot";
+export const ARCHIVE_TONE: ArchiveTone = "sky";
 
-/** ?tone=slate|sky|lilac previews the other options (review only). */
+/** ?tone=slate|sky|lilac|apricot previews the other options (review only). */
 function pickTone(): ArchiveTone {
   try {
     const t = new URLSearchParams(window.location.search).get("tone");
-    if (t === "slate" || t === "sky" || t === "lilac") return t;
+    if (t === "slate" || t === "sky" || t === "lilac" || t === "apricot") return t;
   } catch {
     /* no window */
   }

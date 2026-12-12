@@ -232,6 +232,22 @@ All colors MUST be HSL.
     --ww-panel-muted-hover: #37525F;
     --ww-ink-muted: #A9C3CF;
   }
+  html[data-archive="apricot"] {
+    --ww-surface: #FCE6CC;
+    --ww-surface-hover: #F6D8B5;
+    --ww-panel: #F0C08A;
+    --ww-panel-muted: #D9A266;
+    --ww-panel-muted-hover: #E4B07A;
+    --ww-ink-muted: #5A3F24;
+  }
+  html[data-theme="night"][data-archive="apricot"] {
+    --ww-surface: #2A1F17;
+    --ww-surface-hover: #33261C;
+    --ww-panel: #43311F;
+    --ww-panel-muted: #533D27;
+    --ww-panel-muted-hover: #5E4630;
+    --ww-ink-muted: #D6BC9F;
+  }
   html[data-archive="lilac"] {
     --ww-surface: #EEE9F3;
     --ww-surface-hover: #E2DBEA;
