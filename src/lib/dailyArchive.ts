@@ -134,7 +134,8 @@ export function useArchiveTone(on: boolean): void {
   useLayoutEffect(() => {
     if (!on) return;
     const root = document.documentElement;
-    root.dataset.archive = "on";
+    // ?archivebg=deep previews a stronger blue (review only).
+    root.dataset.archive = new URLSearchParams(window.location.search).get("archivebg") === "deep" ? "deep" : "on";
     return () => { delete root.dataset.archive; };
   }, [on]);
 }

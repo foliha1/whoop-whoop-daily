@@ -3,7 +3,7 @@ import LaunchAnnouncement, { shouldShowLaunchNote } from "@/components/LaunchAnn
 import LevelsAnnouncement, { shouldShowLevelsNote } from "@/components/LevelsAnnouncement";
 import { dailyTitle } from "@/lib/daily100";
 import React, { useEffect, useState, useCallback, useMemo, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import AutoFitText from "@/components/AutoFitText";
 import { RAW, COLORS, SPACE, BORDER, RADIUS, MOTION, textStyle, FONT_FAMILY, FONT_WEIGHT, buttonStyle, panelStyle, CONTROL_H, TOUCH_MIN, BUTTON_TRANSITION } from "@/lib/tokens";
@@ -93,6 +93,13 @@ interface MultiplayerWindowProps {
   home?: boolean;
 }
 
+/** Home nav review (Felix, 12 Dec 2026): ?homenav=a|b previews nav options. */
+function homeNavAtLoad(): "a" | "b" | null {
+  if (typeof window === "undefined") return null;
+  const v = new URLSearchParams(window.location.search).get("homenav");
+  return v === "a" || v === "b" ? v : null;
+}
+
 const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
   initialRoomCode,
   initialMode,
@@ -113,7 +120,23 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
   const locallyPlayed = useMemo(() => loadDailyResult(getDailySeed(now)) !== null, [now]);
   const [dailyPlayed, setDailyPlayed] = useState(locallyPlayed);
   // Home nav review (Felix, 12 Dec 2026): ?homenav=a|b previews nav options with Leaderboard + Archive.
-  const [homeNav] = useState<"a" | "b" | null>(() => { const v = new URLSearchParams(window.location.search).get("homenav"); return v === "a" || v === "b" ? v : null; });
+  const [homeNav] = useState<"a" | "b" | null>(homeNavAtLoad);
+  // Nav option B: the bar takes the lobby column's on-screen width (after FitColumn's scale).
+  const [lobbyWidth, setLobbyWidth] = useState<number | null>(null);
+  const gridCleanup = useRef<(() => void) | null>(null);
+  const modeGridRef = useCallback((el: HTMLDivElement | null) => {
+    gridCleanup.current?.();
+    gridCleanup.current = null;
+    if (!el || homeNav !== "b") return;
+    // getBoundingClientRect includes the fit scale; a frame later catches the settled scale.
+    const measure = () => requestAnimationFrame(() => setLobbyWidth(Math.round(el.getBoundingClientRect().width)));
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    if (el.parentElement) ro.observe(el.parentElement);
+    window.addEventListener("resize", measure);
+    gridCleanup.current = () => { ro.disconnect(); window.removeEventListener("resize", measure); };
+  }, [homeNav]);
   // Home email signup: finished ≥1 Daily and not subscribed (ON Home only).
   // The trigger disappears after a successful signup; confirmation remains in
   // the shared modal for its normal success hold.
@@ -122,6 +145,7 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
   const { streak: homeStreak } = useDailyStreakState(puzzleNumber, umbrella && home, historyKey);
   const [completedAnyDaily] = useState(() => hasCompletedAnyDaily());
   // Lobby Subscribe chip: anyone not yet subscribed or signed in (ON only).
+  // Nav option B hides the whole chip row, so Score Keeper leaves Home there.
   const showSubscribeChip = umbrella && !reminderSubscribed;
   // IRL entry (opens /preorder); stage frozen at load. Banner: subscribers
   // only. Tile (after the pre-order launch): everyone.
@@ -1098,7 +1122,8 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
   const colGap = lerpCompress(t, 12, 36);
   const framePad = lerpCompress(t, 12, 24);
   const railGap = lerpCompress(t, 10, 24);
-  const lockupMax = lerpCompress(t, 120, 251);
+  // Nav option B gives the bar room by trimming the logo, so the lobby keeps its full width.
+  const lockupMax = lerpCompress(t, 120, 251) * (umbrella && home && homeNavAtLoad() === "b" ? 0.72 : 1);
   // Shared load gate: Friend via document.fonts.ready, plus the Classic lockup
   // stills and the pattern strip decoded — capped so a slow link costs a beat
   // of cream ground, not a blank screen.
@@ -1253,6 +1278,31 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
     return (
     <>
       {umbrella && !home && opts.homeControl !== false ? <HomeControl /> : null}
+      {umbrella && home && homeNav === "b" && view.kind === "idle" ? (
+        <>
+          {[
+            { key: "howto", label: tr("How to Play"), icon: <HelpCircle size={22} aria-hidden="true" />, onClick: openHowToReference, side: "left" as const },
+            { key: "settings", label: tr("Settings"), icon: <SettingsIcon size={22} aria-hidden="true" />, onClick: () => setShowSettings(true), side: "right" as const },
+          ].map((b) => (
+            <button
+              key={b.key}
+              type="button"
+              className="ww-press"
+              aria-label={b.label}
+              title={b.label}
+              onClick={b.onClick}
+              style={{
+                position: "fixed", zIndex: 60, top: "calc(env(safe-area-inset-top) + 12px)",
+                [b.side]: `calc(env(safe-area-inset-${b.side}) + 12px)`,
+                width: 44, height: 44, padding: 0, display: "flex", alignItems: "center", justifyContent: "center",
+                background: COLORS.panel, color: COLORS.ink, border: "none", borderRadius: RADIUS.sm, cursor: "pointer",
+              }}
+            >
+              {b.icon}
+            </button>
+          ))}
+        </>
+      ) : null}
       {umbrella && home && view.kind === "idle" && launchNoteOpen ? <LaunchAnnouncement onClose={() => setLaunchNoteOpen(false)} /> : null}
       {umbrella && home && view.kind === "idle" && !launchNoteOpen && levelsNoteOpen ? <LevelsAnnouncement onClose={() => setLevelsNoteOpen(false)} /> : null}
       <DailyFrame gap={colGap} pad={framePad} padX={GAME_SIDE_PAD} contentMaxWidth={GAME_COLUMN_MAX_W} railGap={railGap} fill noRails={umbrella && home && isMobile} topControl={umbrella && !home && opts.homeControl !== false}>
@@ -1318,6 +1368,8 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
           {step(2, opts.children)}
         </div>
         </FitColumn>
+        {/* Nav option B: room for the floating bar, outside the fitted column so it never shrinks it twice. */}
+        {umbrella && home && homeNav === "b" ? <div aria-hidden="true" style={{ height: 84, flex: "0 0 auto" }} /> : null}
       </DailyFrame>
 
       <React.Suspense fallback={null}>
@@ -1814,7 +1866,8 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
     return entryFrame({
       headline: tr("How do you want to play today?"),
       logo: !umbrella || home,
-      chips: true,
+      // Nav option B moves How to Play and Settings to the top corners.
+      chips: !(umbrella && home && homeNav === "b"),
       reveal: true,
       fade,
 
@@ -1827,6 +1880,7 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
           )}
 
           <div
+            ref={modeGridRef}
             className={umbrella && home ? (showIrl && irlStage === "tile" ? "ww-home-mode-grid ww-home-mode-grid--three" : "ww-home-mode-grid") : undefined}
             style={{ alignSelf: "stretch", display: umbrella && home ? undefined : "flex", gap: SPACE[8] }}
             role={umbrella && home ? "navigation" : undefined}
@@ -1866,6 +1920,17 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
                   </div>
                 ) : null}
               </button>
+            ) : null}
+            {/* Nav option B: the archive lives with the Daily, like NYT Games keeps archives in its games list. */}
+            {umbrella && home && homeNav === "b" ? (
+              <Link
+                to="/daily/archive"
+                data-testid="home-daily-archive"
+                className="ww-press"
+                style={{ gridColumn: "1 / -1", marginTop: -SPACE[4], ...buttonStyle("neutral", "md", { mobile: entryMobile, fullWidth: true }), gap: SPACE[2], border: `2px solid ${RAW.warmBlack}`, textDecoration: "none" }}
+              >
+                <Archive size={20} aria-hidden="true" />{tr("Play past Dailies")}
+              </Link>
             ) : null}
             {/* Home nav option A (review, ?homenav=a): Daily extras sit under the Daily tile. */}
             {umbrella && home && homeNav === "a" ? (
@@ -1988,8 +2053,6 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
             {/* Once today's Daily is done, Home offers the archive (Felix, 12 Dec 2026). */}
             {umbrella && home && homeNav === "b" ? (
               <>
-                {/* Room for the bar, so it never covers the footer. */}
-                <div aria-hidden="true" style={{ height: 96 }} />
                 {createPortal(
                   <nav
                     data-testid="home-tabbar"
@@ -1997,35 +2060,33 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
                     style={{
                       position: "fixed", zIndex: 50, left: "50%", transform: "translateX(-50%)",
                       bottom: "calc(env(safe-area-inset-bottom) + 12px)",
-                      width: "min(412px, calc(100% - 24px))", boxSizing: "border-box",
-                      display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: SPACE[1],
+                      // Same width as the lobby column (the mode tiles), so the bar scales with it.
+                      width: lobbyWidth ?? "min(412px, calc(100% - 32px))", boxSizing: "border-box",
+                      display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: SPACE[1],
                       padding: SPACE[1], background: COLORS.surface, border: BORDER.heavy, borderRadius: RADIUS.md,
                       boxShadow: "0 6px 18px rgba(35, 31, 32, 0.18)",
                     }}
                   >
                     {[
                       { label: tr("Play"), icon: <HomeIcon size={22} aria-hidden="true" />, to: "/", on: true },
-                      { label: tr("Leaderboard"), icon: <Trophy size={22} aria-hidden="true" />, to: null as string | null, on: false },
-                      { label: tr("Archive"), icon: <Archive size={22} aria-hidden="true" />, to: "/daily/archive", on: false },
+                      { label: tr("Leaderboard"), icon: <Trophy size={22} aria-hidden="true" />, to: "/leaderboard", on: false },
                       { label: tr("Your Stats"), icon: <User size={22} aria-hidden="true" />, to: "/you", on: false },
                     ].map((t) => (
-                      <button
+                      <Link
                         key={t.label}
-                        type="button"
+                        to={t.to}
                         className="ww-press"
                         aria-current={t.on ? "page" : undefined}
-                        onClick={() => { if (t.to && !t.on) navigate(t.to); }}
                         style={{
                           display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 2,
-                          minWidth: 0, height: 56, padding: 0, cursor: "pointer",
-                          border: "none", borderRadius: RADIUS.sm,
+                          minWidth: 0, height: 56, borderRadius: RADIUS.sm, textDecoration: "none",
                           background: t.on ? COLORS.ink : "transparent",
                           color: t.on ? COLORS.surface : COLORS.ink,
                           ...textStyle("caption", entryMobile), fontSize: 12, lineHeight: 1.1, whiteSpace: "nowrap",
                         }}
                       >
                         {t.icon}{t.label}
-                      </button>
+                      </Link>
                     ))}
                   </nav>,
                   document.body,
@@ -2067,14 +2128,17 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
               >
                 <span className="ww-daily-link">{tr("Looking for Whoop! Whoop! Daily?")}</span>
               </a>
-            ) : showHomeSignup ? (
+            ) : showHomeSignup && homeNav !== "b" ? (
               <div style={{ marginTop: SPACE[2] }}>
                 <HomeEmailSignup mobile={entryMobile} onSubscribed={(email) => markSubscriberLocal(email)} />
               </div>
             ) : null}
+            {/* Nav option B: the bar is the footer; legal links live in Settings / About. */}
+            {umbrella && home && homeNav === "b" ? null : (
             <div style={{ marginTop: umbrella && home && showHomeSignup ? SPACE[2] : umbrella && home ? sectionGap : SPACE[4] }}>
               <DailyLegalFooter />
             </div>
+            )}
           </EntryReveal>
 
         </div>
