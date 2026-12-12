@@ -194,75 +194,19 @@ All colors MUST be HSL.
     --ww-red-text: #D72229;
   }
 
-  /* ── Daily Archive tone (12 Dec 2026) ──
+  /* ── Daily Archive background (12 Dec 2026, Felix) ──
      While a player is in the archive (calendar or a replayed Daily),
-     useArchiveTone stamps data-archive on <html> and the themed surfaces
-     cool down, so the archive reads as its own place, apart from today's
-     warm Daily. Only surface/panel/muted-ink vars change; brand fills, cards
-     and dice stay classic. Muted ink keeps 4.5:1+ on every archive surface. */
-  html[data-archive="slate"] {
-    --ww-surface: #E9EEF1;
-    --ww-surface-hover: #DBE2E6;
-    --ww-panel: #B7C6CF;
-    --ww-panel-muted: #95A6B0;
-    --ww-panel-muted-hover: #A6B5BE;
-    --ww-ink-muted: #3F4A52;
+     useArchiveTone stamps data-archive on <html>. Only the PAGE background
+     turns light blue (an offshoot of brand blue) so the archive reads as its
+     own place; cream cards, boxes and buttons keep their usual colours. */
+  html {
+    --ww-archive-bg: #B9DDEC;
   }
-  html[data-theme="night"][data-archive="slate"] {
-    --ww-surface: #1D2327;
-    --ww-surface-hover: #272E33;
-    --ww-panel: #313B41;
-    --ww-panel-muted: #3E4950;
-    --ww-panel-muted-hover: #48545B;
-    --ww-ink-muted: #AEB8BE;
+  html[data-theme="night"] {
+    --ww-archive-bg: #15242B;
   }
-  html[data-archive="sky"] {
-    --ww-surface: #E3F4FB;
-    --ww-surface-hover: #D2EAF4;
-    --ww-panel: #A7D3E5;
-    --ww-panel-muted: #86B7CB;
-    --ww-panel-muted-hover: #96C5D8;
-    --ww-ink-muted: #38505B;
-  }
-  html[data-theme="night"][data-archive="sky"] {
-    --ww-surface: #15242B;
-    --ww-surface-hover: #1D2F37;
-    --ww-panel: #233741;
-    --ww-panel-muted: #2E4652;
-    --ww-panel-muted-hover: #37525F;
-    --ww-ink-muted: #A9C3CF;
-  }
-  html[data-archive="apricot"] {
-    --ww-surface: #FCE6CC;
-    --ww-surface-hover: #F6D8B5;
-    --ww-panel: #F0C08A;
-    --ww-panel-muted: #D9A266;
-    --ww-panel-muted-hover: #E4B07A;
-    --ww-ink-muted: #5A3F24;
-  }
-  html[data-theme="night"][data-archive="apricot"] {
-    --ww-surface: #2A1F17;
-    --ww-surface-hover: #33261C;
-    --ww-panel: #43311F;
-    --ww-panel-muted: #533D27;
-    --ww-panel-muted-hover: #5E4630;
-    --ww-ink-muted: #D6BC9F;
-  }
-  html[data-archive="lilac"] {
-    --ww-surface: #EEE9F3;
-    --ww-surface-hover: #E2DBEA;
-    --ww-panel: #C7BCD6;
-    --ww-panel-muted: #A698B9;
-    --ww-panel-muted-hover: #B6A9C7;
-    --ww-ink-muted: #4A4354;
-  }
-  html[data-theme="night"][data-archive="lilac"] {
-    --ww-surface: #221E27;
-    --ww-surface-hover: #2B2632;
-    --ww-panel: #352F3D;
-    --ww-panel-muted: #433B4D;
-    --ww-panel-muted-hover: #4D4458;
-    --ww-ink-muted: #BBB2C6;
+  html[data-archive] body {
+    background-color: var(--ww-archive-bg);
   }
 
   /* ── Spook Spook palette shift ──

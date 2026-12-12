@@ -21,7 +21,8 @@ import { tr, trn } from "@/lib/i18n";
 import { isTierBadge } from "@/lib/newBadges";
 import ArchiveTag from "@/components/daily/ArchiveTag";
 import { Link } from "react-router-dom";
-import { ChevronRight, Home } from "lucide-react";
+import { Home } from "lucide-react";
+import { formatNextDaily } from "@/lib/nextDaily";
 import { ARCHIVE_PATH } from "@/lib/dailyArchive";
 
 export const DailyResultCard: React.FC<{
@@ -189,7 +190,8 @@ export const DailyResultCard: React.FC<{
         minWidth: 0,
         border: BORDER.heavy,
         borderRadius: RADIUS.sm,
-        background: milestone ? COLORS.orange : COLORS.panel,
+        // Archive results sit on the blue page, so their tiles stay cream.
+        background: milestone ? COLORS.orange : archive ? COLORS.surface : COLORS.panel,
         padding: `${SPACE[3]}px ${SPACE[2]}px`,
         textAlign: "center",
         ...(milestone ? { position: "relative", overflow: "hidden" } : null),
@@ -388,7 +390,7 @@ export const DailyResultCard: React.FC<{
             padding: SPACE[5],
             border: BORDER.heavy,
             borderRadius: RADIUS.sm,
-            background: COLORS.panel,
+            background: COLORS.surface,
             ...resultMotion("score"),
           }}
         >
@@ -474,6 +476,21 @@ export const DailyResultCard: React.FC<{
         </div>
       )}
 
+      {/* Today's results: when the next Daily is hours away, the archive is the
+          answer to "I want another one" (Felix, 12 Dec 2026). */}
+      {!archive ? (
+        <p
+          data-testid="results-archive"
+          className={resultClass}
+          style={{ ...textStyle("caption", mobile), color: COLORS.inkMuted, textAlign: "center", margin: 0, marginTop: SPACE[4], ...resultMotion("score") }}
+        >
+          {formatNextDaily().visible}. {tr("Can't wait?")}{" "}
+          <Link to={ARCHIVE_PATH} style={{ color: COLORS.ink, fontWeight: 600, textDecoration: "underline", textUnderlineOffset: 3 }}>
+            {tr("Play past Dailies")}
+          </Link>
+        </p>
+      ) : null}
+
       {/* The save-your-score ask sits right after the score it saves. Share
           stays available inside that score panel whether or not this appears. */}
       {emailCaptureOpen && (
@@ -557,31 +574,6 @@ export const DailyResultCard: React.FC<{
         )}
       </div>
 
-      {/* Today's results lead on to the archive (Felix, 12 Dec 2026). */}
-      {!archive ? (
-        <div className={resultClass} style={{ alignSelf: "stretch", marginTop: SPACE[4], ...resultMotion("solo") }}>
-          <Link
-            to={ARCHIVE_PATH}
-            className="ww-press"
-            data-testid="results-archive"
-            style={{
-              ...buttonStyle("secondary", "lg", { mobile, fullWidth: true }),
-              gap: SPACE[3],
-              justifyContent: "space-between",
-              paddingInline: SPACE[5],
-              // Quiet: Play Solo above stays the blue call to action.
-              background: COLORS.panel,
-              color: COLORS.ink,
-            }}
-          >
-            <span style={{ display: "inline-flex", alignItems: "center", gap: SPACE[3] }}>
-              <ArchiveTag />
-              {tr("Play past Dailies")}
-            </span>
-            <ChevronRight size={20} aria-hidden="true" />
-          </Link>
-        </div>
-      ) : null}
 
     </div>
   );

@@ -16,11 +16,11 @@ import { ChevronLeft, ChevronRight, Shuffle } from "lucide-react";
 import DailyFrame from "@/components/DailyFrame";
 import HomeControl from "@/components/HomeControl";
 import MotionReveal from "@/components/MotionReveal";
-import ArchiveTag from "@/components/daily/ArchiveTag";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { getDailyNumber, getDailySeed, loadDailyResult } from "@/lib/daily";
 import { fetchDailyResults } from "@/lib/dailyResults";
 import {
+  ARCHIVE_BG,
   archiveFirstDate,
   archivePuzzleDate,
   archivePuzzlePath,
@@ -151,7 +151,7 @@ const DailyArchivePage: React.FC = () => {
   );
 
   return (
-    <DailyFrame gap={SPACE[6]} topControl align="top" contentMaxWidth={420}>
+    <DailyFrame gap={SPACE[6]} topControl align="top" contentMaxWidth={420} background={ARCHIVE_BG}>
       <HomeControl />
       <Helmet>
         <title>Daily Archive | Whoop! Whoop!</title>
@@ -160,8 +160,7 @@ const DailyArchivePage: React.FC = () => {
       <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: SPACE[8] }}>
         <MotionReveal index={0}>
           <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: SPACE[3], textAlign: "center" }}>
-            <ArchiveTag />
-            <h1 style={{ ...textStyle("title", mobile), color: COLORS.ink, margin: 0 }}>{tr("Daily Archive")}</h1>
+            <h1 style={{ ...textStyle("hero", mobile), color: COLORS.ink, margin: 0 }}>{tr("Daily Archive")}</h1>
             <p style={{ ...textStyle("body", mobile), color: COLORS.inkMuted, margin: 0 }}>
               {tr("Play any past Daily. Just for fun: archive games never change your streak or score.")}
             </p>
@@ -175,7 +174,7 @@ const DailyArchivePage: React.FC = () => {
             style={{
               border: BORDER.heavy,
               borderRadius: RADIUS.md,
-              background: COLORS.panel,
+              background: COLORS.surface,
               padding: mobile ? SPACE[4] : SPACE[6],
               display: "flex",
               flexDirection: "column",

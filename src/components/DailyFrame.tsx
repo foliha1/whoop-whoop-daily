@@ -26,6 +26,8 @@ const DailyFrame: React.FC<{
   fill?: boolean;
   /** Page background tone. Gameplay uses `panel`; every other screen stays cream. */
   tone?: "surface" | "panel";
+  /** Overrides the page fill (the Daily Archive's light blue). */
+  background?: string;
   /** Let editorial pages use two Daily content columns on large windows. */
   wide?: boolean;
   /** Reserve the shared top-left 44px Home/Leave slot in the top pattern. */
@@ -40,7 +42,7 @@ const DailyFrame: React.FC<{
    *  pinned under the top rail so short screens do not float mid-page. */
   align?: "center" | "top";
   children?: React.ReactNode;
-}> = ({ gap = 24, pad = 24, padX, railGap = 24, fill = false, tone = "surface", wide = false, topControl = false, scroll = false, noRails = false, contentMaxWidth = DAILY_CONTENT_MAX_W, align = "center", children }) => (
+}> = ({ gap = 24, pad = 24, padX, railGap = 24, fill = false, tone = "surface", wide = false, topControl = false, scroll = false, noRails = false, contentMaxWidth = DAILY_CONTENT_MAX_W, align = "center", background, children }) => (
   <div
     className={SPOOK_AT_LOAD ? "ww-spook-frame" : undefined}
     style={{
@@ -48,7 +50,7 @@ const DailyFrame: React.FC<{
       minHeight: "var(--ww-vh)",
       height: scroll ? "auto" : "var(--ww-vh)",
       boxSizing: "border-box",
-      background: tone === "panel" ? COLORS.panel : COLORS.surface,
+      background: background ?? (tone === "panel" ? COLORS.panel : COLORS.surface),
       display: "flex",
       flexDirection: "column",
       justifyContent: align === "top" ? "flex-start" : "space-between",

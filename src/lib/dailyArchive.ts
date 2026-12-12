@@ -122,30 +122,19 @@ export function archiveDayLabel(date: Date): string {
 }
 
 // ---------------------------------------------------------------------------
-// Archive tone: the archive's own cooler background, so players can tell they
-// have left today's Daily. Stamped on <html> while an archive screen is up.
+// Archive background: light blue pages, so players can tell they have left
+// today's Daily. Stamped on <html> while an archive screen is up; index.css
+// paints the body, and archive screens use ARCHIVE_BG for their own page fill.
 // ---------------------------------------------------------------------------
 
-export type ArchiveTone = "slate" | "sky" | "lilac" | "apricot";
-export const ARCHIVE_TONE: ArchiveTone = "sky";
-
-/** ?tone=slate|sky|lilac|apricot previews the other options (review only). */
-function pickTone(): ArchiveTone {
-  try {
-    const t = new URLSearchParams(window.location.search).get("tone");
-    if (t === "slate" || t === "sky" || t === "lilac" || t === "apricot") return t;
-  } catch {
-    /* no window */
-  }
-  return ARCHIVE_TONE;
-}
+export const ARCHIVE_BG = "var(--ww-archive-bg)";
 
 /** Sets html[data-archive] while `on`, and removes it on the way out. */
 export function useArchiveTone(on: boolean): void {
   useLayoutEffect(() => {
     if (!on) return;
     const root = document.documentElement;
-    root.dataset.archive = pickTone();
+    root.dataset.archive = "on";
     return () => { delete root.dataset.archive; };
   }, [on]);
 }

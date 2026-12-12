@@ -34,7 +34,7 @@ import { ACTIVE_TABLE_KEY, hostLiveness, registerSeatsWithRetry, skippableSeats 
 
 
 import SettingsSheet from "@/components/SettingsSheet";
-import { BarChart3, HelpCircle, Settings as SettingsIcon } from "lucide-react";
+import { Archive, BarChart3, HelpCircle, Home as HomeIcon, Settings as SettingsIcon, Trophy, User } from "lucide-react";
 import { useViewportHeight, compressionFactor, lerpCompress } from "@/hooks/useViewportHeight";
 import { preloadGameArt } from "@/lib/preloadArt";
 import { useClassicResultRecorder } from "@/hooks/useClassicResultRecorder";
@@ -111,6 +111,8 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
   const puzzleNumber = getDailyNumber(now);
   const locallyPlayed = useMemo(() => loadDailyResult(getDailySeed(now)) !== null, [now]);
   const [dailyPlayed, setDailyPlayed] = useState(locallyPlayed);
+  // Home nav review (Felix, 12 Dec 2026): ?homenav=a|b previews nav options with Leaderboard + Archive.
+  const [homeNav] = useState<"a" | "b" | null>(() => { const v = new URLSearchParams(window.location.search).get("homenav"); return v === "a" || v === "b" ? v : null; });
   // Home email signup: finished ≥1 Daily and not subscribed (ON Home only).
   // The trigger disappears after a successful signup; confirmation remains in
   // the shared modal for its normal success hold.
@@ -1864,6 +1866,25 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
                 ) : null}
               </button>
             ) : null}
+            {/* Home nav option A (review, ?homenav=a): Daily extras sit under the Daily tile. */}
+            {umbrella && home && homeNav === "a" ? (
+              <div data-testid="home-daily-extras" style={{ gridColumn: "1 / -1", display: "grid", gridTemplateColumns: "1fr 1fr", gap: SPACE[4], marginTop: -SPACE[4] }}>
+                {[
+                  { key: "lb", label: tr("Leaderboard"), icon: <Trophy size={20} aria-hidden="true" />, to: null as string | null },
+                  { key: "ar", label: tr("Daily Archive"), icon: <Archive size={20} aria-hidden="true" />, to: "/daily/archive" },
+                ].map((b) => (
+                  <button
+                    key={b.key}
+                    type="button"
+                    className="ww-press"
+                    onClick={() => { if (b.to) navigate(b.to); }}
+                    style={{ ...buttonStyle("neutral", "md", { mobile: entryMobile, fullWidth: true }), gap: SPACE[2], border: `2px solid ${RAW.warmBlack}` }}
+                  >
+                    {b.icon}{b.label}
+                  </button>
+                ))}
+              </div>
+            ) : null}
             <button
               type="button"
               onClick={() => { if (umbrella && home && !busy) trackEvent("home_solo_tapped"); handlePlaySolo(); }}
@@ -1964,7 +1985,40 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
               ready screen uses. Last step of the entry stagger. */}
           <EntryReveal index={3} ready={entryReady} style={{ width: "100%" }}>
             {/* Once today's Daily is done, Home offers the archive (Felix, 12 Dec 2026). */}
-            {umbrella && home && dailyPlayed ? (
+            {umbrella && home && homeNav === "b" ? (
+              <nav
+                data-testid="home-tabbar"
+                aria-label={tr("Main")}
+                style={{
+                  position: "fixed", left: 0, right: 0, bottom: 0, zIndex: 50,
+                  display: "grid", gridTemplateColumns: "repeat(4, 1fr)",
+                  padding: `${SPACE[2]}px ${SPACE[2]}px calc(env(safe-area-inset-bottom) + ${SPACE[2]}px)`,
+                  background: COLORS.surface, borderTop: BORDER.heavy,
+                }}
+              >
+                {[
+                  { label: tr("Play"), icon: <HomeIcon size={22} aria-hidden="true" />, to: "/", on: true },
+                  { label: tr("Leaderboard"), icon: <Trophy size={22} aria-hidden="true" />, to: null as string | null, on: false },
+                  { label: tr("Archive"), icon: <Archive size={22} aria-hidden="true" />, to: "/daily/archive", on: false },
+                  { label: tr("You"), icon: <User size={22} aria-hidden="true" />, to: "/you", on: false },
+                ].map((t) => (
+                  <button
+                    key={t.label}
+                    type="button"
+                    onClick={() => { if (t.to && !t.on) navigate(t.to); }}
+                    style={{
+                      display: "flex", flexDirection: "column", alignItems: "center", gap: 2,
+                      padding: `${SPACE[2]}px 0`, background: "transparent", border: "none", cursor: "pointer",
+                      color: t.on ? COLORS.ink : COLORS.inkMuted, ...textStyle("caption", entryMobile), fontSize: 12,
+                      fontWeight: t.on ? 700 : 500,
+                    }}
+                  >
+                    {t.icon}{t.label}
+                  </button>
+                ))}
+              </nav>
+            ) : null}
+            {umbrella && home && dailyPlayed && homeNav === null ? (
               <button
                 type="button"
                 data-testid="home-archive"

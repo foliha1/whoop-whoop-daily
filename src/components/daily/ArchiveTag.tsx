@@ -34,7 +34,7 @@ const ArchiveTag: React.FC<{ mobile?: boolean; style?: React.CSSProperties }> = 
       <rect x="1.5" y="2.5" width="13" height="3.5" rx="1" fill="none" stroke="currentColor" strokeWidth="1.6" />
       <path d="M2.8 6v6.2c0 .7.5 1.3 1.2 1.3h8c.7 0 1.2-.6 1.2-1.3V6M6.2 9h3.6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
     </svg>
-    {tr("Archive")}
+    {tr("Daily Archive")}
   </span>
 );
 
