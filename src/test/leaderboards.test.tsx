@@ -65,7 +65,7 @@ describe("Leaderboard page", () => {
     expect(rows[20]).toHaveAttribute("data-pinned", "1");
     expect(rows[20]).toHaveAttribute("data-me", "1");
     expect(rows[1]).toHaveTextContent("Player ABC0");
-    expect(screen.getByTestId("board-subtitle")).toHaveTextContent("60 players");
+    expect(screen.getByTestId("board-subtitle")).not.toHaveTextContent(/player/i);
     expect(screen.getByTestId("board-name-nudge")).toBeInTheDocument();
     expect(screen.getAllByTestId("board-level")[0]).toHaveTextContent("Intense");
   });

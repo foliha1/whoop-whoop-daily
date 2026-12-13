@@ -149,7 +149,6 @@ const LeaderboardPage: React.FC = () => {
   }, [puzzleNumber]);
 
   const rows = tab === "today" ? today : week;
-  const total = rows && rows.length > 0 ? rows[0].total_ranked : 0;
   const myRow = rows?.find((r) => r.is_me) ?? null;
   // The server sends the top 20, plus your own row after them when you are further down.
   const topRows = (rows ?? []).slice(0, BOARD_SIZE);
@@ -171,10 +170,10 @@ const LeaderboardPage: React.FC = () => {
     </button>
   );
 
-  const players = total ? ` · ${total === 1 ? tr("1 player") : tr("{count} players", { count: total })}` : "";
+  // No player count (Felix, 13 Dec 2026).
   const subtitle = tab === "today"
-    ? `${tr("Daily #{number}", { number: puzzleNumber })}${players}`
-    : `${week && week[0] ? weekLabel(week[0].week_start) : tr("This Week")}${players}`;
+    ? `${tr("Daily #{number}", { number: puzzleNumber })}`
+    : `${week && week[0] ? weekLabel(week[0].week_start) : tr("This Week")}`;
 
   const renderDaily = (r: DailyBoardRow, i: number, isPinned = false) => (
     <BoardRow

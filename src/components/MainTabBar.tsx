@@ -19,20 +19,26 @@ export type MainTab = "play" | "leaderboard" | "you";
 /** Bottom space a page leaves so its last content clears the bar (64 + 2x12 pad + border + 12 gap). */
 export const MAIN_TAB_BAR_SPACE = 112;
 
+/** The new nav is the default (Felix, 13 Dec 2026). */
+export const NEW_NAV_DEFAULT = true;
+
 /**
- * Review switch until the new nav ships: ?homenav=a|b (Felix, 12 Dec 2026).
- * Kept for the browser tab so Play / You / back keep the preview.
+ * Which Home nav to show. "b" (the bottom tab bar) is the default since
+ * 13 Dec 2026. ?homenav=a|b|old still switch it for review, kept for the
+ * browser tab ("old" = the chip lobby from before); ?homenav=off clears it.
  */
 export function homeNavPreview(): "a" | "b" | null {
-  if (typeof window === "undefined") return null;
+  const fallback = NEW_NAV_DEFAULT ? "b" : null;
+  if (typeof window === "undefined") return fallback;
   try {
     const v = new URLSearchParams(window.location.search).get("homenav");
-    if (v === "a" || v === "b") window.sessionStorage.setItem("ww-homenav", v);
+    if (v === "a" || v === "b" || v === "old") window.sessionStorage.setItem("ww-homenav", v);
     if (v === "off") window.sessionStorage.removeItem("ww-homenav");
     const kept = window.sessionStorage.getItem("ww-homenav");
-    return kept === "a" || kept === "b" ? kept : null;
+    if (kept === "old") return null;
+    return kept === "a" || kept === "b" ? kept : fallback;
   } catch {
-    return null;
+    return fallback;
   }
 }
 
