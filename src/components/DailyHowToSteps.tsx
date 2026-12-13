@@ -1455,6 +1455,8 @@ const LegacyDailyHowToSteps: React.FC<{
       role="dialog"
       aria-modal="true"
       aria-label="How to Play"
+      // Fades in over the screen it opens from instead of cutting in.
+      className="ww-screen-in"
       style={{
         position: "fixed",
         inset: 0,

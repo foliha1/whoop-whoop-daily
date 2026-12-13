@@ -28,6 +28,9 @@ const CardFlipLoader: React.FC<CardFlipLoaderProps> = ({ label, layout = "inline
   <div
     role="status"
     aria-label={label}
+    // Quick loads never show the loader: it waits a beat, then fades in, so a
+    // page whose data arrives fast lands once instead of loader-then-pop.
+    className={layout === "overlay" ? undefined : "ww-loader-delay"}
     style={{
       ...(layout === "overlay" ? { position: "absolute", inset: 0 } : {}),
       width: "100%",
@@ -36,7 +39,8 @@ const CardFlipLoader: React.FC<CardFlipLoaderProps> = ({ label, layout = "inline
       display: "flex",
       alignItems: "center",
       justifyContent: "center",
-      backgroundColor: COLORS.surface,
+      // Inline loaders sit on the page's own colour (khaki pages too).
+      backgroundColor: layout === "inline" ? "transparent" : COLORS.surface,
     }}
   >
     <div style={{ width: SPACE[20] * 2 + SPACE[4], aspectRatio: "5/7", perspective: 600 }}>

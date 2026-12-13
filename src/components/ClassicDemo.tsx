@@ -1000,6 +1000,8 @@ const ClassicDemo: React.FC<ClassicDemoProps> = ({
       aria-modal="true"
       aria-label={tr("How to Play")}
       data-testid="classic-demo"
+      // Fades in over the screen it opens from instead of cutting in.
+      className="ww-screen-in"
       style={{
         position: "fixed",
         inset: 0,

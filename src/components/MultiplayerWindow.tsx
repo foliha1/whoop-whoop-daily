@@ -1,4 +1,5 @@
 import { LEADERBOARDS_ENABLED } from "@/lib/featureFlags";
+import { fadeViewSwap } from "@/lib/pageFade";
 import { createPortal } from "react-dom";
 import LaunchAnnouncement, { shouldShowLaunchNote } from "@/components/LaunchAnnouncement";
 import LevelsAnnouncement, { shouldShowLevelsNote } from "@/components/LevelsAnnouncement";
@@ -155,13 +156,25 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
   const showIrl = umbrella && showHomeIrl(irlStage, reminderSubscribed || updatesSubscribed);
   const showHomeSignup = umbrella && home && !showSubscribeChip && homeSignupEligible(completedAnyDaily, reminderSubscribed);
   const homeViewedRef = useRef(false);
-  const [view, setView] = useState<View>(() => {
+  const [view, setViewNow] = useState<View>(() => {
     // Join-by-link wins over ?mode=; the room-code effect below handles it.
     if (initialRoomCode) return { kind: "idle" };
     if (initialMode === "solo") return { kind: "solo" };
     if (initialMode === "multiplayer") return umbrellaOn() ? { kind: "peeps-chooser" } : { kind: "name-prompt", intent: "peeps" };
     return { kind: "idle" };
   });
+  // Switching screens (lobby → Solo, Together chooser, name prompt, back to the
+  // lobby) fades the page out and in like a route change instead of cutting
+  // in one frame (13 Dec 2026). Updates within the same screen stay instant.
+  const viewKindRef = useRef(view.kind);
+  viewKindRef.current = view.kind;
+  const setView = useCallback((next: View) => {
+    if (next.kind === viewKindRef.current) { setViewNow(next); return; }
+    // Warm the game art during the fade out, not after it.
+    if (next.kind === "host" || next.kind === "joiner" || next.kind === "solo") preloadGameArt();
+    viewKindRef.current = next.kind;
+    fadeViewSwap(() => setViewNow(next));
+  }, []);
   useEffect(() => {
     if (view.kind === "host" || view.kind === "joiner" || view.kind === "solo") preloadGameArt();
   }, [view.kind]);

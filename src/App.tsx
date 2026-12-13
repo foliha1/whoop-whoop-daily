@@ -2,8 +2,9 @@ import { LEADERBOARDS_ENABLED } from "@/lib/featureFlags";
 import { useAccountGate } from "@/hooks/useAccountGate";
 import { MainTabBarHost } from "@/components/MainTabBar";
 import { archiveNumberFromPath } from "./lib/dailyArchive";
-import { BrowserRouter, Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
-import { lazy, Suspense, useEffect, useState } from "react";
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate, useNavigationType, useParams } from "react-router-dom";
+import { createElement, lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { pageVeiled, subscribePageVeil } from "@/lib/pageFade";
 import { afterFirstContent } from "@/lib/deferredWork";
 import { Helmet, HelmetProvider } from "react-helmet-async";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -51,36 +52,62 @@ if (typeof window !== "undefined") {
     }, 10_000);
   });
 }
-function lazyPage<P extends object>(load: () => Promise<{ default: React.ComponentType<P> }>) {
-  return lazy(() =>
-    load().catch((error) => {
+/**
+ * A lazily loaded page that can be fetched ahead (`.preload`). Once its code
+ * has arrived the page renders straight away: React.lazy alone still
+ * suspends for one frame even when the code is cached, which showed a blank
+ * or loading frame in the middle of every page fade.
+ */
+type LazyPage<P> = React.FC<P> & { preload: () => Promise<{ default: React.ComponentType<P> }> };
+function lazyPage<P extends object>(load: () => Promise<{ default: React.ComponentType<P> }>): LazyPage<P> {
+  let loaded: React.ComponentType<P> | null = null;
+  let inflight: Promise<{ default: React.ComponentType<P> }> | null = null;
+  const preload = () => {
+    inflight ??= load().then((m) => { loaded = m.default; return m; }, (error) => { inflight = null; throw error; });
+    return inflight;
+  };
+  const Lazy = lazy(() =>
+    preload().catch((error) => {
       if (reloadOnceForStaleChunk()) return new Promise<{ default: React.ComponentType<P> }>(() => {});
       throw error;
     }),
   );
+  const Page = ((props: P) => {
+    const Loaded = loaded;
+    return createElement(Loaded ?? (Lazy as unknown as React.ComponentType<P>), props);
+  }) as LazyPage<P>;
+  Page.preload = preload;
+  return Page;
 }
 
-const loadMultiplayerPage = () => import("./pages/MultiplayerPage.tsx");
-const MultiplayerPage = lazyPage(loadMultiplayerPage);
-const loadDailyPage = () => import("./pages/DailyPage.tsx");
-const DailyPage = lazyPage(loadDailyPage);
-const loadSupportPage = () => import("./pages/SupportPage.tsx");
-const SupportPage = lazyPage(loadSupportPage);
-const loadRulesPage = () => import("./pages/RulesPage.tsx");
-const RulesPage = lazyPage(loadRulesPage);
-const loadPreorderPage = () => import("./pages/PreorderPage.tsx");
-const PreorderPage = lazyPage(loadPreorderPage);
+const MultiplayerPage = lazyPage(() => import("./pages/MultiplayerPage.tsx"));
+const loadMultiplayerPage = MultiplayerPage.preload;
+const DailyPage = lazyPage(() => import("./pages/DailyPage.tsx"));
+const loadDailyPage = DailyPage.preload;
+const SupportPage = lazyPage(() => import("./pages/SupportPage.tsx"));
+const loadSupportPage = SupportPage.preload;
+const RulesPage = lazyPage(() => import("./pages/RulesPage.tsx"));
+const loadRulesPage = RulesPage.preload;
+const PreorderPage = lazyPage(() => import("./pages/PreorderPage.tsx"));
+const loadPreorderPage = PreorderPage.preload;
 const AdminPage = lazyPage(() => import("./pages/AdminPage.tsx"));
+const loadAdminPage = AdminPage.preload;
 const GroupsPage = lazyPage(() => import("./pages/GroupsPage.tsx"));
+const loadGroupsPage = GroupsPage.preload;
 const YouPage = lazyPage(() => import("./pages/YouPage.tsx"));
+const loadYouPage = YouPage.preload;
 const LeaderboardPage = lazyPage(() => import("./pages/LeaderboardPage.tsx"));
-const loadSettingsPage = () => import("./pages/SettingsPage.tsx");
-const SettingsPage = lazyPage(loadSettingsPage);
+const loadLeaderboardPage = LeaderboardPage.preload;
+const SettingsPage = lazyPage(() => import("./pages/SettingsPage.tsx"));
+const loadSettingsPage = SettingsPage.preload;
 const DailyArchivePage = lazyPage(() => import("./pages/DailyArchivePage.tsx"));
+const loadDailyArchivePage = DailyArchivePage.preload;
 const PrivacyPage = lazyPage(() => import("./pages/PrivacyPage.tsx"));
+const loadPrivacyPage = PrivacyPage.preload;
 const TermsPage = lazyPage(() => import("./pages/TermsPage.tsx"));
-const loadFaqPage = () => import("./pages/FaqPage.tsx");
-const FaqPage = lazyPage(loadFaqPage);
+const loadTermsPage = TermsPage.preload;
+const FaqPage = lazyPage(() => import("./pages/FaqPage.tsx"));
+const loadFaqPage = FaqPage.preload;
 
 /**
  * Editorial pages reached by in-app links. During a route change their code
@@ -99,6 +126,23 @@ const ROUTE_PRELOAD: Record<string, () => Promise<unknown>> = {
   "/rules": loadRulesPage,
   "/about": loadSupportPage,
   "/faq": loadFaqPage,
+  // Every other page too (13 Dec 2026): Leaderboard and You used to flash
+  // their loading card for a frame between the fade out and the fade in.
+  "/leaderboard": loadLeaderboardPage,
+  "/you": loadYouPage,
+  "/daily/archive": loadDailyArchivePage,
+  "/privacy": loadPrivacyPage,
+  "/terms": loadTermsPage,
+  "/groups": loadGroupsPage,
+  "/admin": loadAdminPage,
+};
+/** The page code a path needs, including /daily/archive/N and /classic/CODE. */
+const preloadFor = (pathname: string): (() => Promise<unknown>) | undefined => {
+  const path = pathname.replace(/\/$/, "") || "/";
+  if (ROUTE_PRELOAD[path]) return ROUTE_PRELOAD[path];
+  if (path.startsWith("/daily/archive/")) return loadDailyPage;
+  if (path.startsWith("/classic/")) return loadMultiplayerPage;
+  return undefined;
 };
 /** Longest a route change waits for page code before showing the fallback. */
 const ROUTE_PRELOAD_MAX_MS = 900;
@@ -183,6 +227,35 @@ const ProductInstallHead: React.FC = () => {
   );
 };
 
+/**
+ * Plain <a href="/about"> links (bylines, Settings rows, Rules, sign-in
+ * notes) used to reload the whole site: a white flash, the fonts and logo
+ * loading again. Same-site clicks now go through the router like every other
+ * tap, so they get the same fade. New tabs, modified clicks, downloads and
+ * real files (.html, images) still go to the browser.
+ */
+const InAppLinks: React.FC = () => {
+  const navigate = useNavigate();
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
+      if (!a || (a.target && a.target !== "_self") || a.hasAttribute("download")) return;
+      let url: URL;
+      try { url = new URL(a.href, window.location.href); } catch { return; }
+      if (url.origin !== window.location.origin) return;
+      if (/\.[a-z0-9]+$/i.test(url.pathname)) return;
+      // Same page, only an #anchor: the browser scrolls there itself.
+      if (url.pathname === window.location.pathname && url.search === window.location.search && url.hash) return;
+      e.preventDefault();
+      navigate(url.pathname + url.search + url.hash);
+    };
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
+  }, [navigate]);
+  return null;
+};
+
 const EntryRouteMusic: React.FC = () => {
   useEffect(() => {
     enterThemeZone(CLASSIC_THEME_FILE);
@@ -196,6 +269,38 @@ const AnimatedRoutes: React.FC = () => {
   const umbrella = useUmbrella();
   const [displayLocation, setDisplayLocation] = useState(location);
   const [stage, setStage] = useState<"fadeIn" | "fadeOut">("fadeIn");
+  const navigationType = useNavigationType();
+  const scrollPositions = useRef(new Map<string, number>());
+  // In-page screen switches (Home → Solo, Together...) fade the same wrapper.
+  const veiled = useSyncExternalStore(subscribePageVeil, pageVeiled, () => false);
+
+  // The app restores scroll itself, behind the fade: the browser's own restore
+  // jumped the OLD page to the new position before it faded out.
+  useEffect(() => {
+    if (!("scrollRestoration" in window.history)) return;
+    const prev = window.history.scrollRestoration;
+    window.history.scrollRestoration = "manual";
+    return () => { window.history.scrollRestoration = prev; };
+  }, []);
+
+  // A new page starts at the top (it used to open wherever the last page was
+  // scrolled to); Back returns to where that page was left; #anchors scroll to
+  // their section. All of it happens while the page is still invisible.
+  const firstPaint = useRef(true);
+  useLayoutEffect(() => {
+    if (firstPaint.current) { firstPaint.current = false; return; }
+    const saved = scrollPositions.current.get(displayLocation.key);
+    if (navigationType === "POP" && saved !== undefined) {
+      window.scrollTo(0, saved);
+      return;
+    }
+    const id = displayLocation.hash ? decodeURIComponent(displayLocation.hash.slice(1)) : "";
+    const target = id ? document.getElementById(id) : null;
+    if (target) target.scrollIntoView({ block: "start" });
+    else window.scrollTo(0, 0);
+    // displayLocation.key alone decides; navigationType is read for that swap.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [displayLocation.key]);
 
   const path = displayLocation.pathname;
   const entryMusic = umbrella && path !== "/" && path !== "/daily" && path !== "/today" && path !== "/you" && !path.startsWith("/daily/archive/") && !path.startsWith("/classic") && !path.startsWith("/play");
@@ -204,7 +309,9 @@ const AnimatedRoutes: React.FC = () => {
     if (location.key === displayLocation.key) return;
     setStage("fadeOut");
     let cancelled = false;
-    const load = ROUTE_PRELOAD[location.pathname.replace(/\/$/, "") || "/"];
+    // Remember where the old page was scrolled, for the back button.
+    scrollPositions.current.set(displayLocation.key, window.scrollY);
+    const load = preloadFor(location.pathname);
     const ready = load
       ? Promise.race([
           load().catch(() => undefined),
@@ -236,8 +343,8 @@ const AnimatedRoutes: React.FC = () => {
     <div
       className="page-transition"
       style={{
-        opacity: stage === "fadeIn" ? 1 : 0,
-        transition: `opacity ${stage === "fadeIn" ? UI_ENTER_MS : UI_EXIT_MS}ms ${UI_EASE}`,
+        opacity: stage === "fadeIn" && !veiled ? 1 : 0,
+        transition: `opacity ${stage === "fadeIn" && !veiled ? UI_ENTER_MS : UI_EXIT_MS}ms ${UI_EASE}`,
         minHeight: "var(--ww-vh)",
       }}
     >
@@ -304,6 +411,7 @@ const App = () => (
         <Sonner />
         <BrowserRouter>
           <ProductInstallHead />
+          <InAppLinks />
           <AnimatedRoutes />
           <SpookGhost />
           <SnowFall />
