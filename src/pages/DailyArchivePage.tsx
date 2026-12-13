@@ -345,7 +345,7 @@ const ArchiveCalendar: React.FC<{ mobile: boolean }> = ({ mobile }) => {
               key={`${month.y}-${month.m}`}
               data-testid="archive-days"
               className={monthDir ? "ww-cal-month" : undefined}
-              style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", columnGap: SPACE[2], rowGap: SPACE[10], /* more air between weeks, so each number reads with its box (Felix, 14 Dec 2026) */ ["--ww-cal-dx" as string]: `${monthDir * 28}px` }}
+              style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", columnGap: SPACE[2], rowGap: SPACE[5], /* more air between weeks, so each number reads with its box (Felix, 14 Dec 2026) */ ["--ww-cal-dx" as string]: `${monthDir * 28}px` }}
             >
               {cells.map((day, i) => {
                 if (day === null) return <div key={`e-${i}`} aria-hidden="true" />;
