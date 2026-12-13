@@ -27,3 +27,4 @@ export const STUDY_LEVELS_ENABLED = true;
  * The host decides for the whole table; other phones follow the host.
  */
 export const TABLE_SERVER_MODE: "off" | "admins" | "everyone" = "everyone";
+

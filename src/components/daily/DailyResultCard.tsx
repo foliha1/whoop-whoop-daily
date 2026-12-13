@@ -11,7 +11,7 @@ import DailySoloPrompt from "@/components/DailySoloPrompt";
 import WhoopPointsChange from "@/components/WhoopPointsChange";
 import { badgeArt, formatPointsChange } from "@/lib/whoopTiers";
 import { WhoopPoints } from "@/lib/whoopPoints";
-import { BORDER, COLORS, RAW, RADIUS, SPACE, textStyle } from "@/lib/tokens";
+import { BORDER, COLORS, RAW, RADIUS, SPACE, buttonStyle, textStyle } from "@/lib/tokens";
 import { useThemeMode } from "@/lib/nightMode";
 import DailyMilestoneConfetti from "@/components/DailyMilestoneConfetti";
 import { hasCelebrated, isMilestonePreview, isMilestoneStreak, markCelebrated, PREVIEW_STREAK } from "@/lib/dailyMilestone";
@@ -19,6 +19,11 @@ import { ATTR_LABEL, BLOCK_STAGGER_MS, BLOCK_IN_MS, MARK_STAGGER_MS, MARK_IN_MS,
 import { RoundMarks, ShareBlock } from "@/components/daily/DailyShareBlock";
 import { tr, trn } from "@/lib/i18n";
 import { isTierBadge } from "@/lib/newBadges";
+import ArchiveTag from "@/components/daily/ArchiveTag";
+import { Link } from "react-router-dom";
+import { Home } from "lucide-react";
+import { formatNextDaily } from "@/lib/nextDaily";
+import { ARCHIVE_PATH } from "@/lib/dailyArchive";
 
 export const DailyResultCard: React.FC<{
   puzzleNumber: number;
@@ -53,7 +58,11 @@ export const DailyResultCard: React.FC<{
   /** The unlock moment already celebrated them: no second burst here, and
    *  the badges land in the score panel instead. */
   celebrated?: boolean;
+  /** An archive replay: no streak, score, signup or FELIX prompt; it says
+   *  "not scored" and leads back to the archive instead. */
+  archive?: { date: string };
 }> = ({
+  archive,
   newBadges = [],
   celebrated = false,
   puzzleNumber,
@@ -78,10 +87,11 @@ export const DailyResultCard: React.FC<{
   // Once an unsigned player begins this capture, keep it mounted across the
   // auth-session update. Verification publishes the new session before the
   // merge response tells DailySignIn whether consent is still required.
-  const [emailCaptureOpen, setEmailCaptureOpen] = React.useState(() => !subscribed || needsSignInToSave);
+  // Archive replays save nothing, so there is nothing to sign in for.
+  const [emailCaptureOpen, setEmailCaptureOpen] = React.useState(() => !archive && (!subscribed || needsSignInToSave));
   React.useEffect(() => {
-    if (needsSignInToSave) setEmailCaptureOpen(true);
-  }, [needsSignInToSave]);
+    if (needsSignInToSave && !archive) setEmailCaptureOpen(true);
+  }, [needsSignInToSave, archive]);
   const [reminderChoiceRequired, setReminderChoiceRequired] = React.useState(false);
   // Share normally lives inside the score panel. The stand-alone Share only
   // appears if the score read is slow or failed, so it never pops in under the
@@ -180,7 +190,8 @@ export const DailyResultCard: React.FC<{
         minWidth: 0,
         border: BORDER.heavy,
         borderRadius: RADIUS.sm,
-        background: milestone ? COLORS.orange : COLORS.panel,
+        // Archive results sit on the blue page, so their tiles stay cream.
+        background: milestone ? COLORS.orange : archive ? COLORS.surface : COLORS.panel,
         padding: `${SPACE[3]}px ${SPACE[2]}px`,
         textAlign: "center",
         ...(milestone ? { position: "relative", overflow: "hidden" } : null),
@@ -253,6 +264,16 @@ export const DailyResultCard: React.FC<{
       >
         {dailyTitle(puzzleNumber, "Whoop! Whoop!")}
       </h1>
+      {archive ? (
+        <div
+          data-testid="archive-result-label"
+          className={resultClass}
+          style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: SPACE[3], flexWrap: "wrap", marginTop: SPACE[3], ...resultMotion("heading") }}
+        >
+          <ArchiveTag />
+          <span style={{ ...textStyle("caption", mobile), color: COLORS.inkMuted }}>{archive.date}</span>
+        </div>
+      ) : null}
       {/* No subhead on a completed run: the title carries it. Only a failed
           run still says its one thing; a revisit shows its results instead. */}
       {failed && (
@@ -260,7 +281,7 @@ export const DailyResultCard: React.FC<{
           className={resultClass}
           style={{ ...textStyle("body", mobile), color: COLORS.inkMuted, textAlign: "center", margin: 0, marginTop: SPACE[6], ...resultMotion("message") }}
         >
-          {tr("Whooped! Better luck tomorrow.")}
+          {archive ? tr("Whooped! Try another one from the archive.") : tr("Whooped! Better luck tomorrow.")}
         </p>
       )}
       {/* Your daily results: this run's numbers, the round rows, and the
@@ -270,7 +291,7 @@ export const DailyResultCard: React.FC<{
         style={{ alignSelf: "stretch", display: "flex", flexDirection: "column", gap: 0, marginTop: SPACE[6], ...resultMotion("stats") }}
       >
         <h2 style={{ ...textStyle("label", mobile), color: COLORS.inkMuted, textAlign: "center", margin: 0 }}>
-          {tr("Your daily results")}
+          {archive ? tr("Your archive results") : tr("Your daily results")}
         </h2>
 
         {/* Tier 1 — a label sits close to the content it names. */}
@@ -280,7 +301,7 @@ export const DailyResultCard: React.FC<{
           {stat(tr("Misses"), `${totalMisses}`)}
           {/* Keep the three-column summary stable while the post-write streak
               read is pending. An em dash avoids inventing a zero streak. */}
-          {stat(
+          {archive ? null : stat(
             tr("Streak"),
             shownStreak !== null && shownStreak >= 1
               ? trn(shownStreak, "{n} day", "{n} days")
@@ -356,6 +377,38 @@ export const DailyResultCard: React.FC<{
         </div>
       </div>
 
+      {archive ? (
+        <div
+          data-testid="archive-result-note"
+          className={resultClass}
+          style={{
+            alignSelf: "stretch",
+            display: "flex",
+            flexDirection: "column",
+            gap: SPACE[4],
+            marginTop: SPACE[6],
+            padding: SPACE[5],
+            border: BORDER.heavy,
+            borderRadius: RADIUS.sm,
+            background: COLORS.surface,
+            ...resultMotion("score"),
+          }}
+        >
+          <p style={{ ...textStyle("body", mobile), color: COLORS.ink, margin: 0, textAlign: "center" }}>
+            {tr("Archive games are just for fun. Your streak, Whoop Score and badges stay the same.")}
+          </p>
+          <ShareBlock
+            text={shareText}
+            result={result}
+            streak={null}
+            mobile={mobile}
+            sweepDelayMs={sweepDelayMs}
+            image={shareImage}
+            badge={null}
+          />
+        </div>
+      ) : null}
+
       {/* Did today move me. Slotted into the same staggered entry, directly
           after today's result. Absent until the score read returns — which
           only happens after the run was written. */}
@@ -366,7 +419,7 @@ export const DailyResultCard: React.FC<{
           display: "grid",
           // Late score reads open their slot smoothly instead of shoving
           // the share block down in one frame.
-          gridTemplateRows: whoop ? "1fr" : "0fr",
+          gridTemplateRows: whoop && !archive ? "1fr" : "0fr",
           marginTop: whoop ? SPACE[6] : 0,
           transition: scoreSlotMotion
             ? "grid-template-rows 450ms cubic-bezier(.2,.8,.2,1), margin-top 450ms cubic-bezier(.2,.8,.2,1)"
@@ -406,7 +459,7 @@ export const DailyResultCard: React.FC<{
 
       {/* A failed score read must never take sharing down with it. The normal
           placement remains inside the score panel whenever points resolve. */}
-      {whoop === null && fallbackShare && (
+      {!archive && whoop === null && fallbackShare && (
         <div
           className={resultClass}
           style={{ alignSelf: "stretch", marginTop: SPACE[6], ...resultMotion("score") }}
@@ -422,6 +475,21 @@ export const DailyResultCard: React.FC<{
           />
         </div>
       )}
+
+      {/* Today's results: when the next Daily is hours away, the archive is the
+          answer to "I want another one" (Felix, 12 Dec 2026). */}
+      {!archive ? (
+        <p
+          data-testid="results-archive"
+          className={resultClass}
+          style={{ ...textStyle("caption", mobile), color: COLORS.inkMuted, textAlign: "center", margin: 0, marginTop: SPACE[4], ...resultMotion("score") }}
+        >
+          {formatNextDaily().visible}. {tr("Can't wait?")}{" "}
+          <Link to={ARCHIVE_PATH} style={{ color: COLORS.ink, fontWeight: 600, textDecoration: "underline", textUnderlineOffset: 3 }}>
+            {tr("Play past Dailies")}
+          </Link>
+        </p>
+      ) : null}
 
       {/* The save-your-score ask sits right after the score it saves. Share
           stays available inside that score panel whether or not this appears. */}
@@ -466,6 +534,28 @@ export const DailyResultCard: React.FC<{
         className={resultClass}
         style={{ alignSelf: "stretch", marginTop: SPACE[4], ...resultMotion("solo") }}
       >
+        {archive ? (
+          <div data-testid="archive-exit-actions" style={{ display: "grid", gridTemplateColumns: "minmax(0, 2fr) minmax(0, 1fr)", gap: SPACE[3] }}>
+            <button
+              type="button"
+              className="ww-press"
+              data-testid="archive-more"
+              onClick={onLeave}
+              style={{ ...buttonStyle("ink", "lg", { mobile, fullWidth: true }), minWidth: 0, paddingInline: SPACE[3] }}
+            >
+              {tr("Back to the Archive")}
+            </button>
+            <Link
+              to="/"
+              className="ww-press"
+              data-testid="archive-home"
+              style={{ ...buttonStyle("secondary", "lg", { mobile, fullWidth: true }), minWidth: 0, gap: SPACE[2], paddingInline: SPACE[3] }}
+            >
+              <Home size={20} aria-hidden="true" />
+              {tr("Home")}
+            </Link>
+          </div>
+        ) : (
         <DailySoloPrompt
           roundsSolved={roundsSolved}
           totalMisses={totalMisses}
@@ -481,7 +571,9 @@ export const DailyResultCard: React.FC<{
           }}
           doneDisabled={reminderChoiceRequired}
         />
+        )}
       </div>
+
 
     </div>
   );

@@ -1,5 +1,5 @@
 import React from "react";
-import { Link } from "react-router-dom";
+import { Link, useInRouterContext } from "react-router-dom";
 import { COLORS, FONT_FAMILY_UI, FONT_WEIGHT_UI, SPACE } from "@/lib/tokens";
 import { tr } from "@/lib/i18n";
 
@@ -22,7 +22,12 @@ const linkStyle: React.CSSProperties = {
 };
 
 /** Quiet shared footer: legal links, contact and the studio copyright. */
-const DailyLegalFooter: React.FC = () => (
+const DailyLegalFooter: React.FC = () => {
+  // The settings sheet can render outside the router (in-game portals, tests): plain links there.
+  const routed = useInRouterContext();
+  const L: React.FC<{ to: string; children: React.ReactNode }> = ({ to, children }) =>
+    routed ? <Link to={to} style={linkStyle}>{children}</Link> : <a href={to} style={linkStyle}>{children}</a>;
+  return (
   <footer
     style={{
       display: "flex",
@@ -43,15 +48,16 @@ const DailyLegalFooter: React.FC = () => (
         gap: SPACE[4],
       }}
     >
-      <Link to="/about" style={linkStyle}>{tr("About")}</Link>
+      <L to="/about">{tr("About")}</L>
       <a href={INSTAGRAM} target="_blank" rel="noreferrer" style={linkStyle}>Instagram</a>
-      <Link to="/privacy" style={linkStyle}>{tr("Privacy")}</Link>
-      <Link to="/terms" style={linkStyle}>{tr("Terms")}</Link>
-      <Link to="/faq" style={linkStyle}>FAQ</Link>
+      <L to="/privacy">{tr("Privacy")}</L>
+      <L to="/terms">{tr("Terms")}</L>
+      <L to="/faq">FAQ</L>
       <a href={`mailto:${CONTACT}`} style={linkStyle}>{CONTACT}</a>
     </nav>
     <span style={textBase}>©2026 Oleeha & Co.</span>
   </footer>
-);
+  );
+};
 
 export default DailyLegalFooter;

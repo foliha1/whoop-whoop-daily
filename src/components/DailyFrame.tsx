@@ -2,6 +2,7 @@ import React from "react";
 import DailyShapeRule from "@/components/DailyShapeRule";
 import { COLORS, SPACE } from "@/lib/tokens";
 import { SPOOK_AT_LOAD } from "@/lib/skin";
+import { PATTERN_RAILS_ENABLED } from "@/lib/patternRails";
 
 /** Max width of the content column shared by every daily screen. */
 export const DAILY_CONTENT_MAX_W = 402;
@@ -26,6 +27,8 @@ const DailyFrame: React.FC<{
   fill?: boolean;
   /** Page background tone. Gameplay uses `panel`; every other screen stays cream. */
   tone?: "surface" | "panel";
+  /** Overrides the page fill (the Daily Archive's light blue). */
+  background?: string;
   /** Let editorial pages use two Daily content columns on large windows. */
   wide?: boolean;
   /** Reserve the shared top-left 44px Home/Leave slot in the top pattern. */
@@ -40,7 +43,19 @@ const DailyFrame: React.FC<{
    *  pinned under the top rail so short screens do not float mid-page. */
   align?: "center" | "top";
   children?: React.ReactNode;
-}> = ({ gap = 24, pad = 24, padX, railGap = 24, fill = false, tone = "surface", wide = false, topControl = false, scroll = false, noRails = false, contentMaxWidth = DAILY_CONTENT_MAX_W, align = "center", children }) => (
+}> = ({ gap = 24, pad = 24, padX, railGap = 24, fill = false, tone = "surface", wide = false, topControl = false, scroll = false, noRails: noRailsProp = false, contentMaxWidth = DAILY_CONTENT_MAX_W, align = "center", background, children }) => {
+  // The pattern strips are sunset everywhere (PATTERN_RAILS_ENABLED, 13 Dec 2026).
+  const noRails = noRailsProp || !PATTERN_RAILS_ENABLED;
+  const pageFill = background ?? (tone === "panel" ? COLORS.panel : COLORS.surface);
+  // The page colour also goes on <body>, so the app's route fade (which fades
+  // the page out to whatever is behind it) never flashes cream between two
+  // khaki pages (Felix, 13 Dec 2026: smooth entries and exits).
+  React.useLayoutEffect(() => {
+    if (typeof document === "undefined") return;
+    document.body.style.backgroundColor = pageFill;
+    return () => { document.body.style.backgroundColor = ""; };
+  }, [pageFill]);
+  return (
   <div
     className={SPOOK_AT_LOAD ? "ww-spook-frame" : undefined}
     style={{
@@ -48,7 +63,7 @@ const DailyFrame: React.FC<{
       minHeight: "var(--ww-vh)",
       height: scroll ? "auto" : "var(--ww-vh)",
       boxSizing: "border-box",
-      background: tone === "panel" ? COLORS.panel : COLORS.surface,
+      background: pageFill,
       display: "flex",
       flexDirection: "column",
       justifyContent: align === "top" ? "flex-start" : "space-between",
@@ -92,6 +107,7 @@ const DailyFrame: React.FC<{
       <DailyShapeRule style={align === "top" ? { marginTop: "auto" } : undefined} />
     )}
   </div>
-);
+  );
+};
 
 export default DailyFrame;

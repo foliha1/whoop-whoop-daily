@@ -1,3 +1,4 @@
+import { PATTERN_RAILS_ENABLED } from "@/lib/patternRails";
 import React, { useEffect, useRef, useState } from "react";
 import { getLocalDateString } from "@/lib/daily";
 import { MOTION } from "@/lib/tokens";
@@ -46,7 +47,10 @@ const dayCellOffset = (now = new Date()) => {
  *
  * The tile is theme-agnostic: shape colours are frozen brand literals.
  */
-const DailyShapeRule: React.FC<{ style?: React.CSSProperties; clearStart?: number }> = ({ style, clearStart = 0 }) => {
+const DailyShapeRule: React.FC<{ style?: React.CSSProperties; clearStart?: number }> = (props) =>
+  PATTERN_RAILS_ENABLED ? <ShapeRuleStrip {...props} /> : null;
+
+const ShapeRuleStrip: React.FC<{ style?: React.CSSProperties; clearStart?: number }> = ({ style, clearStart = 0 }) => {
   const hostRef = useRef<HTMLDivElement>(null);
   const umbrella = useUmbrella();
   const { theme } = useThemeMode();

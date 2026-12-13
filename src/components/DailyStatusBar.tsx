@@ -64,7 +64,10 @@ const DailyStatusBar: React.FC<{
   peek?: React.ReactNode;
   titleTestId?: string;
   testId?: string;
-}> = ({ control, caption, title, fitTitle = true, misses, peek, titleTestId, testId }) => (
+  /** Ink strip joined to the top of the bar (the Daily Archive cap, Felix 13 Dec 2026). */
+  cap?: React.ReactNode;
+}> = ({ control, caption, title, fitTitle = true, misses, peek, titleTestId, testId, cap }) => {
+  const bar = (
   <div
     data-testid={testId}
     style={{
@@ -76,7 +79,7 @@ const DailyStatusBar: React.FC<{
       boxSizing: "border-box",
       padding: `${STATUS_BAR_PAD_Y}px ${STATUS_BAR_PAD_X}px`,
       background: COLORS.surface,
-      borderRadius: RADIUS.md,
+      borderRadius: cap ? `0 0 ${RADIUS.md}px ${RADIUS.md}px` : RADIUS.md,
     }}
   >
     <Slot>{control}</Slot>
@@ -121,6 +124,14 @@ const DailyStatusBar: React.FC<{
     </div>
     <Slot>{peek}</Slot>
   </div>
-);
+  );
+  if (!cap) return bar;
+  return (
+    <div style={{ width: "100%", display: "flex", flexDirection: "column" }}>
+      {cap}
+      {bar}
+    </div>
+  );
+};
 
 export default DailyStatusBar;

@@ -194,6 +194,16 @@ All colors MUST be HSL.
     --ww-red-text: #D72229;
   }
 
+  /* ── Daily Archive calendar (13 Dec 2026, Felix's mock) ──
+     The archive keeps the normal Daily background (the blue page was dropped).
+     Replayed-only days fill with FELIX light blue. */
+  html {
+    --ww-cal-replayed: #BDECFF;
+  }
+  html[data-theme="night"] {
+    --ww-cal-replayed: #1F4152;
+  }
+
   /* ── Spook Spook palette shift ──
      Stamped once at page load (initSkin sets data-skin on <html>), so the
      palette never changes under a player mid-game. The token-level hexes
@@ -1654,7 +1664,7 @@ button:not(.ww-no-press):not(:disabled):not([aria-disabled="true"]):active,
 
 /* Narrow screens: the content column reaches the fixed top-left control. */
 .ww-top-control-clear { display: block; flex: 0 0 auto; width: 100%; height: var(--ww-top-clear, 0px); }
-@media (min-width: 560px) { .ww-top-control-clear { height: 0; } }
+/* Large screens keep the band too: the Home control lines up with the column above the content (13 Dec 2026). */
 
 /* ── New badge unlock moment (BadgeUnlockMoment) ─────────────────────────────
    The badge itself moves on springs in JS (toss, coin spin, squash, shake).
@@ -1730,3 +1740,40 @@ button:not(.ww-no-press):not(:disabled):not([aria-disabled="true"]):active,
 .ww-badge-landed { animation: ww-badge-landed 520ms cubic-bezier(.3,1.5,.5,1) both; animation-delay: var(--ww-land-delay, 0ms); }
 @keyframes ww-badge-landed { from { opacity: 0; transform: scale(1.9) rotate(-14deg); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .ww-badge-landed { animation: none; } }
+
+/* ── Daily Archive + new nav motion (Felix, 13 Dec 2026) ──
+   Built on the shared UI beat (--ww-ui-ease, 250ms enter / 150ms exit). */
+@keyframes ww-cal-slide {
+  from { opacity: 0; transform: translateX(var(--ww-cal-dx, 0px)); }
+  to { opacity: 1; transform: none; }
+}
+/* Month change: the day grid glides in from the side you moved toward. */
+.ww-cal-month { animation: ww-cal-slide 260ms var(--ww-ui-ease, cubic-bezier(0.23, 1, 0.32, 1)) both; }
+/* A day being picked: the orange fill pops in. */
+@keyframes ww-cal-pop {
+  0% { transform: scale(0.86); }
+  60% { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+.ww-cal-pop { animation: ww-cal-pop 240ms var(--ww-ui-ease, cubic-bezier(0.23, 1, 0.32, 1)) both; }
+/* Sign-in art: pieces toss in, with a little overshoot. */
+@keyframes ww-art-toss {
+  0% { opacity: 0; transform: translateY(18px) rotate(var(--ww-art-r0, -8deg)) scale(0.7); }
+  70% { opacity: 1; transform: translateY(-3px) rotate(var(--ww-art-r1, 0deg)) scale(1.04); }
+  100% { opacity: 1; transform: translateY(0) rotate(var(--ww-art-r1, 0deg)) scale(1); }
+}
+.ww-art-toss { opacity: 0; animation: ww-art-toss 520ms var(--ww-ui-ease, cubic-bezier(0.23, 1, 0.32, 1)) var(--ww-art-delay, 0ms) both; }
+/* Tab bar: rises in once per visit; the selected pill then glides between tabs. */
+@keyframes ww-tabbar-in {
+  from { opacity: 0; transform: translate(-50%, 24px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+.ww-tabbar-in { animation: ww-tabbar-in 320ms var(--ww-ui-ease, cubic-bezier(0.23, 1, 0.32, 1)) 160ms both; }
+.ww-tab-pill { transition: left 280ms var(--ww-ui-ease, cubic-bezier(0.23, 1, 0.32, 1)); }
+.ww-tab-cell, .ww-tab-cell svg * { transition: color 200ms ease-out, fill 200ms ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ww-cal-month, .ww-cal-pop, .ww-art-toss { animation-name: ww-ui-revisit; transform: none; animation-delay: 0ms; }
+  .ww-tabbar-in { animation: ww-ui-revisit 200ms ease-out both; }
+  .ww-tab-pill { transition: none; }
+}

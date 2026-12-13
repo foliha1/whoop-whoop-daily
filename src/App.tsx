@@ -1,3 +1,6 @@
+import { useAccountGate } from "@/hooks/useAccountGate";
+import { MainTabBarHost } from "@/components/MainTabBar";
+import { archiveNumberFromPath } from "./lib/dailyArchive";
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { afterFirstContent } from "@/lib/deferredWork";
@@ -69,6 +72,7 @@ const PreorderPage = lazyPage(loadPreorderPage);
 const AdminPage = lazyPage(() => import("./pages/AdminPage.tsx"));
 const GroupsPage = lazyPage(() => import("./pages/GroupsPage.tsx"));
 const YouPage = lazyPage(() => import("./pages/YouPage.tsx"));
+const DailyArchivePage = lazyPage(() => import("./pages/DailyArchivePage.tsx"));
 const PrivacyPage = lazyPage(() => import("./pages/PrivacyPage.tsx"));
 const TermsPage = lazyPage(() => import("./pages/TermsPage.tsx"));
 const loadFaqPage = () => import("./pages/FaqPage.tsx");
@@ -96,6 +100,18 @@ const ROUTE_PRELOAD_MAX_MS = 900;
 const NotFound = lazyPage(() => import("./pages/NotFound.tsx"));
 
 
+
+/** /daily/archive/N: a past Daily, remounted per puzzle; anything else goes to the calendar. */
+const ArchiveGame: React.FC = () => {
+  const { n } = useParams();
+  const num = Number(n);
+  // A free account is needed (Felix, 13 Dec 2026): signed out → the archive's sign-in screen.
+  const { ready, signedIn } = useAccountGate();
+  if (archiveNumberFromPath(`/daily/archive/${n ?? ""}`) === null) return <Navigate to="/daily/archive" replace />;
+  if (!ready) return <CardFlipLoader label={tr("Loading")} layout="page" />;
+  if (!signedIn) return <Navigate to={`/daily/archive${window.location.search}`} replace />;
+  return <DailyPage key={`archive-${num}`} />;
+};
 
 /** Legacy /play and /play/:roomCode → /classic?r=CODE, code preserved. */
 const ClassicRedirect: React.FC = () => {
@@ -177,7 +193,7 @@ const AnimatedRoutes: React.FC = () => {
   const [stage, setStage] = useState<"fadeIn" | "fadeOut">("fadeIn");
 
   const path = displayLocation.pathname;
-  const entryMusic = umbrella && path !== "/" && path !== "/daily" && path !== "/today" && path !== "/you" && !path.startsWith("/classic") && !path.startsWith("/play");
+  const entryMusic = umbrella && path !== "/" && path !== "/daily" && path !== "/today" && path !== "/you" && !path.startsWith("/daily/archive/") && !path.startsWith("/classic") && !path.startsWith("/play");
 
   useEffect(() => {
     if (location.key === displayLocation.key) return;
@@ -232,6 +248,9 @@ const AnimatedRoutes: React.FC = () => {
         <Routes location={displayLocation}>
           <Route path="/" element={umbrella ? <MultiplayerPage home /> : <DailyPage />} />
           <Route path="/daily" element={umbrella ? <DailyPage /> : <Navigate to={`/${location.search}`} replace />} />
+          {/* Daily Archive: past puzzles replayed for fun, never scored. */}
+          <Route path="/daily/archive" element={umbrella ? <DailyArchivePage /> : <Navigate to="/" replace />} />
+          <Route path="/daily/archive/:n" element={umbrella ? <ArchiveGame /> : <Navigate to="/" replace />} />
           <Route path="/today" element={umbrella ? <Navigate to={`/daily${location.search}`} replace /> : <DailyPage />} />
           {/* Groups remains available for testing under ?debug=1 only. */}
           <Route path="/groups" element={<DebugOnlyRoute><Suspense fallback={<CardFlipLoader label="Loading Groups" layout="page" />}><GroupsPage /></Suspense></DebugOnlyRoute>} />
@@ -260,6 +279,7 @@ const AnimatedRoutes: React.FC = () => {
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
+          <MainTabBarHost />
         {entryMusic ? <EntryRouteMusic key={path} /> : null}
       </Suspense>
       </RouteErrorBoundary>

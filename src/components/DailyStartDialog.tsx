@@ -54,7 +54,11 @@ const DailyStartDialog: React.FC<{
   areaHeight?: number;
   onStart: (level: StudyLevel) => void;
   onHowTo?: () => void;
-}> = ({ puzzleNumber, mobile = false, busy = false, areaHeight, onStart, onHowTo }) => {
+  /** Archive replay: the puzzle's own day. Shows the Archive chip, and the
+   *  bonus line gives way to "not scored". */
+  archiveDate?: string;
+}> = ({ puzzleNumber, mobile = false, busy = false, areaHeight, onStart, onHowTo, archiveDate }) => {
+  const archive = archiveDate !== undefined;
   const startedRef = React.useRef(false);
   const startRef = React.useRef<HTMLButtonElement>(null);
   // Focus Start without scrolling the card, so a short screen still opens
@@ -122,13 +126,34 @@ const DailyStartDialog: React.FC<{
       >
         {STUDY_LEVELS_ENABLED ? (
           <>
-            <div style={{ display: "flex", flexDirection: "column", gap: compact ? SPACE[2] : SPACE[4] }}>
+            <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: compact ? SPACE[2] : SPACE[4] }}>
+              {archive ? (
+                // The Archive chip already sits in the status bar above.
+                <p data-testid="archive-start-label" style={{ ...textStyle("label", mobile), color: COLORS.inkMuted, margin: 0 }}>
+                  {archiveDate}
+                </p>
+              ) : null}
               <h1 id="daily-start-title" style={{ ...textStyle(compact ? "title" : "hero", mobile), color: COLORS.ink, margin: 0 }}>
                 {DAILY_LEVEL_QUESTION}
               </h1>
+              {/* Archive: the note is a pill under the question, apart from How to Play (Felix, 13 Dec 2026). */}
+              {archive ? (
+                <p
+                  id="daily-start-body"
+                  data-testid="archive-start-note"
+                  style={{
+                    ...textStyle("captionItalic", mobile), color: COLORS.inkMuted, margin: 0, marginTop: SPACE[2],
+                    background: COLORS.panel, borderRadius: RADIUS.sm, padding: `${SPACE[2]}px ${SPACE[4]}px`,
+                  }}
+                >
+                  {tr("Archive games do not change your streak or score.")}
+                </p>
+              ) : null}
+              {archive ? null : (
               <p id="daily-start-body" style={{ ...textStyle("caption", mobile), color: COLORS.inkMuted, margin: 0 }}>
                 {tr("Intense = Bonus +{n} per round solved", { n: BONUS_PER_ROUND })}
               </p>
+              )}
             </div>
             <div
               role="radiogroup"
@@ -151,7 +176,7 @@ const DailyStartDialog: React.FC<{
                   label={
                     <span style={{ display: "inline-flex", alignItems: "center", gap: SPACE[4] }}>
                       {tr(opt.name)}
-                      {opt.key === BONUS_LEVEL ? (
+                      {opt.key === BONUS_LEVEL && !archive ? (
                         // Same size as Solo's score chips (TogetherChips ChipCell):
                         // 22px tall, 4px radius, filled black (cream at night), set in Geist.
                         <span

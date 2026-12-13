@@ -96,6 +96,11 @@ export interface DailyContext {
    * played or persisted. Always false under ?debug=1: debug bypasses the gate.
    */
   preLaunch: boolean;
+  /**
+   * True on /daily/archive/N: a past puzzle replayed for fun. Nothing is
+   * saved or sent (see src/lib/dailyArchive.ts).
+   */
+  archive: boolean;
 }
 
 
@@ -111,7 +116,8 @@ function shiftLocalDays(date: Date, days: number): Date {
  */
 export function resolveDailyContext(
   search?: string,
-  now: Date = new Date()
+  now: Date = new Date(),
+  pathname: string = typeof window === "undefined" ? "" : window.location.pathname
 ): DailyContext {
   const raw =
     search ?? (typeof window === "undefined" ? "" : window.location.search);
@@ -130,7 +136,26 @@ export function resolveDailyContext(
     dateKey: getLocalDateString(now),
     // Debug bypasses the gate entirely so launch day can be tested early.
     preLaunch: !debug && isPreLaunch(now),
+    archive: false,
   };
+
+  // Archive: a past puzzle (1 .. yesterday) by its number in the path.
+  const archiveMatch = /^\/daily\/archive\/(\d{1,5})\/?$/.exec(pathname);
+  if (archiveMatch) {
+    const n = Number(archiveMatch[1]);
+    const today = getDailyNumber(now);
+    if (n >= 1 && n < today) {
+      const day = shiftLocalDays(now, n - today);
+      return {
+        ...base,
+        archive: true,
+        preLaunch: false,
+        seed: getDailySeed(day),
+        puzzleNumber: getDailyNumber(day),
+        dateKey: getLocalDateString(day),
+      };
+    }
+  }
 
   if (!debug) return base;
 
@@ -196,6 +221,8 @@ export interface DailyResult {
    * Missing on older records, which are treated as the browser's own.
    */
   owner?: DailyResultOwner;
+  /** An archive replay (never stored on the server). Marks the share image. */
+  archive?: boolean;
 }
 
 export type DailyResultOwner = "anon" | "account" | `user:${string}`;
@@ -317,7 +344,9 @@ export function formatDailyShare(
   /** Percent of today's players beaten. Omitted/null keeps the segment out. */
   percentile?: number | null,
   /** Names of badges today's game earned: one 🏅 line under the score. */
-  badgeNames: string[] = []
+  badgeNames: string[] = [],
+  /** An archive replay: marked in the title so it never passes for a real score. */
+  archive = false
 ): string {
   const rounds = (result.roundEvents ?? []).map((events, i) => {
     const peek = result.peekUsed && result.peekRound === i + 1 ? "👀" : "";
@@ -327,6 +356,8 @@ export function formatDailyShare(
 
   const solved = result.roundsSolved ?? 0;
   const misses = result.totalMisses ?? 0;
+  // An archive replay has no streak or rank of its own.
+  if (archive) { streak = null; percentile = null; }
   const streakTag =
     typeof streak === "number" && streak >= SHARE_STREAK_MIN
       ? ` · ${tr("{n} day streak", { n: streak })}`
@@ -351,7 +382,9 @@ export function formatDailyShare(
     : [];
 
   return [
-    `Whoop! Whoop! #${result.puzzleNumber}`,
+    archive
+      ? `Whoop! Whoop! #${result.puzzleNumber} (${tr("Archive")})`
+      : `Whoop! Whoop! #${result.puzzleNumber}`,
     rounds.join(" · "),
     line3,
     ...badgeLine,
