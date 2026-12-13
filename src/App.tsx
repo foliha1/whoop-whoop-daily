@@ -5,7 +5,7 @@ import { archiveNumberFromPath } from "./lib/dailyArchive";
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { afterFirstContent } from "@/lib/deferredWork";
-import { Helmet } from "react-helmet-async";
+import { Helmet, HelmetProvider } from "react-helmet-async";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -296,6 +296,8 @@ const AnimatedRoutes: React.FC = () => {
 
 
 const App = () => (
+  // Keep the provider and root Helmet on the same module version after HMR.
+  <HelmetProvider>
     <ThemeProvider>
       <TooltipProvider>
         <Toaster />
@@ -309,6 +311,7 @@ const App = () => (
         </BrowserRouter>
       </TooltipProvider>
     </ThemeProvider>
+  </HelmetProvider>
 );
 
 export default App;

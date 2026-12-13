@@ -26,7 +26,7 @@ const authCode = (data: { token: string | null; new_token: string | null }): str
   data.token ?? data.new_token ?? ''
 
 // Template mapping for preview mode
-const EMAIL_TEMPLATES: Record<string, React.ComponentType<never>> = {
+const EMAIL_TEMPLATES: Record<string, React.ComponentType<{ token?: string }>> = {
   signup: SignupEmail,
   invite: InviteEmail,
   magiclink: MagicLinkEmail,
@@ -42,7 +42,7 @@ const EMAIL_TEMPLATES: Record<string, React.ComponentType<never>> = {
 // even if the project's domain has changed since the template was scaffolded.
 const SAMPLE_PROJECT_URL = "https://whoop-whoop.lovable.app"
 const SAMPLE_EMAIL = "user@example.test"
-const SAMPLE_DATA: Record<string, object> = {
+const SAMPLE_DATA: Record<string, { token?: string; [key: string]: string }> = {
   signup: {
     token: '123456',
     siteName: SITE_NAME,
