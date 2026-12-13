@@ -128,7 +128,7 @@ describe("Part 3 Home control", () => {
     expect(document.querySelector('[data-clear-start="true"]')).toBeTruthy();
     expect(src("src/components/DailyFrame.tsx")).toContain("12 + 44 + SPACE[4] - pad");
     expect(src("src/components/LegalPage.tsx")).toContain("topControl={umbrella}");
-    expect(src("src/pages/YouPage.tsx")).toContain("topControl={umbrella}");
+    expect(src("src/pages/YouPage.tsx")).toContain("topControl={umbrella && !newNav}");
   });
 });
 

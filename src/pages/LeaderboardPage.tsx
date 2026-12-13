@@ -1,5 +1,5 @@
 // ============================================================================
-// Leaderboards: Today (this Daily puzzle) and This week (Whoop Points).
+// Leaderboards: Today (this Daily puzzle), This week and All Time (Whoop Points).
 // Ranking, trust rules and names all come from SQL (src/lib/leaderboards.ts);
 // this page only presents them. Rows reuse the group board look: panel tile,
 // heavy border, your own row in brand blue, pinned at the bottom when you are
@@ -27,18 +27,21 @@ import {
   boardName,
   fetchDailyBoard,
   fetchWeeklyBoard,
+  fetchAllTimeBoard,
   levelMood,
   levelName,
   publishBoardName,
   weekLabel,
   type DailyBoardRow,
   type WeeklyBoardRow,
+  type AllTimeBoardRow,
 } from "@/lib/leaderboards";
+import TabPageTitle from "@/components/TabPageTitle";
 import MainTabBar, { MAIN_TAB_BAR_SPACE, homeNavPreview } from "@/components/MainTabBar";
 import { tr } from "@/lib/i18n";
 import { BORDER, BUTTON_PALETTE, COLORS, RADIUS, SPACE, buttonStyle, textStyle } from "@/lib/tokens";
 
-type Tab = "today" | "week";
+type Tab = "today" | "week" | "all";
 
 const metaLabel = (mobile: boolean): React.CSSProperties => ({
   ...textStyle("caption", mobile),
@@ -126,7 +129,9 @@ const LeaderboardPage: React.FC = () => {
   const [tab, setTab] = React.useState<Tab>("today");
   const [today, setToday] = React.useState<DailyBoardRow[] | null>(null);
   const [week, setWeek] = React.useState<WeeklyBoardRow[] | null>(null);
-  const [failed, setFailed] = React.useState(false);
+  const [all, setAll] = React.useState<AllTimeBoardRow[] | null>(null);
+  const [failedTabs, setFailedTabs] = React.useState<Set<Tab>>(() => new Set());
+  const markFailed = (t: Tab) => setFailedTabs((prev) => new Set(prev).add(t));
   const puzzleNumber = getDailyNumber();
   // New nav preview (Felix, 13 Dec 2026): the Leaderboard is a tab of the bottom bar.
   const [newNav] = React.useState(() => umbrella && homeNavPreview() === "b");
@@ -138,15 +143,19 @@ const LeaderboardPage: React.FC = () => {
     void ready.then(() => {
       void fetchDailyBoard(puzzleNumber)
         .then((rows) => live && setToday(rows))
-        .catch(() => { if (live) { setToday([]); setFailed(true); } });
+        .catch(() => { if (live) { setToday([]); markFailed("today"); } });
       void fetchWeeklyBoard(puzzleNumber)
         .then((rows) => live && setWeek(rows))
-        .catch(() => { if (live) { setWeek([]); setFailed(true); } });
+        .catch(() => { if (live) { setWeek([]); markFailed("week"); } });
+      void fetchAllTimeBoard(puzzleNumber)
+        .then((rows) => live && setAll(rows))
+        .catch(() => { if (live) { setAll([]); markFailed("all"); } });
     });
     return () => { live = false; };
   }, [puzzleNumber]);
 
-  const rows = tab === "today" ? today : week;
+  const rows = tab === "today" ? today : tab === "week" ? week : all;
+  const failed = failedTabs.has(tab);
   const myRow = rows?.find((r) => r.is_me) ?? null;
   // The server sends the top 20, plus your own row after them when you are further down.
   const topRows = (rows ?? []).slice(0, BOARD_SIZE);
@@ -171,7 +180,9 @@ const LeaderboardPage: React.FC = () => {
   // No player count (Felix, 13 Dec 2026).
   const subtitle = tab === "today"
     ? `${tr("Daily #{number}", { number: puzzleNumber })}`
-    : `${week && week[0] ? weekLabel(week[0].week_start) : tr("This Week")}`;
+    : tab === "week"
+      ? `${week && week[0] ? weekLabel(week[0].week_start) : tr("This Week")}`
+      : tr("Every Daily so far");
 
   const renderDaily = (r: DailyBoardRow, i: number, isPinned = false) => (
     <BoardRow
@@ -193,14 +204,16 @@ const LeaderboardPage: React.FC = () => {
     />
   );
 
-  const renderWeek = (r: WeeklyBoardRow, i: number, isPinned = false) => (
+  const renderWeek = (r: WeeklyBoardRow | AllTimeBoardRow, i: number, isPinned = false) => (
     <BoardRow
       key={r.row_key}
-      testId="board-week-row"
+      testId={tab === "all" ? "board-all-row" : "board-week-row"}
       index={i}
       position={r.rank_position}
       name={r.is_me && !r.display_name ? tr("You") : boardName(r)}
-      middle={<span style={metaLabel(mobile)}>{tr("{count}/7 days", { count: r.days_played })}</span>}
+      middle={<span style={metaLabel(mobile)}>{tab === "all"
+        ? (r.days_played === 1 ? tr("1 day") : tr("{count} days", { count: r.days_played }))
+        : tr("{count}/7 days", { count: r.days_played })}</span>}
       right={<>{tr("{points} pts", { points: formatPoints(r.points) })}</>}
       me={r.is_me}
       pinned={isPinned}
@@ -209,10 +222,11 @@ const LeaderboardPage: React.FC = () => {
   );
 
   return (
-    <DailyFrame gap={SPACE[6]} wide topControl={umbrella} align={umbrella ? "top" : "center"}>
+    <DailyFrame gap={SPACE[6]} wide topControl={umbrella && !newNav} align={umbrella ? "top" : "center"}>
       {umbrella && !newNav ? <HomeControl /> : null}
       <Helmet><meta name="robots" content="noindex, nofollow" /></Helmet>
       <div style={{ width: "100%", minWidth: 0, display: "flex", flexDirection: "column", gap: SPACE[8] }}>
+        {newNav ? <TabPageTitle mobile={mobile}>{tr("Leaderboard")}</TabPageTitle> : (
         <div style={{ display: "grid", gridTemplateColumns: "1fr auto 1fr", alignItems: "center", gap: SPACE[4] }}>
           <MotionReveal index={0} style={{ justifySelf: "start" }}>
             {backToResults ? (
@@ -226,11 +240,13 @@ const LeaderboardPage: React.FC = () => {
           </MotionReveal>
           <span aria-hidden="true" />
         </div>
+        )}
 
         <MotionReveal index={2}>
           <div role="tablist" aria-label={tr("Leaderboard")} style={{ display: "flex", gap: SPACE[3], padding: SPACE[2], background: COLORS.panel, border: BORDER.heavy, borderRadius: RADIUS.md }}>
             {tabButton("today", tr("Today"))}
             {tabButton("week", tr("This Week"))}
+            {tabButton("all", tr("All Time"))}
           </div>
         </MotionReveal>
 
@@ -246,7 +262,7 @@ const LeaderboardPage: React.FC = () => {
           </p>
         ) : rows.length === 0 ? (
           <p data-testid="board-empty" style={{ ...textStyle("body", mobile), color: COLORS.inkMuted, textAlign: "center", margin: 0 }}>
-            {tab === "today" ? tr("Nobody's on today's board yet. Be the first.") : tr("Nobody's on this week's board yet.")}
+            {tab === "today" ? tr("Nobody's on today's board yet. Be the first.") : tab === "week" ? tr("Nobody's on this week's board yet.") : tr("Nobody's on the All Time board yet.")}
           </p>
         ) : (
           <div data-testid={`board-${tab}`} style={{ display: "flex", flexDirection: "column", gap: SPACE[3] }}>
@@ -262,7 +278,7 @@ const LeaderboardPage: React.FC = () => {
 
         {rows !== null && myRow === null && !failed && (
           <p data-testid="board-not-on" style={{ ...textStyle("caption", mobile), color: COLORS.inkMuted, textAlign: "center", margin: 0 }}>
-            {tab === "today" ? tr("Play today's Daily to join the board.") : tr("Play a Daily this week to join the board.")}
+            {tab === "today" ? tr("Play today's Daily to join the board.") : tab === "week" ? tr("Play a Daily this week to join the board.") : tr("Play a Daily to join the board.")}
           </p>
         )}
         {noName && (
@@ -276,7 +292,9 @@ const LeaderboardPage: React.FC = () => {
         <p style={{ ...textStyle("caption", mobile), color: COLORS.inkMuted, textAlign: "center", margin: 0 }}>
           {tab === "today"
             ? tr("Most rounds, then fewest misses, then no Peek. Ties go to the harder level, then the faster run.")
-            : tr("Whoop Points earned from Monday to Sunday. Resets every Monday.")}
+            : tab === "week"
+              ? tr("Whoop Points earned from Monday to Sunday. Resets every Monday.")
+              : tr("All the Whoop Points earned on the Daily, ever.")}
         </p>
       </div>
       {newNav ? null : <DailyLegalFooter />}

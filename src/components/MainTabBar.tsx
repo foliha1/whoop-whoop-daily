@@ -92,18 +92,19 @@ const TAB_GAP = SPACE[2];
 const pillLeft = (i: number) => `calc(${TAB_PAD}px + ${i} * ((100% - ${TAB_PAD * 2}px - ${TAB_GAP * 3}px) / 4 + ${TAB_GAP}px))`;
 
 /** Fade band: 48px of gradient, then solid down to the screen edge behind the bar (12 + 92 bar). */
-// Soft, eased fade that ends at the bar's top edge (Felix, 13 Dec 2026: "soft
-// and graduated from the top of the bar"); solid only behind the bar itself.
-const TAB_BAR_FADE_SOLID = 96;
-const TAB_BAR_FADE_H = TAB_BAR_FADE_SOLID + 12 + 92;
-/** Gradient stops along a smoothstep curve, so neither end of the fade has a visible edge. */
+// One eased fade from the bottom edge of the window up past the bar's top
+// (Felix, 13 Dec 2026: "start the fade from the bottom of the window"). No
+// solid block: full page colour only at the very bottom edge.
+const TAB_BAR_FADE_ABOVE = 96;
+const TAB_BAR_FADE_H = TAB_BAR_FADE_ABOVE + 12 + 92;
+/** Stops along a smoothstep curve (top = clear, bottom = page colour), so no edge shows. */
 const fadeStops = (color: string) => {
-  const steps = 10;
+  const steps = 12;
   const stops: string[] = [];
   for (let i = 0; i <= steps; i++) {
     const t = i / steps;
     const a = t * t * (3 - 2 * t);
-    stops.push(`color-mix(in srgb, ${color} ${Math.round(a * 100)}%, transparent) ${Math.round(t * TAB_BAR_FADE_SOLID)}px`);
+    stops.push(`color-mix(in srgb, ${color} ${Math.round(a * 100)}%, transparent) ${Math.round(t * 100)}%`);
   }
   return stops.join(", ");
 };
@@ -211,7 +212,7 @@ export const MainTabBarHost: React.FC = () => {
         position: "fixed", zIndex: 49, left: 0, right: 0, bottom: 0,
         height: `calc(env(safe-area-inset-bottom) + ${TAB_BAR_FADE_H}px)`,
         pointerEvents: "none",
-        background: `linear-gradient(to bottom, ${fadeStops(pageColor)}, ${pageColor} 100%)`,
+        background: `linear-gradient(to bottom, ${fadeStops(pageColor)})`,
       }}
     />
   );

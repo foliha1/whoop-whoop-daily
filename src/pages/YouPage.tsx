@@ -33,6 +33,7 @@ import PlayStatsBlock from "@/components/PlayStatsBlock";
 import { PLAY_MODES, PLAY_MODE_BUTTON } from "@/lib/playModeTheme";
 import { tr, trn } from "@/lib/i18n";
 import SignInPrompt from "@/components/SignInPrompt";
+import TabPageTitle from "@/components/TabPageTitle";
 import MainTabBar, { MAIN_TAB_BAR_SPACE, homeNavPreview } from "@/components/MainTabBar";
 import { useAccountGate } from "@/hooks/useAccountGate";
 
@@ -162,10 +163,11 @@ const YouPage: React.FC = () => {
   }
 
   return (
-    <DailyFrame gap={SPACE[6]} wide topControl={umbrella} align={umbrella ? "top" : "center"}>
+    <DailyFrame gap={SPACE[6]} wide topControl={umbrella && !newNav} align={umbrella ? "top" : "center"}>
       {umbrella && !newNav ? <HomeControl /> : null}
       <Helmet><meta name="robots" content="noindex, nofollow" /></Helmet>
       <div style={{ width: "100%", minWidth: 0, display: "flex", flexDirection: "column", alignItems: "stretch", gap: SPACE[20] }}>
+        {newNav ? <TabPageTitle mobile={mobile}>{tr("You")}</TabPageTitle> : (
         <div style={{ display: "grid", gridTemplateColumns: "1fr auto 1fr", alignItems: "center", gap: SPACE[4] }}>
           <MotionReveal index={0} style={{ justifySelf: "start" }}>
             {umbrella ? <span aria-hidden="true" /> : (
@@ -175,10 +177,11 @@ const YouPage: React.FC = () => {
             )}
           </MotionReveal>
           <MotionReveal index={1}>
-            <h1 style={{ ...textStyle("title", mobile), color: COLORS.ink, textAlign: "center", margin: 0 }}>{newNav ? tr("You") : tr("Your Stats")}</h1>
+            <h1 style={{ ...textStyle("title", mobile), color: COLORS.ink, textAlign: "center", margin: 0 }}>{tr("Your Stats")}</h1>
           </MotionReveal>
           <span aria-hidden="true" />
         </div>
+        )}
 
         {umbrella && <MotionReveal index={2} style={section}><DisplayNameEditor mobile={mobile} /></MotionReveal>}
         <Tabs value={umbrella ? activeTab : "daily"} onValueChange={setActiveTab} style={{ width: "100%", minWidth: 0 }}>
