@@ -97,9 +97,10 @@ describe("All Time board", () => {
     expect(rpc).toHaveBeenCalledWith("get_alltime_board", expect.objectContaining({ p_puzzle_number: expect.any(Number) }));
   });
 
-  it("uses the same trust rules as the other boards and returns no ids", () => {
-    const sql = readFileSync(resolve(process.cwd(), "drizzle/migrations/0064_leaderboard_all_time.sql"), "utf8");
-    expect(sql).toContain("public.board_rows(1,");
+  it("counts every Daily like the You page and returns no ids", () => {
+    const sql = readFileSync(resolve(process.cwd(), "drizzle/migrations/0066_alltime_board_counts_every_daily.sql"), "utf8");
+    expect(sql).toContain("public.whoop_points_all(NULL)");
+    expect(sql).toContain("public.board_hidden");
     const ret = sql.slice(sql.indexOf("RETURNS TABLE"), sql.indexOf("LANGUAGE"));
     expect(ret).not.toMatch(/visitor_id|user_id/);
   });
