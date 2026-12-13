@@ -37,19 +37,17 @@ import MainTabBar, { MAIN_TAB_BAR_SPACE, homeNavPreview } from "@/components/Mai
 import SettingsSheet from "@/components/SettingsSheet";
 import { useAccountGate } from "@/hooks/useAccountGate";
 
-/** Sign-in art for You: a fan of score tier badges. */
-const YouArt: React.FC = () => {
-  const tiers = TIER_LADDER.filter((row) => badgeArt(row.tier)).slice(-3);
-  return (
-    <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "center", gap: SPACE[2] }}>
-      {tiers.map((row, i) => (
-        <div key={row.tier} style={{ transform: `rotate(${(i - 1) * 10}deg) translateY(${i === 1 ? -12 : 0}px)` }}>
-          <CurrentTierBadge tier={row.tier} size={i === 1 ? 120 : 92} />
-        </div>
-      ))}
-    </div>
-  );
-};
+/** Sign-in art for You: a fan of badges, mostly non-tier (Felix, 13 Dec 2026): streak, a tier, a skill badge. */
+const YOU_ART_BADGES = ["streak-30", TIER_LADDER[TIER_LADDER.length - 1].tier, "perfect-day"] as const;
+const YouArt: React.FC = () => (
+  <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "center", gap: SPACE[2] }}>
+    {YOU_ART_BADGES.filter((key) => badgeArt(key)).map((key, i) => (
+      <div key={key} style={{ transform: `rotate(${(i - 1) * 10}deg) translateY(${i === 1 ? -12 : 0}px)` }}>
+        <CurrentTierBadge tier={key} size={i === 1 ? 120 : 92} />
+      </div>
+    ))}
+  </div>
+);
 
 const EARN_ROWS = [
   { label: "Played", value: "+1" },
@@ -132,13 +130,12 @@ const YouPage: React.FC = () => {
 
   if (promptFirst) {
     return (
-      <DailyFrame gap={SPACE[6]} topControl={!newNav} align="center" contentMaxWidth={420}>
+      <DailyFrame gap={SPACE[6]} topControl={!newNav} align="center" contentMaxWidth={420} tone="panel">
         {newNav ? null : <HomeControl />}
         <Helmet><meta name="robots" content="noindex, nofollow" /></Helmet>
         <MotionReveal index={0} style={{ width: "100%" }}>
           <SignInPrompt
             testId="you-signin"
-            title={tr("You")}
             art={<YouArt />}
             headline={tr("Keep track of your\nstats and badges!")}
             body={tr("Sign in with your email to keep your streak, score and badges on any device.")}

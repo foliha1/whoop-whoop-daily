@@ -1121,8 +1121,10 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
   const colGap = lerpCompress(t, 12, 36);
   const framePad = lerpCompress(t, 12, 24);
   const railGap = lerpCompress(t, 10, 24);
-  // Nav option B gives the bar room by trimming the logo, so the lobby keeps its full width.
-  const lockupMax = lerpCompress(t, 120, 251);
+  // New nav (?homenav=b): on shorter screens the logo trims by up to 25% (Felix, 13 Dec 2026):
+  // full size from 900px tall, 75% at 667px and below, so more of the lobby sits above the bar.
+  const logoTrim = umbrella && home && homeNav === "b" ? Math.min(1, Math.max(0.75, 0.75 + ((vh - 667) / (900 - 667)) * 0.25)) : 1;
+  const lockupMax = lerpCompress(t, 120, 251) * logoTrim;
   // Shared load gate: Friend via document.fonts.ready, plus the Classic lockup
   // stills and the pattern strip decoded — capped so a slow link costs a beat
   // of cream ground, not a blank screen.

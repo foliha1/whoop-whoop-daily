@@ -16,8 +16,8 @@ import { tr } from "@/lib/i18n";
 
 const SignInPrompt: React.FC<{
   testId: string;
-  /** Page title, top left (NYT style). */
-  title: string;
+  /** Optional small page title (Felix dropped it on You and the archive, 13 Dec 2026). */
+  title?: string;
   art: React.ReactNode;
   headline: string;
   body: string;
@@ -31,10 +31,10 @@ const SignInPrompt: React.FC<{
   const headlineSize = mobile ? 36 : 44;
   return (
     <section data-testid={testId} style={{ width: "100%", display: "flex", flexDirection: "column", alignItems: "center", gap: SPACE[12], textAlign: "center" }}>
-      <h1 style={{ ...textStyle("title", mobile), color: COLORS.ink, margin: 0 }}>{title}</h1>
+      {title ? <h1 style={{ ...textStyle("title", mobile), color: COLORS.ink, margin: 0 }}>{title}</h1> : null}
       <div aria-hidden="true" style={{ width: "100%", display: "flex", justifyContent: "center" }}>{art}</div>
       <div style={{ display: "flex", flexDirection: "column", gap: SPACE[6], alignItems: "center" }}>
-        <h2 style={{ ...textStyle("hero", mobile), fontSize: headlineSize, lineHeight: 1.05, color: COLORS.ink, margin: 0, maxWidth: 380, whiteSpace: "pre-line" }}>{headline}</h2>
+        <h2 aria-level={title ? 2 : 1} style={{ ...textStyle("hero", mobile), fontSize: headlineSize, lineHeight: 1.05, color: COLORS.ink, margin: 0, maxWidth: 380, whiteSpace: "pre-line" }}>{headline}</h2>
         <p style={{ ...textStyle("body", mobile), color: COLORS.inkMuted, margin: 0, maxWidth: 340 }}>{body}</p>
       </div>
       <div style={{ width: "100%", maxWidth: 320, display: "flex", flexDirection: "column", alignItems: "center", gap: SPACE[4] }}>

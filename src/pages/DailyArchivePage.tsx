@@ -107,7 +107,7 @@ const DailyArchivePage: React.FC = () => {
   // A free account is needed to play the archive (Felix, 13 Dec 2026).
   if (!signedIn) {
     return (
-      <DailyFrame gap={SPACE[6]} topControl align="center" contentMaxWidth={420}>
+      <DailyFrame gap={SPACE[6]} topControl align="center" contentMaxWidth={420} tone="panel">
         <HomeControl />
         <Helmet>
           <title>Daily Archive | Whoop! Whoop!</title>
@@ -116,7 +116,6 @@ const DailyArchivePage: React.FC = () => {
         <MotionReveal index={0} style={{ width: "100%" }}>
           <SignInPrompt
             testId="archive-signin"
-            title={tr("Daily Archive")}
             art={<ArchiveArt />}
             headline={tr("Play every Daily you missed.")}
             body={tr("Sign in with your email to open every past Daily, just for fun.")}
