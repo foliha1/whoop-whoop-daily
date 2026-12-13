@@ -132,7 +132,7 @@ const YouPage: React.FC = () => {
 
   if (promptFirst) {
     return (
-      <DailyFrame gap={SPACE[6]} topControl={!newNav} align="top" contentMaxWidth={420}>
+      <DailyFrame gap={SPACE[6]} topControl={!newNav} align="center" contentMaxWidth={420}>
         {newNav ? null : <HomeControl />}
         <Helmet><meta name="robots" content="noindex, nofollow" /></Helmet>
         <MotionReveal index={0} style={{ width: "100%" }}>
@@ -140,19 +140,22 @@ const YouPage: React.FC = () => {
             testId="you-signin"
             title={tr("You")}
             art={<YouArt />}
-            headline={tr("Ready to see your stats and badges?")}
-            body={tr("Create a free account to keep your streak, score and badges safe on any device.")}
+            headline={tr("Keep track of your stats and badges!")}
+            body={tr("Sign in with your email to keep your streak, score and badges on any device.")}
             mobile={mobile}
+            footer={
+              // Stats already saved in this browser stay one tap away without signing in.
+              <button
+                type="button"
+                data-testid="you-device-stats"
+                onClick={() => setDeviceStats(true)}
+                style={{ ...textStyle("caption", mobile), color: COLORS.ink, background: "transparent", border: "none", padding: SPACE[2], textDecoration: "underline", cursor: "pointer" }}
+              >
+                {tr("Not now, show my stats on this device")}
+              </button>
+            }
           />
         </MotionReveal>
-        <button
-          type="button"
-          data-testid="you-device-stats"
-          onClick={() => setDeviceStats(true)}
-          style={{ ...textStyle("caption", mobile), color: COLORS.inkMuted, background: "transparent", border: "none", padding: SPACE[2], textDecoration: "underline", cursor: "pointer" }}
-        >
-          {tr("See stats on this device")}
-        </button>
         {tabBar}
       </DailyFrame>
     );

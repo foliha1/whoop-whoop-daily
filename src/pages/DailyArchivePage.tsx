@@ -107,7 +107,7 @@ const DailyArchivePage: React.FC = () => {
   // A free account is needed to play the archive (Felix, 13 Dec 2026).
   if (!signedIn) {
     return (
-      <DailyFrame gap={SPACE[6]} topControl align="top" contentMaxWidth={420}>
+      <DailyFrame gap={SPACE[6]} topControl align="center" contentMaxWidth={420}>
         <HomeControl />
         <Helmet>
           <title>Daily Archive | Whoop! Whoop!</title>
@@ -119,7 +119,7 @@ const DailyArchivePage: React.FC = () => {
             title={tr("Daily Archive")}
             art={<ArchiveArt />}
             headline={tr("Play every Daily you missed.")}
-            body={tr("Create a free account to open the full archive of past Dailies, just for fun.")}
+            body={tr("Sign in with your email to open every past Daily, just for fun.")}
             mobile={mobile}
           />
         </MotionReveal>
@@ -129,21 +129,33 @@ const DailyArchivePage: React.FC = () => {
   return <ArchiveCalendar mobile={mobile} />;
 };
 
-/** Sign-in art: a few calendar days with mini scores, one selected. */
+/** Sign-in art: a busy month of play (Felix, 13 Dec 2026), one day selected. */
 const ArchiveArt: React.FC = () => {
-  const days: { day: number; fill: string; marks?: DayMarks }[] = [
-    { day: 8, fill: COLORS.panel, marks: { rounds: [["SOLVE"], ["MISS", "SOLVE"], ["SOLVE"]], peek: false, peekRound: null } },
-    { day: 9, fill: "var(--ww-cal-replayed)", marks: { rounds: [["MISS", "SOLVE"], ["SOLVE"], ["MISS", "MISS", "SOLVE"]], peek: true, peekRound: 3 } },
-    { day: 10, fill: RAW.orange },
-    { day: 11, fill: COLORS.panel, marks: { rounds: [["SOLVE"], ["SOLVE"], ["SOLVE"]], peek: false, peekRound: null } },
+  // Deterministic "random" month: most days played, a few skipped.
+  const S = "SOLVE" as const, M = "MISS" as const;
+  const patterns: ("MISS" | "SOLVE")[][][] = [
+    [[S], [M, S], [S]], [[S], [S], [S]], [[M, S], [S], [M, M, S]], [[S], [S], [M, S]], [[M, S], [M, S], [S]],
   ];
+  const skipped = new Set([5, 12, 13, 20, 24]);
+  const lead = 1; // a Tuesday start, Monday-first
+  const days = 30;
+  const cells: (number | null)[] = [...Array.from({ length: lead }, () => null), ...Array.from({ length: days }, (_, i) => i + 1)];
+  while (cells.length % 7 !== 0) cells.push(null);
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 64px)", gap: 6, padding: 12, border: BORDER.heavy, borderRadius: RADIUS.md, background: COLORS.surface, transform: "rotate(-3deg)" }}>
-      {days.map((d) => (
-        <span key={d.day} style={{ position: "relative", height: 68, borderRadius: RADIUS.sm, border: `1.5px solid ${COLORS.ink}`, background: d.fill, color: d.fill === RAW.orange ? RAW.warmBlack : COLORS.ink, display: "flex", alignItems: "center", justifyContent: "center", ...textStyle("body", true) }}>
-          {d.marks ? <MiniScore day={d.day} marks={d.marks} /> : d.day}
-        </span>
-      ))}
+    <div style={{ width: "100%", maxWidth: 300, padding: 12, boxSizing: "border-box", border: BORDER.heavy, borderRadius: RADIUS.md, background: COLORS.surface, transform: "rotate(-2deg)" }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", gap: 4 }}>
+        {cells.map((d, i) => {
+          if (d === null) return <span key={`e${i}`} />;
+          const selected = d === 27;
+          const played = !skipped.has(d) && !selected;
+          const fill = selected ? RAW.orange : played ? COLORS.panel : COLORS.surface;
+          return (
+            <span key={d} style={{ position: "relative", aspectRatio: "1 / 1", overflow: "hidden", borderRadius: 3, border: `1.5px solid ${selected ? RAW.warmBlack : COLORS.ink}`, background: fill }}>
+              {played ? <MiniScore marks={{ rounds: patterns[d % patterns.length], peek: d % 6 === 0, peekRound: d % 6 === 0 ? 3 : null }} dot={4} /> : null}
+            </span>
+          );
+        })}
+      </div>
     </div>
   );
 };
@@ -214,7 +226,6 @@ const ArchiveCalendar: React.FC<{ mobile: boolean }> = ({ mobile }) => {
   const monthLabel = new Date(month.y, month.m, 1, 12).toLocaleDateString(locale(), { month: "long", year: "numeric" });
   const canPrev = !sameOrBefore(month, firstMonth);
   const canNext = !sameOrBefore(lastMonth, month);
-  const cellSize = mobile ? 58 : 64;
 
   const arrow = (dir: -1 | 1, enabled: boolean) => (
     <button
@@ -237,7 +248,9 @@ const ArchiveCalendar: React.FC<{ mobile: boolean }> = ({ mobile }) => {
   );
 
   const PLAYED_FILL = COLORS.panel;
-  const REPLAYED_FILL = "var(--ww-cal-replayed)";
+  // Square day boxes with the day number underneath (Felix, 13 Dec 2026).
+  const dayCol: React.CSSProperties = { minWidth: 0, display: "flex", flexDirection: "column", alignItems: "stretch", gap: 4 };
+  const square: React.CSSProperties = { display: "block", width: "100%", aspectRatio: "1 / 1", boxSizing: "border-box", borderRadius: RADIUS.sm };
   const swatch = (fill: string): React.ReactNode => (
     <span
       aria-hidden="true"
@@ -283,7 +296,7 @@ const ArchiveCalendar: React.FC<{ mobile: boolean }> = ({ mobile }) => {
               </h2>
               {arrow(1, canNext)}
             </div>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", gap: SPACE[1] }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", columnGap: SPACE[2], rowGap: SPACE[3] }}>
               {weekdayInitials().map((d, i) => (
                 <div key={`wd-${i}`} aria-hidden="true" style={{ ...textStyle("label", mobile), color: COLORS.inkMuted, textAlign: "center" }}>
                   {d}
@@ -294,62 +307,55 @@ const ArchiveCalendar: React.FC<{ mobile: boolean }> = ({ mobile }) => {
                 const n = getDailyNumber(new Date(month.y, month.m, day, 12));
                 const playable = isArchivePlayable(n, now);
                 const label = new Date(month.y, month.m, day, 12).toLocaleDateString(locale(), { weekday: "long", month: "long", day: "numeric" });
+                const dayNum = (muted: boolean) => (
+                  <span aria-hidden="true" style={{ ...textStyle("caption", mobile), lineHeight: 1, color: muted ? COLORS.inkMuted : COLORS.ink, textAlign: "center", fontVariantNumeric: "tabular-nums" }}>{day}</span>
+                );
                 if (!playable) {
                   // Today and later are never in the archive.
                   return (
-                    <div
-                      key={`d-${day}`}
-                      aria-hidden="true"
-                      data-testid={n === todayNumber ? "archive-today" : undefined}
-                      style={{ height: cellSize, display: "flex", alignItems: "center", justifyContent: "center", ...textStyle("body", mobile), color: COLORS.inkMuted, opacity: 0.35 }}
-                    >
-                      {day}
+                    <div key={`d-${day}`} aria-hidden="true" data-testid={n === todayNumber ? "archive-today" : undefined} style={{ ...dayCol, opacity: 0.35 }}>
+                      <span style={{ ...square, border: `1.5px dashed ${COLORS.inkMuted}` }} />
+                      {dayNum(true)}
                     </div>
                   );
                 }
                 const real = onDay.get(n);
                 const rec = replayed[n];
-                const again = rec !== undefined;
                 const replayMarks: DayMarks | undefined = rec?.roundEvents
                   ? { rounds: rec.roundEvents, peek: rec.peekRound != null, peekRound: rec.peekRound ?? null }
                   : undefined;
+                // Replays count as played; the key has only Played / Not played (Felix, 13 Dec 2026).
+                const played = real !== undefined || rec !== undefined;
                 const marks = real ?? replayMarks;
                 const isSel = selected === n;
-                const fill = isSel ? RAW.orange : real ? PLAYED_FILL : again ? REPLAYED_FILL : COLORS.surface;
+                const fill = isSel ? RAW.orange : played ? PLAYED_FILL : COLORS.surface;
                 return (
-                  <button
-                    key={`d-${day}`}
-                    type="button"
-                    className="ww-press"
-                    data-testid="archive-day"
-                    data-puzzle={n}
-                    data-played={real ? "day" : again ? "replay" : undefined}
-                    aria-pressed={isSel}
-                    aria-label={`${label}, ${tr("Daily #{n}", { n })}${real ? `, ${tr("played on the day")}` : ""}${again ? `, ${tr("replayed")}` : ""}`}
-                    onClick={() => { hapticTap(); setSelected(n); }}
-                    onDoubleClick={() => play(n)}
-                    style={{
-                      position: "relative",
-                      height: cellSize,
-                      minWidth: 0,
-                      padding: 0,
-                      overflow: "hidden",
-                      boxSizing: "border-box",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      borderRadius: RADIUS.sm,
-                      border: isSel ? `2px solid ${RAW.warmBlack}` : `1.5px solid ${COLORS.ink}`,
-                      background: fill,
-                      color: isSel ? RAW.warmBlack : COLORS.ink,
-                      cursor: "pointer",
-                      ...textStyle("body", mobile),
-                      lineHeight: 1,
-                      fontVariantNumeric: "tabular-nums",
-                    }}
-                  >
-                    {marks ? <MiniScore day={day} marks={marks} dot={mobile ? 6 : 7} dark={isSel} /> : <span>{day}</span>}
-                  </button>
+                  <div key={`d-${day}`} style={dayCol}>
+                    <button
+                      type="button"
+                      className="ww-press"
+                      data-testid="archive-day"
+                      data-puzzle={n}
+                      data-played={played ? "1" : undefined}
+                      aria-pressed={isSel}
+                      aria-label={`${label}, ${tr("Daily #{n}", { n })}${played ? `, ${tr("Played")}` : ""}`}
+                      onClick={() => { hapticTap(); setSelected(n); }}
+                      onDoubleClick={() => play(n)}
+                      style={{
+                        ...square,
+                        position: "relative",
+                        padding: 0,
+                        overflow: "hidden",
+                        border: isSel ? `2px solid ${RAW.warmBlack}` : `1.5px solid ${COLORS.ink}`,
+                        background: fill,
+                        color: isSel ? RAW.warmBlack : COLORS.ink,
+                        cursor: "pointer",
+                      }}
+                    >
+                      {marks ? <MiniScore marks={marks} dot={mobile ? 5 : 6} dark={isSel} /> : null}
+                    </button>
+                    {dayNum(false)}
+                  </div>
                 );
               })}
             </div>
@@ -357,8 +363,8 @@ const ArchiveCalendar: React.FC<{ mobile: boolean }> = ({ mobile }) => {
               data-testid="archive-legend"
               style={{ display: "flex", justifyContent: "center", gap: SPACE[6], flexWrap: "wrap", ...textStyle("caption", mobile), color: COLORS.inkMuted }}
             >
-              <span style={{ display: "inline-flex", alignItems: "center", gap: SPACE[2] }}>{swatch(PLAYED_FILL)}{tr("Played on the day")}</span>
-              <span style={{ display: "inline-flex", alignItems: "center", gap: SPACE[2] }}>{swatch(REPLAYED_FILL)}{tr("Replayed")}</span>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: SPACE[2] }}>{swatch(PLAYED_FILL)}{tr("Played")}</span>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: SPACE[2] }}>{swatch(COLORS.surface)}{tr("Not played")}</span>
             </div>
           </section>
         </MotionReveal>
@@ -384,7 +390,7 @@ const ArchiveCalendar: React.FC<{ mobile: boolean }> = ({ mobile }) => {
               style={{ ...buttonStyle("ink", "lg", { mobile, fullWidth: true, disabled: pastCount === 0 }), gap: SPACE[2] }}
             >
               <Shuffle size={20} aria-hidden="true" />
-              {tr("Play a Random Day")}
+              {tr("Random Daily")}
             </button>
           </div>
         </MotionReveal>

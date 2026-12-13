@@ -2,6 +2,7 @@ import React from "react";
 import DailyShapeRule from "@/components/DailyShapeRule";
 import { COLORS, SPACE } from "@/lib/tokens";
 import { SPOOK_AT_LOAD } from "@/lib/skin";
+import { PATTERN_RAILS_ENABLED } from "@/lib/patternRails";
 
 /** Max width of the content column shared by every daily screen. */
 export const DAILY_CONTENT_MAX_W = 402;
@@ -42,7 +43,10 @@ const DailyFrame: React.FC<{
    *  pinned under the top rail so short screens do not float mid-page. */
   align?: "center" | "top";
   children?: React.ReactNode;
-}> = ({ gap = 24, pad = 24, padX, railGap = 24, fill = false, tone = "surface", wide = false, topControl = false, scroll = false, noRails = false, contentMaxWidth = DAILY_CONTENT_MAX_W, align = "center", background, children }) => (
+}> = ({ gap = 24, pad = 24, padX, railGap = 24, fill = false, tone = "surface", wide = false, topControl = false, scroll = false, noRails: noRailsProp = false, contentMaxWidth = DAILY_CONTENT_MAX_W, align = "center", background, children }) => {
+  // The pattern strips are sunset everywhere (PATTERN_RAILS_ENABLED, 13 Dec 2026).
+  const noRails = noRailsProp || !PATTERN_RAILS_ENABLED;
+  return (
   <div
     className={SPOOK_AT_LOAD ? "ww-spook-frame" : undefined}
     style={{
@@ -94,6 +98,7 @@ const DailyFrame: React.FC<{
       <DailyShapeRule style={align === "top" ? { marginTop: "auto" } : undefined} />
     )}
   </div>
-);
+  );
+};
 
 export default DailyFrame;

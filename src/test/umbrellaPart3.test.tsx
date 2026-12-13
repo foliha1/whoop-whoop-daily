@@ -17,6 +17,9 @@ import DailyStartDialog from "@/components/DailyStartDialog";
 import DailyShapeRule from "@/components/DailyShapeRule";
 import { useDailyGame } from "@/hooks/useDailyGame";
 
+// The pattern strips are off in the app (sunset 13 Dec 2026); these tests keep the strip code path working if it returns.
+vi.mock("@/lib/patternRails", () => ({ PATTERN_RAILS_ENABLED: true }));
+
 const src = (p: string) => readFileSync(resolve(process.cwd(), p), "utf8");
 
 afterEach(() => {
@@ -86,7 +89,7 @@ describe("Part 3 Home control", () => {
     expect(b.style.width).toBe("44px");
     expect(b.style.height).toBe("44px");
     expect(b.style.position).toBe("fixed");
-    expect(src("src/components/HomeControl.tsx")).toContain(`left: "calc(env(safe-area-inset-left) + 12px)"`);
+    expect(src("src/components/HomeControl.tsx")).toContain(`left: "max(calc(env(safe-area-inset-left) + 12px), calc(50vw - 210px - 44px - 24px))"`);
     expect(b.textContent).toBe("Home");
   });
 

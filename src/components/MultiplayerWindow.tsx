@@ -1876,17 +1876,9 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
                 data-testid="home-daily"
                 data-icon={isDaytime(now) ? "sun" : "moon"}
               >
-                {homeNav === "b" ? null : isDaytime(now) ? (
-                  <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
-                    <circle cx="16" cy="16" r="5.5" fill="none" stroke={RAW.warmBlack} strokeWidth="2.5" />
-                    <path d="M16 3v4M16 25v4M3 16h4M25 16h4M6.8 6.8l2.8 2.8M22.4 22.4l2.8 2.8M25.2 6.8l-2.8 2.8M9.6 22.4l-2.8 2.8" fill="none" stroke={RAW.warmBlack} strokeWidth="2.5" strokeLinecap="round" />
-                  </svg>
-                ) : (
-                  <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
-                    <path d="M25 19.5A10 10 0 1 1 12.5 7a8 8 0 0 0 12.5 12.5z" fill="none" stroke={RAW.warmBlack} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                )}
-                <div style={playModeLabelStyle(RAW.warmBlack)}>
+                {/* The sun / moon icon is gone in both states (Felix, 13 Dec 2026). */}
+                {/* The Daily label runs a step larger than the other tiles (Felix, 13 Dec 2026). */}
+                <div style={{ ...playModeLabelStyle(RAW.warmBlack), fontSize: entryMobile ? 26 : 32 }}>
                   {dailyPlayed ? tr("See Today's Results") : dailyTitle(puzzleNumber)}
                 </div>
                 {dailyPlayed ? (

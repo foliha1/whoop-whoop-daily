@@ -2,8 +2,10 @@
 // SignInPrompt (Felix, 13 Dec 2026): the full-page sign-in moment shown to
 // signed-out players on You and the Daily Archive, modelled on the NYT Games
 // app's Friends / Me tabs: page title, an illustration, a big headline, one
-// line of body, "Create a Free Account" and a "Log In" link. Both open the same
-// email-code sign-in (one flow creates or restores an account).
+// line of body and one "Sign In with Email" button. We never say "create an
+// account": players just sign in with their email and a code (Felix, 13 Dec
+// 2026); the same step works for new and returning players. Centred, with a
+// big headline.
 // ============================================================================
 
 import React from "react";
@@ -21,43 +23,40 @@ const SignInPrompt: React.FC<{
   body: string;
   mobile: boolean;
   onSignedIn?: (email: string) => void;
-}> = ({ testId, title, art, headline, body, mobile, onSignedIn }) => {
+  /** Optional quiet link under the button. */
+  footer?: React.ReactNode;
+}> = ({ testId, title, art, headline, body, mobile, onSignedIn, footer }) => {
   const [open, setOpen] = React.useState(false);
   const openSignIn = () => { hapticTap(); setOpen(true); };
+  const headlineSize = mobile ? 36 : 44;
   return (
-    <section data-testid={testId} style={{ width: "100%", display: "flex", flexDirection: "column", gap: SPACE[12] }}>
-      <h1 style={{ ...textStyle("hero", mobile), color: COLORS.ink, margin: 0, textAlign: "left" }}>{title}</h1>
-      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: SPACE[12], textAlign: "center" }}>
-        <div aria-hidden="true" style={{ width: "100%", display: "flex", justifyContent: "center" }}>{art}</div>
-        <div style={{ display: "flex", flexDirection: "column", gap: SPACE[6], alignItems: "center" }}>
-          <h2 style={{ ...textStyle("hero", mobile), color: COLORS.ink, margin: 0, maxWidth: 360 }}>{headline}</h2>
-          <p style={{ ...textStyle("body", mobile), color: COLORS.inkMuted, margin: 0, maxWidth: 340 }}>{body}</p>
-        </div>
-        <div style={{ width: "100%", maxWidth: 320, display: "flex", flexDirection: "column", alignItems: "center", gap: SPACE[6] }}>
-          <button
-            type="button"
-            className="ww-press"
-            data-testid={`${testId}-create`}
-            onClick={openSignIn}
-            style={{ ...buttonStyle("ink", "lg", { mobile, fullWidth: true }), width: "100%" }}
-          >
-            {tr("Create a Free Account")}
-          </button>
-          <button
-            type="button"
-            data-testid={`${testId}-login`}
-            onClick={openSignIn}
-            style={{ ...textStyle("control", mobile), color: COLORS.ink, background: "transparent", border: "none", padding: SPACE[2], textDecoration: "underline", cursor: "pointer" }}
-          >
-            {tr("Log In")}
-          </button>
-        </div>
+    <section data-testid={testId} style={{ width: "100%", display: "flex", flexDirection: "column", alignItems: "center", gap: SPACE[12], textAlign: "center" }}>
+      <h1 style={{ ...textStyle("title", mobile), color: COLORS.ink, margin: 0 }}>{title}</h1>
+      <div aria-hidden="true" style={{ width: "100%", display: "flex", justifyContent: "center" }}>{art}</div>
+      <div style={{ display: "flex", flexDirection: "column", gap: SPACE[6], alignItems: "center" }}>
+        <h2 style={{ ...textStyle("hero", mobile), fontSize: headlineSize, lineHeight: 1.05, color: COLORS.ink, margin: 0, maxWidth: 380 }}>{headline}</h2>
+        <p style={{ ...textStyle("body", mobile), color: COLORS.inkMuted, margin: 0, maxWidth: 340 }}>{body}</p>
+      </div>
+      <div style={{ width: "100%", maxWidth: 320, display: "flex", flexDirection: "column", alignItems: "center", gap: SPACE[4] }}>
+        <button
+          type="button"
+          className="ww-press"
+          data-testid={`${testId}-signin`}
+          onClick={openSignIn}
+          style={{ ...buttonStyle("ink", "lg", { mobile, fullWidth: true }), width: "100%" }}
+        >
+          {tr("Sign In with Email")}
+        </button>
+        <p style={{ ...textStyle("caption", mobile), color: COLORS.inkMuted, margin: 0 }}>
+          {tr("New or coming back, it's the same step. No password, just a code.")}
+        </p>
+        {footer}
       </div>
       {open ? (
         <DailyEmailModal
           mode="restore"
           floating
-          heading={tr("Sign in or create a free account.")}
+          heading={tr("Sign in with your email.")}
           onClose={() => setOpen(false)}
           onSubscribed={(email) => onSignedIn?.(email)}
         />
