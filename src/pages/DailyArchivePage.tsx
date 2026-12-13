@@ -24,6 +24,7 @@ import { useAccountGate } from "@/hooks/useAccountGate";
 import CardFlipLoader from "@/components/CardFlipLoader";
 import { getDailyNumber, getDailySeed, loadDailyResult } from "@/lib/daily";
 import { fetchDailyResults } from "@/lib/dailyResults";
+import { backfillArchiveReplays, fetchArchiveReplays } from "@/lib/archiveSync";
 import {
   archiveFirstDate,
   archivePuzzleDate,
@@ -174,10 +175,31 @@ const ArchiveCalendar: React.FC<{ mobile: boolean }> = ({ mobile }) => {
 
   // Replays on this device, and real plays with their marks (this device
   // first, then the server history, which follows the account across devices).
-  const [replayed] = React.useState(() => loadArchiveRecords());
+  // Replays: this device's, merged with the account's so every device agrees (Felix, 14 Dec 2026).
+  const [replayed, setReplayed] = React.useState(() => loadArchiveRecords());
+  React.useEffect(() => {
+    let live = true;
+    void fetchArchiveReplays().then((server) => {
+      if (!live) return;
+      const local = loadArchiveRecords();
+      void backfillArchiveReplays(local, server);
+      if (Object.keys(server).length === 0) return;
+      setReplayed((prev) => {
+        const next = { ...prev };
+        for (const [k, rec] of Object.entries(server)) {
+          const n = Number(k);
+          const cur = next[n];
+          if (!cur || rec.roundsSolved > cur.roundsSolved || (rec.roundsSolved === cur.roundsSolved && rec.totalMisses < cur.totalMisses)) next[n] = rec;
+        }
+        return next;
+      });
+    });
+    return () => { live = false; };
+  }, []);
   const [onDay, setOnDay] = React.useState<Map<number, DayMarks>>(() => {
     const map = new Map<number, DayMarks>();
-    for (let n = 1; n < todayNumber; n++) {
+    // Today too: once played, it shows as played (not playable here) (Felix, 14 Dec 2026).
+    for (let n = 1; n <= todayNumber; n++) {
       const r = loadDailyResult(getDailySeed(archivePuzzleDate(n)));
       if (r) map.set(n, { rounds: r.roundEvents ?? [], peek: r.peekUsed, peekRound: r.peekUsed ? r.peekRound : null });
     }
@@ -323,7 +345,7 @@ const ArchiveCalendar: React.FC<{ mobile: boolean }> = ({ mobile }) => {
               key={`${month.y}-${month.m}`}
               data-testid="archive-days"
               className={monthDir ? "ww-cal-month" : undefined}
-              style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", columnGap: SPACE[2], rowGap: SPACE[3], ["--ww-cal-dx" as string]: `${monthDir * 28}px` }}
+              style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", columnGap: SPACE[2], rowGap: SPACE[5], /* more air between weeks, so each number reads with its box (Felix, 14 Dec 2026) */ ["--ww-cal-dx" as string]: `${monthDir * 28}px` }}
             >
               {cells.map((day, i) => {
                 if (day === null) return <div key={`e-${i}`} aria-hidden="true" />;
@@ -333,6 +355,18 @@ const ArchiveCalendar: React.FC<{ mobile: boolean }> = ({ mobile }) => {
                 const dayNum = (muted: boolean) => (
                   <span aria-hidden="true" style={{ ...textStyle("caption", mobile), lineHeight: 1, color: muted ? COLORS.inkMuted : COLORS.ink, textAlign: "center", fontVariantNumeric: "tabular-nums" }}>{day}</span>
                 );
+                const todayMarks = n === todayNumber ? onDay.get(n) : undefined;
+                if (!playable && todayMarks) {
+                  // Today, already played: shown as played, but it joins the archive tomorrow.
+                  return (
+                    <div key={`d-${day}`} data-testid="archive-today" data-played="1" aria-label={`${label}, ${tr("Played")}`} {...cellIn(i)} style={{ ...dayCol, ...cellIn(i).style }}>
+                      <span style={{ ...square, position: "relative", overflow: "hidden", border: `1.5px solid ${COLORS.ink}`, background: PLAYED_FILL }}>
+                        <MiniScore marks={todayMarks} dot={mobile ? 5 : 6} />
+                      </span>
+                      {dayNum(false)}
+                    </div>
+                  );
+                }
                 if (!playable) {
                   // Today and later are never in the archive.
                   return (

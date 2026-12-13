@@ -1,9 +1,10 @@
 // ============================================================================
 // Daily Archive (Felix, 12 Dec 2026): every past Daily is playable again, for
-// fun. Archive runs are practice only: nothing is sent to the server (no
+// fun. Archive runs are practice only: nothing scored is sent to the server (no
 // result, no run ticket, no usage events), so they never touch scores,
 // streaks, leaderboards or badges. The only thing kept is a small record on
-// this device, so the archive calendar can mark days already replayed.
+// this device (and, since 0068, on the signed-in account via
+// src/lib/archiveSync.ts), so the archive calendar can mark days replayed.
 //
 //   /daily/archive      the calendar, one month at a time
 //   /daily/archive/N    play puzzle #N (1 <= N < today's number)

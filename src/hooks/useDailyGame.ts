@@ -8,6 +8,7 @@
 // ============================================================================
 
 import { saveArchiveRecord } from "@/lib/dailyArchive";
+import { pushArchiveReplay } from "@/lib/archiveSync";
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import {
   canPeek as canPeekNow,
@@ -417,13 +418,16 @@ export function useDailyGame(): UseDailyGameResult {
     } else {
       // Archive: only a device-side mark for the archive calendar.
       if (ctx.archive) {
-        saveArchiveRecord(puzzleNumber, {
+        const record = {
           roundsSolved: finished.roundsSolved,
           totalMisses: finished.totalMisses,
           roundEvents: finished.roundEvents,
           peekRound: finished.peekUsed ? finished.peekRound : null,
           at: finished.completedAt,
-        });
+        };
+        saveArchiveRecord(puzzleNumber, record);
+        // Also on the account, so every device's calendar shows it (Felix, 14 Dec 2026).
+        void pushArchiveReplay(puzzleNumber, record);
       }
       setResultSaved(true);
     }
