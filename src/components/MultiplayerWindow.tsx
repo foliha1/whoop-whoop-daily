@@ -2026,8 +2026,8 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
               ready screen uses. Last step of the entry stagger. */}
           <EntryReveal index={3} ready={entryReady} style={{ width: "100%" }}>
             {/* Once today's Daily is done, Home offers the archive (Felix, 12 Dec 2026). */}
-            {umbrella && home && homeNav === "b" && view.kind === "idle" ? (
-              <MainTabBar active="play" width={lobbyWidth} onSettings={() => setShowSettings(true)} />
+            {umbrella && home && homeNav === "b" ? (
+              <MainTabBar active="play" width={lobbyWidth} hidden={view.kind !== "idle"} onSettings={() => setShowSettings(true)} />
             ) : null}
             {umbrella && home && dailyPlayed && homeNav === null ? (
               <button

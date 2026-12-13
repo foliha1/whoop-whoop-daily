@@ -6,8 +6,16 @@ import { useEffect, useState } from "react";
 import { getSessionEmail, onAccountChange, whenAccountReady } from "@/lib/account";
 import { debugAllowedHost } from "@/lib/previewHost";
 
-const previewSignedIn = (): boolean =>
-  typeof window !== "undefined" && debugAllowedHost() && new URLSearchParams(window.location.search).get("asaccount") === "1";
+const previewSignedIn = (): boolean => {
+  if (typeof window === "undefined" || !debugAllowedHost()) return false;
+  try {
+    // Kept for the browser tab so the preview survives in-app navigation.
+    if (new URLSearchParams(window.location.search).get("asaccount") === "1") window.sessionStorage.setItem("ww-asaccount", "1");
+    return window.sessionStorage.getItem("ww-asaccount") === "1";
+  } catch {
+    return false;
+  }
+};
 
 export function useAccountGate(): { ready: boolean; signedIn: boolean } {
   const [email, setEmail] = useState<string | null>(() => getSessionEmail());

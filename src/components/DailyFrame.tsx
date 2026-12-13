@@ -46,6 +46,15 @@ const DailyFrame: React.FC<{
 }> = ({ gap = 24, pad = 24, padX, railGap = 24, fill = false, tone = "surface", wide = false, topControl = false, scroll = false, noRails: noRailsProp = false, contentMaxWidth = DAILY_CONTENT_MAX_W, align = "center", background, children }) => {
   // The pattern strips are sunset everywhere (PATTERN_RAILS_ENABLED, 13 Dec 2026).
   const noRails = noRailsProp || !PATTERN_RAILS_ENABLED;
+  const pageFill = background ?? (tone === "panel" ? COLORS.panel : COLORS.surface);
+  // The page colour also goes on <body>, so the app's route fade (which fades
+  // the page out to whatever is behind it) never flashes cream between two
+  // khaki pages (Felix, 13 Dec 2026: smooth entries and exits).
+  React.useLayoutEffect(() => {
+    if (typeof document === "undefined") return;
+    document.body.style.backgroundColor = pageFill;
+    return () => { document.body.style.backgroundColor = ""; };
+  }, [pageFill]);
   return (
   <div
     className={SPOOK_AT_LOAD ? "ww-spook-frame" : undefined}
@@ -54,7 +63,7 @@ const DailyFrame: React.FC<{
       minHeight: "var(--ww-vh)",
       height: scroll ? "auto" : "var(--ww-vh)",
       boxSizing: "border-box",
-      background: background ?? (tone === "panel" ? COLORS.panel : COLORS.surface),
+      background: pageFill,
       display: "flex",
       flexDirection: "column",
       justifyContent: align === "top" ? "flex-start" : "space-between",

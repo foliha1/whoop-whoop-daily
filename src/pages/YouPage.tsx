@@ -42,8 +42,14 @@ const YOU_ART_BADGES = ["streak-30", TIER_LADDER[TIER_LADDER.length - 1].tier, "
 const YouArt: React.FC = () => (
   <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "center", gap: SPACE[2] }}>
     {YOU_ART_BADGES.filter((key) => badgeArt(key)).map((key, i) => (
-      <div key={key} style={{ transform: `rotate(${(i - 1) * 10}deg) translateY(${i === 1 ? -12 : 0}px)` }}>
-        <CurrentTierBadge tier={key} size={i === 1 ? 120 : 92} />
+      // Badges toss in: the sides first, the centre last (Felix, 13 Dec 2026).
+      <div key={key} style={{ transform: `translateY(${i === 1 ? -12 : 0}px)` }}>
+        <div
+          className="ww-art-toss"
+          style={{ ["--ww-art-r0" as string]: `${(i - 1) * 30}deg`, ["--ww-art-r1" as string]: `${(i - 1) * 10}deg`, ["--ww-art-delay" as string]: `${[60, 260, 160][i]}ms` }}
+        >
+          <CurrentTierBadge tier={key} size={i === 1 ? 120 : 92} />
+        </div>
       </div>
     ))}
   </div>
@@ -133,7 +139,7 @@ const YouPage: React.FC = () => {
       <DailyFrame gap={SPACE[6]} topControl={!newNav} align="center" contentMaxWidth={420} tone="panel">
         {newNav ? null : <HomeControl />}
         <Helmet><meta name="robots" content="noindex, nofollow" /></Helmet>
-        <MotionReveal index={0} style={{ width: "100%" }}>
+        <div style={{ width: "100%" }}>
           <SignInPrompt
             testId="you-signin"
             art={<YouArt />}
@@ -152,7 +158,7 @@ const YouPage: React.FC = () => {
               </button>
             }
           />
-        </MotionReveal>
+        </div>
         {tabBar}
       </DailyFrame>
     );

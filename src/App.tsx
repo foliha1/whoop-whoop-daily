@@ -1,4 +1,5 @@
 import { useAccountGate } from "@/hooks/useAccountGate";
+import { MainTabBarHost } from "@/components/MainTabBar";
 import { archiveNumberFromPath } from "./lib/dailyArchive";
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
 import { lazy, Suspense, useEffect, useState } from "react";
@@ -278,6 +279,7 @@ const AnimatedRoutes: React.FC = () => {
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
+          <MainTabBarHost />
         {entryMusic ? <EntryRouteMusic key={path} /> : null}
       </Suspense>
       </RouteErrorBoundary>

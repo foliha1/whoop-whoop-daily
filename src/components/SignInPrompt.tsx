@@ -10,6 +10,7 @@
 
 import React from "react";
 import DailyEmailModal from "@/components/DailyEmailModal";
+import MotionReveal from "@/components/MotionReveal";
 import { hapticTap } from "@/lib/haptics";
 import { COLORS, SPACE, buttonStyle, textStyle } from "@/lib/tokens";
 import { tr } from "@/lib/i18n";
@@ -32,12 +33,13 @@ const SignInPrompt: React.FC<{
   return (
     <section data-testid={testId} style={{ width: "100%", display: "flex", flexDirection: "column", alignItems: "center", gap: SPACE[12], textAlign: "center" }}>
       {title ? <h1 style={{ ...textStyle("title", mobile), color: COLORS.ink, margin: 0 }}>{title}</h1> : null}
+      {/* Staged entry (Felix, 13 Dec 2026): the art builds in, then headline, body and button rise in turn. */}
       <div aria-hidden="true" style={{ width: "100%", display: "flex", justifyContent: "center" }}>{art}</div>
-      <div style={{ display: "flex", flexDirection: "column", gap: SPACE[6], alignItems: "center" }}>
+      <MotionReveal index={3} style={{ display: "flex", flexDirection: "column", gap: SPACE[6], alignItems: "center" }}>
         <h2 aria-level={title ? 2 : 1} style={{ ...textStyle("hero", mobile), fontSize: headlineSize, lineHeight: 1.05, color: COLORS.ink, margin: 0, maxWidth: 380, whiteSpace: "pre-line" }}>{headline}</h2>
         <p style={{ ...textStyle("body", mobile), color: COLORS.inkMuted, margin: 0, maxWidth: 340 }}>{body}</p>
-      </div>
-      <div style={{ width: "100%", maxWidth: 320, display: "flex", flexDirection: "column", alignItems: "center", gap: SPACE[4] }}>
+      </MotionReveal>
+      <MotionReveal index={5} style={{ width: "100%", maxWidth: 320, display: "flex", flexDirection: "column", alignItems: "center", gap: SPACE[4] }}>
         <button
           type="button"
           className="ww-press"
@@ -51,7 +53,7 @@ const SignInPrompt: React.FC<{
           {tr("New or coming back, it's the same step.\nNo password, just a code.")}
         </p>
         {footer}
-      </div>
+      </MotionReveal>
       {open ? (
         <DailyEmailModal
           mode="restore"
