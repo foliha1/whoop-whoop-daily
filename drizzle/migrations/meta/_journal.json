@@ -428,6 +428,13 @@
       "when": 1796676177903,
       "tag": "0060_require_daily_tickets",
       "breakpoints": true
+    },
+    {
+      "idx": 62,
+      "version": "7",
+      "when": 1796760000000,
+      "tag": "0062_leaderboards",
+      "breakpoints": true
     }
   ]
 }

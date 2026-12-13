@@ -1,3 +1,4 @@
+import { LEADERBOARDS_ENABLED } from "@/lib/featureFlags";
 import { createPortal } from "react-dom";
 import LaunchAnnouncement, { shouldShowLaunchNote } from "@/components/LaunchAnnouncement";
 import LevelsAnnouncement, { shouldShowLevelsNote } from "@/components/LevelsAnnouncement";
@@ -1237,6 +1238,18 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
         >
           <BarChart3 size={16} aria-hidden="true" />
           {tr("Your Stats")}
+        </button>
+      ) : null}
+      {umbrella && LEADERBOARDS_ENABLED ? (
+        <button
+          type="button"
+          className="ww-press daily-btn-howto"
+          onClick={() => navigate("/leaderboard")}
+          data-testid="home-leaderboard-chip"
+          style={chipButtonBase}
+        >
+          <Trophy size={16} aria-hidden="true" />
+          {tr("Leaderboard")}
         </button>
       ) : null}
       <button

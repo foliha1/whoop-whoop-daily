@@ -28,3 +28,9 @@ export const STUDY_LEVELS_ENABLED = true;
  */
 export const TABLE_SERVER_MODE: "off" | "admins" | "everyone" = "everyone";
 
+
+/**
+ * Public leaderboards (/leaderboard): Today for the Daily and This week for
+ * Whoop Points. Off: the page, the tab and the results link are hidden.
+ */
+export const LEADERBOARDS_ENABLED = true;
