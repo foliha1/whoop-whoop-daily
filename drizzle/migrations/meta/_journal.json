@@ -456,6 +456,13 @@
       "when": 1797164348784,
       "tag": "0065_apply_github_alltime_board",
       "breakpoints": true
+    },
+    {
+      "idx": 66,
+      "version": "7",
+      "when": 1797170000000,
+      "tag": "0066_alltime_board_counts_every_daily",
+      "breakpoints": true
     }
   ]
 }

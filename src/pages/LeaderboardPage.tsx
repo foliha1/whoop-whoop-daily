@@ -294,7 +294,7 @@ const LeaderboardPage: React.FC = () => {
             ? tr("Most rounds, then fewest misses, then no Peek. Ties go to the harder level, then the faster run.")
             : tab === "week"
               ? tr("Whoop Points earned from Monday to Sunday. Resets every Monday.")
-              : tr("All the Whoop Points earned on the Daily, ever.")}
+              : tr("Whoop! Whoop! Score from every Daily ever played, the same number you see on You.")}
         </p>
       </div>
       {newNav ? null : <DailyLegalFooter />}
