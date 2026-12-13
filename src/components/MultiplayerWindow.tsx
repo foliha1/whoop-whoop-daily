@@ -1347,7 +1347,8 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
                   }}
                 />
               ) : <DailyLogoLockup variant={umbrella && home ? "plain" : "classic"} style={{ maxWidth: lockupMax }} />,
-              { display: "flex", justifyContent: "center" },
+              // New nav: more air between the logo and the question (Felix, 13 Dec 2026).
+              { display: "flex", justifyContent: "center", ...(navB ? { marginBottom: lerpCompress(t, 16, 24) } : null) },
             )}
           {opts.logo && umbrella && home && !navB &&
             step(0, byline(-SPACE[2]), { display: "flex", justifyContent: "center" })}
