@@ -1,3 +1,4 @@
+import { useAccountGate } from "@/hooks/useAccountGate";
 import { archiveNumberFromPath } from "./lib/dailyArchive";
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
 import { lazy, Suspense, useEffect, useState } from "react";
@@ -103,7 +104,11 @@ const NotFound = lazyPage(() => import("./pages/NotFound.tsx"));
 const ArchiveGame: React.FC = () => {
   const { n } = useParams();
   const num = Number(n);
+  // A free account is needed (Felix, 13 Dec 2026): signed out → the archive's sign-in screen.
+  const { ready, signedIn } = useAccountGate();
   if (archiveNumberFromPath(`/daily/archive/${n ?? ""}`) === null) return <Navigate to="/daily/archive" replace />;
+  if (!ready) return <CardFlipLoader label={tr("Loading")} layout="page" />;
+  if (!signedIn) return <Navigate to={`/daily/archive${window.location.search}`} replace />;
   return <DailyPage key={`archive-${num}`} />;
 };
 

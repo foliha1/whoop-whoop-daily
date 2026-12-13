@@ -53,8 +53,8 @@ import { badgeName } from "@/lib/badgeCatalog";
 import { DailyReadyScreen } from "@/components/daily/DailyReadyScreen";
 import { DailyBoard, BOARD_COLS } from "@/components/daily/DailyBoard";
 import { tr } from "@/lib/i18n";
-import { ARCHIVE_BG, ARCHIVE_PATH, archiveDayLabel, useArchiveTone } from "@/lib/dailyArchive";
-import ArchiveTag from "@/components/daily/ArchiveTag";
+import { ARCHIVE_PATH, archiveDayLabel } from "@/lib/dailyArchive";
+import { ArchiveCap } from "@/components/daily/ArchiveTag";
 
 const MissTracker = DailyMissTracker;
 
@@ -100,7 +100,6 @@ const DailyPage: React.FC = () => {
   // Nothing is recorded under ?debug=1, same rule as daily_results.
   setDailyTrackingEnabled(!daily.debugBypass && !daily.archive);
   // The archive wears its own cooler background (Felix, 12 Dec 2026).
-  useArchiveTone(daily.archive);
   // Single entry point for beginning a run: the play CTA and the stepper's
   // Start / Skip / Play controls all route through here.
   // True while a Play tap is waiting on board art: the CTA shows its
@@ -778,7 +777,7 @@ const DailyPage: React.FC = () => {
       ) : null}
       <DailyScreenFade
         screenKey={finished || awaitingRequestedResult ? "result" : ready ? "ready" : "play"}
-        background={daily.archive ? ARCHIVE_BG : finished || awaitingRequestedResult || ready ? COLORS.surface : COLORS.panel}
+        background={finished || awaitingRequestedResult || ready ? COLORS.surface : COLORS.panel}
         fadeInOnMount={umbrella && (finished || awaitingRequestedResult)}
       >
         {daily.debugBypass && (
@@ -894,7 +893,7 @@ const DailyPage: React.FC = () => {
           </>
         )}
         {!ready && (
-        <DailyFrame gap={SPACE[4]} pad={finished || awaitingRequestedResult ? 24 : mobile ? 12 : 8} railGap={0} fill={!finished && !awaitingRequestedResult} tone={finished || awaitingRequestedResult ? "surface" : "panel"} background={daily.archive ? ARCHIVE_BG : undefined} topControl={umbrella && ready} noRails contentMaxWidth={420}>
+        <DailyFrame gap={SPACE[4]} pad={finished || awaitingRequestedResult ? 24 : mobile ? 12 : 8} railGap={0} fill={!finished && !awaitingRequestedResult} tone={finished || awaitingRequestedResult ? "surface" : "panel"} topControl={umbrella && ready} noRails contentMaxWidth={420}>
 
           {badgeHold ? (
             unlock === "wait" ? <CardFlipLoader label={tr("Loading today's results")} layout="page" /> : null
@@ -958,12 +957,6 @@ const DailyPage: React.FC = () => {
               }}
             >
 
-              {/* Archive replays carry a centred chip above the board. */}
-              {daily.archive ? (
-                <div data-testid="archive-gameplay-tag" style={{ display: "flex", justifyContent: "center", flex: "0 0 auto" }}>
-                  <ArchiveTag mobile={mobile} />
-                </div>
-              ) : null}
               <DailyBoard
                 rows={Math.max(1, Math.ceil(state.grid.length / 3))}
                 overlay={
@@ -984,6 +977,7 @@ const DailyPage: React.FC = () => {
                 header={
                   <DailyStatusBar
                     testId="daily-gameplay-status"
+                    cap={daily.archive ? <ArchiveCap mobile={mobile} /> : undefined}
                     control={umbrella ? boardControl : null}
                     caption={<>{tr("Round {n} of {total}", { n: state.roundIndex, total: DAILY_ROUNDS })}</>}
                     title={readout}

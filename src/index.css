@@ -194,31 +194,14 @@ All colors MUST be HSL.
     --ww-red-text: #D72229;
   }
 
-  /* ── Daily Archive background (12 Dec 2026, Felix) ──
-     While a player is in the archive (calendar or a replayed Daily),
-     useArchiveTone stamps data-archive on <html>. Only the PAGE background
-     turns light blue (an offshoot of brand blue) so the archive reads as its
-     own place; cream cards, boxes and buttons keep their usual colours. */
+  /* ── Daily Archive calendar (13 Dec 2026, Felix's mock) ──
+     The archive keeps the normal Daily background (the blue page was dropped).
+     Replayed-only days fill with FELIX light blue. */
   html {
-    /* The established Solo light blue (RAW.soloTint). FELIX's paler #BDECFF sat
-       too close to cream (1.14:1); this is 1.37:1, and every cream box also keeps
-       its heavy ink border. ?archivebg=deep previews #88CDF5 (1.56:1, the same
-       step as today's beige board). */
-    --ww-archive-bg: #97DAFF;
-    /* Calendar day fills: played on the day (light Daily orange), replayed (FELIX blue). */
-    --ww-cal-played: #F9D7A8;
     --ww-cal-replayed: #BDECFF;
   }
   html[data-theme="night"] {
-    --ww-archive-bg: #15242B;
-    --ww-cal-played: #5C4126;
     --ww-cal-replayed: #1F4152;
-  }
-  html[data-archive="deep"] {
-    --ww-archive-bg: #88CDF5;
-  }
-  html[data-archive] body {
-    background-color: var(--ww-archive-bg);
   }
 
   /* ── Spook Spook palette shift ──

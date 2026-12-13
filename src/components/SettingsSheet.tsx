@@ -11,6 +11,7 @@
 // comes from size, letter-spacing and case instead.
 // ============================================================================
 
+import DailyLegalFooter from "@/components/DailyLegalFooter";
 import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { usePortalHost } from "@/hooks/usePortalHost";
@@ -464,6 +465,13 @@ const SettingsSheet: React.FC<SettingsSheetProps> = ({ onClose, product, onHowTo
               </button>
             )}
             {accountMsg && <p role="status" style={{ ...labelStyle, textTransform: "none" }}>{accountMsg}</p>}
+          </div>
+        )}
+
+        {/* Privacy, terms and the copyright live here now, off the lobby (Felix, 13 Dec 2026). */}
+        {umbrella && (
+          <div data-testid="settings-legal" style={{ paddingTop: 8 }}>
+            <DailyLegalFooter />
           </div>
         )}
       </div>

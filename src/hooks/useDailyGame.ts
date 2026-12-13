@@ -420,6 +420,8 @@ export function useDailyGame(): UseDailyGameResult {
         saveArchiveRecord(puzzleNumber, {
           roundsSolved: finished.roundsSolved,
           totalMisses: finished.totalMisses,
+          roundEvents: finished.roundEvents,
+          peekRound: finished.peekUsed ? finished.peekRound : null,
           at: finished.completedAt,
         });
       }

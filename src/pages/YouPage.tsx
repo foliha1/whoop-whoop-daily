@@ -32,6 +32,24 @@ import { StatInfoTile } from "@/components/StatInfo";
 import PlayStatsBlock from "@/components/PlayStatsBlock";
 import { PLAY_MODES, PLAY_MODE_BUTTON } from "@/lib/playModeTheme";
 import { tr, trn } from "@/lib/i18n";
+import SignInPrompt from "@/components/SignInPrompt";
+import MainTabBar, { MAIN_TAB_BAR_SPACE, homeNavPreview } from "@/components/MainTabBar";
+import SettingsSheet from "@/components/SettingsSheet";
+import { useAccountGate } from "@/hooks/useAccountGate";
+
+/** Sign-in art for You: a fan of score tier badges. */
+const YouArt: React.FC = () => {
+  const tiers = TIER_LADDER.filter((row) => badgeArt(row.tier)).slice(-3);
+  return (
+    <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "center", gap: SPACE[2] }}>
+      {tiers.map((row, i) => (
+        <div key={row.tier} style={{ transform: `rotate(${(i - 1) * 10}deg) translateY(${i === 1 ? -12 : 0}px)` }}>
+          <CurrentTierBadge tier={row.tier} size={i === 1 ? 120 : 92} />
+        </div>
+      ))}
+    </div>
+  );
+};
 
 const EARN_ROWS = [
   { label: "Played", value: "+1" },
@@ -53,6 +71,12 @@ const YouPage: React.FC = () => {
   const { points, loading } = useWhoopPointsState();
   const { population, loading: populationLoading } = usePointsPopulationState();
   const { email: accountEmail } = useSubscriberStatus();
+  // New nav preview (Felix, 13 Dec 2026): You is a tab; signed-out players get a sign-in moment first.
+  const [newNav] = React.useState(() => umbrella && homeNavPreview() === "b");
+  const [showSettings, setShowSettings] = React.useState(false);
+  const { ready: accountReady, signedIn } = useAccountGate();
+  const [deviceStats, setDeviceStats] = React.useState(false);
+  const promptFirst = umbrella && accountReady && !signedIn && !accountEmail && !deviceStats;
   const [stats, setStats] = React.useState<DailyStats | null>(null);
   const [savedDaily100, setSavedDaily100] = React.useState(false);
   const [streakBadges, setStreakBadges] = React.useState<EarnedBadge[]>([]);
@@ -98,9 +122,45 @@ const YouPage: React.FC = () => {
     ? withStreakBadges(withKeepsake(points.badges, savedDaily100 || hasDaily100Keepsake()), streakBadges)
     : [];
 
+  const tabBar = newNav ? (
+    <>
+      <MainTabBar active="you" onSettings={() => setShowSettings(true)} />
+      {showSettings ? <SettingsSheet product="daily" onClose={() => setShowSettings(false)} /> : null}
+      <div aria-hidden="true" style={{ height: MAIN_TAB_BAR_SPACE, flex: "0 0 auto" }} />
+    </>
+  ) : null;
+
+  if (promptFirst) {
+    return (
+      <DailyFrame gap={SPACE[6]} topControl={!newNav} align="top" contentMaxWidth={420}>
+        {newNav ? null : <HomeControl />}
+        <Helmet><meta name="robots" content="noindex, nofollow" /></Helmet>
+        <MotionReveal index={0} style={{ width: "100%" }}>
+          <SignInPrompt
+            testId="you-signin"
+            title={tr("You")}
+            art={<YouArt />}
+            headline={tr("Ready to see your stats and badges?")}
+            body={tr("Create a free account to keep your streak, score and badges safe on any device.")}
+            mobile={mobile}
+          />
+        </MotionReveal>
+        <button
+          type="button"
+          data-testid="you-device-stats"
+          onClick={() => setDeviceStats(true)}
+          style={{ ...textStyle("caption", mobile), color: COLORS.inkMuted, background: "transparent", border: "none", padding: SPACE[2], textDecoration: "underline", cursor: "pointer" }}
+        >
+          {tr("See stats on this device")}
+        </button>
+        {tabBar}
+      </DailyFrame>
+    );
+  }
+
   return (
     <DailyFrame gap={SPACE[6]} wide topControl={umbrella} align={umbrella ? "top" : "center"}>
-      {umbrella ? <HomeControl /> : null}
+      {umbrella && !newNav ? <HomeControl /> : null}
       <Helmet><meta name="robots" content="noindex, nofollow" /></Helmet>
       <div style={{ width: "100%", minWidth: 0, display: "flex", flexDirection: "column", alignItems: "stretch", gap: SPACE[20] }}>
         <div style={{ display: "grid", gridTemplateColumns: "1fr auto 1fr", alignItems: "center", gap: SPACE[4] }}>
@@ -112,7 +172,7 @@ const YouPage: React.FC = () => {
             )}
           </MotionReveal>
           <MotionReveal index={1}>
-            <h1 style={{ ...textStyle("title", mobile), color: COLORS.ink, textAlign: "center", margin: 0 }}>{tr("Your Stats")}</h1>
+            <h1 style={{ ...textStyle("title", mobile), color: COLORS.ink, textAlign: "center", margin: 0 }}>{newNav ? tr("You") : tr("Your Stats")}</h1>
           </MotionReveal>
           <span aria-hidden="true" />
         </div>
@@ -234,7 +294,8 @@ const YouPage: React.FC = () => {
           </>}
         </Tabs>
       </div>
-      <DailyLegalFooter />
+      {newNav ? null : <DailyLegalFooter />}
+      {tabBar}
     </DailyFrame>
   );
 };

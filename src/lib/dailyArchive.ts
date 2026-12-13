@@ -11,7 +11,6 @@
 // Today's and future puzzles are never playable here.
 // ============================================================================
 
-import { useLayoutEffect } from "react";
 import { LANG } from "@/lib/i18n";
 import { DAILY_LAUNCH_UTC, getDailyNumber, getLocalDateString } from "@/lib/daily";
 
@@ -68,6 +67,9 @@ export function puzzleNumberForDay(year: number, monthIndex: number, day: number
 export interface ArchiveRecord {
   roundsSolved: number;
   totalMisses: number;
+  /** Per-round marks of the kept replay, for the calendar's mini score. Older records lack it. */
+  roundEvents?: ("MISS" | "SOLVE")[][];
+  peekRound?: number | null;
   /** ISO time of the latest replay. */
   at: string;
 }
@@ -119,23 +121,4 @@ export function archiveDayLabel(date: Date): string {
     day: "numeric",
     year: "numeric",
   });
-}
-
-// ---------------------------------------------------------------------------
-// Archive background: light blue pages, so players can tell they have left
-// today's Daily. Stamped on <html> while an archive screen is up; index.css
-// paints the body, and archive screens use ARCHIVE_BG for their own page fill.
-// ---------------------------------------------------------------------------
-
-export const ARCHIVE_BG = "var(--ww-archive-bg)";
-
-/** Sets html[data-archive] while `on`, and removes it on the way out. */
-export function useArchiveTone(on: boolean): void {
-  useLayoutEffect(() => {
-    if (!on) return;
-    const root = document.documentElement;
-    // ?archivebg=deep previews a stronger blue (review only).
-    root.dataset.archive = new URLSearchParams(window.location.search).get("archivebg") === "deep" ? "deep" : "on";
-    return () => { delete root.dataset.archive; };
-  }, [on]);
 }

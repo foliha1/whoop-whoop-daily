@@ -35,6 +35,7 @@ import { ACTIVE_TABLE_KEY, hostLiveness, registerSeatsWithRetry, skippableSeats 
 
 
 import SettingsSheet from "@/components/SettingsSheet";
+import MainTabBar, { MAIN_TAB_BAR_SPACE, homeNavPreview } from "@/components/MainTabBar";
 import { Archive, BarChart3, HelpCircle, Home as HomeIcon, Settings as SettingsIcon, Trophy, User } from "lucide-react";
 import { useViewportHeight, compressionFactor, lerpCompress } from "@/hooks/useViewportHeight";
 import { preloadGameArt } from "@/lib/preloadArt";
@@ -93,11 +94,9 @@ interface MultiplayerWindowProps {
   home?: boolean;
 }
 
-/** Home nav review (Felix, 12 Dec 2026): ?homenav=a|b previews nav options. */
+/** Home nav review (Felix, 12 Dec 2026): ?homenav=a|b previews nav options (kept for the tab, see MainTabBar). */
 function homeNavAtLoad(): "a" | "b" | null {
-  if (typeof window === "undefined") return null;
-  const v = new URLSearchParams(window.location.search).get("homenav");
-  return v === "a" || v === "b" ? v : null;
+  return homeNavPreview();
 }
 
 const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
@@ -1278,31 +1277,6 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
     return (
     <>
       {umbrella && !home && opts.homeControl !== false ? <HomeControl /> : null}
-      {umbrella && home && homeNav === "b" && view.kind === "idle" ? (
-        <>
-          {[
-            { key: "howto", label: tr("How to Play"), icon: <HelpCircle size={22} aria-hidden="true" />, onClick: openHowToReference, side: "left" as const },
-            { key: "settings", label: tr("Settings"), icon: <SettingsIcon size={22} aria-hidden="true" />, onClick: () => setShowSettings(true), side: "right" as const },
-          ].map((b) => (
-            <button
-              key={b.key}
-              type="button"
-              className="ww-press"
-              aria-label={b.label}
-              title={b.label}
-              onClick={b.onClick}
-              style={{
-                position: "fixed", zIndex: 60, top: "calc(env(safe-area-inset-top) + 12px)",
-                [b.side]: `calc(env(safe-area-inset-${b.side}) + 12px)`,
-                width: 44, height: 44, padding: 0, display: "flex", alignItems: "center", justifyContent: "center",
-                background: COLORS.panel, color: COLORS.ink, border: "none", borderRadius: RADIUS.sm, cursor: "pointer",
-              }}
-            >
-              {b.icon}
-            </button>
-          ))}
-        </>
-      ) : null}
       {umbrella && home && view.kind === "idle" && launchNoteOpen ? <LaunchAnnouncement onClose={() => setLaunchNoteOpen(false)} /> : null}
       {umbrella && home && view.kind === "idle" && !launchNoteOpen && levelsNoteOpen ? <LevelsAnnouncement onClose={() => setLevelsNoteOpen(false)} /> : null}
       <DailyFrame gap={colGap} pad={framePad} padX={GAME_SIDE_PAD} contentMaxWidth={GAME_COLUMN_MAX_W} railGap={railGap} fill noRails={umbrella && home && isMobile} topControl={umbrella && !home && opts.homeControl !== false}>
@@ -1369,7 +1343,7 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
         </div>
         </FitColumn>
         {/* Nav option B: room for the floating bar, outside the fitted column so it never shrinks it twice. */}
-        {umbrella && home && homeNav === "b" ? <div aria-hidden="true" style={{ height: 84, flex: "0 0 auto" }} /> : null}
+        {umbrella && home && homeNav === "b" ? <div aria-hidden="true" style={{ height: MAIN_TAB_BAR_SPACE, flex: "0 0 auto" }} /> : null}
       </DailyFrame>
 
       <React.Suspense fallback={null}>
@@ -1886,7 +1860,8 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
             role={umbrella && home ? "navigation" : undefined}
             aria-label={umbrella && home ? tr("Choose a game") : undefined}
           >
-            {umbrella && home ? (
+            {umbrella && home ? (() => {
+              const dailyTile = (
               <button
                 type="button"
                 onClick={() => { trackEvent("home_daily_tapped", { metadata: { played: dailyPlayed } }); navigate(`/daily${window.location.search}`, {
@@ -1901,7 +1876,7 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
                 data-testid="home-daily"
                 data-icon={isDaytime(now) ? "sun" : "moon"}
               >
-                {isDaytime(now) ? (
+                {homeNav === "b" ? null : isDaytime(now) ? (
                   <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
                     <circle cx="16" cy="16" r="5.5" fill="none" stroke={RAW.warmBlack} strokeWidth="2.5" />
                     <path d="M16 3v4M16 25v4M3 16h4M25 16h4M6.8 6.8l2.8 2.8M22.4 22.4l2.8 2.8M25.2 6.8l-2.8 2.8M9.6 22.4l-2.8 2.8" fill="none" stroke={RAW.warmBlack} strokeWidth="2.5" strokeLinecap="round" />
@@ -1920,18 +1895,22 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
                   </div>
                 ) : null}
               </button>
-            ) : null}
-            {/* Nav option B: the archive lives with the Daily, like NYT Games keeps archives in its games list. */}
-            {umbrella && home && homeNav === "b" ? (
-              <Link
-                to="/daily/archive"
-                data-testid="home-daily-archive"
-                className="ww-press"
-                style={{ gridColumn: "1 / -1", marginTop: -SPACE[4], ...buttonStyle("neutral", "md", { mobile: entryMobile, fullWidth: true }), gap: SPACE[2], border: `2px solid ${RAW.warmBlack}`, textDecoration: "none" }}
-              >
-                <Archive size={20} aria-hidden="true" />{tr("Play past Dailies")}
-              </Link>
-            ) : null}
+              );
+              // Nav option B (Felix's mock, 13 Dec 2026): the Daily and its archive share one beige box.
+              return homeNav === "b" ? (
+                <div data-testid="home-daily-group" style={{ gridColumn: "1 / -1", display: "flex", flexDirection: "column", gap: SPACE[4], padding: SPACE[8], background: COLORS.panel, borderRadius: RADIUS.md }}>
+                  {dailyTile}
+                  <Link
+                    to="/daily/archive"
+                    data-testid="home-daily-archive"
+                    className="ww-press"
+                    style={{ ...buttonStyle("neutral", "md", { mobile: entryMobile, fullWidth: true }), background: COLORS.surface, color: COLORS.ink, gap: SPACE[3], border: BORDER.heavy, textDecoration: "none" }}
+                  >
+                    <Archive size={20} aria-hidden="true" />{tr("Daily Archive")}
+                  </Link>
+                </div>
+              ) : dailyTile;
+            })() : null}
             {/* Home nav option A (review, ?homenav=a): Daily extras sit under the Daily tile. */}
             {umbrella && home && homeNav === "a" ? (
               <div data-testid="home-daily-extras" style={{ gridColumn: "1 / -1", display: "grid", gridTemplateColumns: "1fr 1fr", gap: SPACE[4], marginTop: -SPACE[4] }}>
@@ -2051,47 +2030,8 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
               ready screen uses. Last step of the entry stagger. */}
           <EntryReveal index={3} ready={entryReady} style={{ width: "100%" }}>
             {/* Once today's Daily is done, Home offers the archive (Felix, 12 Dec 2026). */}
-            {umbrella && home && homeNav === "b" ? (
-              <>
-                {createPortal(
-                  <nav
-                    data-testid="home-tabbar"
-                    aria-label={tr("Main")}
-                    style={{
-                      position: "fixed", zIndex: 50, left: "50%", transform: "translateX(-50%)",
-                      bottom: "calc(env(safe-area-inset-bottom) + 12px)",
-                      // Same width as the lobby column (the mode tiles), so the bar scales with it.
-                      width: lobbyWidth ?? "min(412px, calc(100% - 32px))", boxSizing: "border-box",
-                      display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: SPACE[1],
-                      padding: SPACE[1], background: COLORS.surface, border: BORDER.heavy, borderRadius: RADIUS.md,
-                      boxShadow: "0 6px 18px rgba(35, 31, 32, 0.18)",
-                    }}
-                  >
-                    {[
-                      { label: tr("Play"), icon: <HomeIcon size={22} aria-hidden="true" />, to: "/", on: true },
-                      { label: tr("Leaderboard"), icon: <Trophy size={22} aria-hidden="true" />, to: "/leaderboard", on: false },
-                      { label: tr("Your Stats"), icon: <User size={22} aria-hidden="true" />, to: "/you", on: false },
-                    ].map((t) => (
-                      <Link
-                        key={t.label}
-                        to={t.to}
-                        className="ww-press"
-                        aria-current={t.on ? "page" : undefined}
-                        style={{
-                          display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 2,
-                          minWidth: 0, height: 56, borderRadius: RADIUS.sm, textDecoration: "none",
-                          background: t.on ? COLORS.ink : "transparent",
-                          color: t.on ? COLORS.surface : COLORS.ink,
-                          ...textStyle("caption", entryMobile), fontSize: 12, lineHeight: 1.1, whiteSpace: "nowrap",
-                        }}
-                      >
-                        {t.icon}{t.label}
-                      </Link>
-                    ))}
-                  </nav>,
-                  document.body,
-                )}
-              </>
+            {umbrella && home && homeNav === "b" && view.kind === "idle" ? (
+              <MainTabBar active="play" width={lobbyWidth} onSettings={() => setShowSettings(true)} />
             ) : null}
             {umbrella && home && dailyPlayed && homeNav === null ? (
               <button
