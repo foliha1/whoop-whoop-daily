@@ -52,6 +52,9 @@ const DailyEmailCapture: React.FC<{
   intro?: React.ReactNode;
   className?: string;
   onDone?: () => void;
+  /** Sign-in form wording, when the caller names it (sign-in moments). */
+  signInHeading?: string;
+  signInBody?: string;
 }> = ({
   source,
   onSubscribed,
@@ -67,6 +70,8 @@ const DailyEmailCapture: React.FC<{
   intro,
   className,
   onDone,
+  signInHeading,
+  signInBody,
 }) => {
   // The results box and the lobby restore are sign-in; pre-launch and the
   // landing page stay an explicit reminder signup. With sign-in off, every box
@@ -80,6 +85,8 @@ const DailyEmailCapture: React.FC<{
         onBlueSurface={onBlueSurface}
         onSignedIn={onSubscribed}
         onChoiceRequiredChange={onChoiceRequiredChange}
+        heading={signInHeading}
+        body={signInBody}
       />
     );
   }

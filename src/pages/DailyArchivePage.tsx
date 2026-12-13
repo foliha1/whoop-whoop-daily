@@ -120,6 +120,8 @@ const DailyArchivePage: React.FC = () => {
             headline={tr("Play every Daily you missed.")}
             body={tr("Sign in with your email to open every past Daily, just for fun.")}
             mobile={mobile}
+            modalHeading={tr("Sign in to open the Daily Archive.")}
+            modalBody={tr("Play every past Daily, just for fun. New or coming back, enter your email and we'll send you a code.")}
           />
         </div>
       </DailyFrame>
