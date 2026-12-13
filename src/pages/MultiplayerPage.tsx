@@ -37,6 +37,8 @@ const prefersReducedMotion = (): boolean => {
 };
 
 import MultiplayerWindow from "@/components/MultiplayerWindow";
+import { homeNavPreview } from "@/components/MainTabBar";
+import { useUmbrella } from "@/lib/launch";
 
 type IntroStatus = "pending" | "running" | "skipped" | "complete" | "timeout" | "none";
 
@@ -46,6 +48,10 @@ interface MultiplayerPageProps {
 
 const MultiplayerPage: React.FC<MultiplayerPageProps> = ({ home = false }) => {
   useBodyScrollLock();
+  const umbrella = useUmbrella();
+  // New-nav Home: the lobby scrolls inside this root so nothing hides under the tab bar.
+  const [newNavHome] = useState(() => homeNavPreview() === "b");
+  const lobbyScrolls = home && umbrella && newNavHome;
   const { theme } = useThemeMode();
   const { roomCode: roomCodeParam } = useParams<{ roomCode?: string }>();
   const [searchParams] = useSearchParams();
@@ -151,8 +157,11 @@ const MultiplayerPage: React.FC<MultiplayerPageProps> = ({ home = false }) => {
         style={{
           height: "var(--ww-vh)",
           width: "100%",
-          // The lobby and every game screen fit the viewport; neither scrolls.
-          overflow: "hidden",
+          // Game screens fit the viewport. The new-nav Home lobby (tab bar) may
+          // be taller than a small phone, so it scrolls (Felix, 13 Dec 2026).
+          overflowX: "hidden",
+          overflowY: lobbyScrolls ? "auto" : "hidden",
+          overscrollBehaviorY: "contain",
           position: "relative",
           isolation: "isolate",
           backgroundColor: COLORS.surface,
