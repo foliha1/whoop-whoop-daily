@@ -449,6 +449,13 @@
       "when": 1797160000000,
       "tag": "0064_leaderboard_all_time",
       "breakpoints": true
+    },
+    {
+      "idx": 65,
+      "version": "7",
+      "when": 1797164348784,
+      "tag": "0065_apply_github_alltime_board",
+      "breakpoints": true
     }
   ]
 }

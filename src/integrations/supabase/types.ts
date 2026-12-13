@@ -1399,6 +1399,18 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: string
       }
+      get_alltime_board: {
+        Args: { p_puzzle_number: number; p_visitor_id: string }
+        Returns: {
+          days_played: number
+          display_name: string
+          is_me: boolean
+          points: number
+          rank_position: number
+          row_key: string
+          total_ranked: number
+        }[]
+      }
       get_daily_board: {
         Args: { p_puzzle_number: number; p_visitor_id: string }
         Returns: {
