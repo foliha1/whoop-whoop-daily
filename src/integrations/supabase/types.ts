@@ -136,6 +136,44 @@ export type Database = {
         }
         Relationships: []
       }
+      board_hidden: {
+        Row: {
+          hidden_at: string
+          hidden_by: string | null
+          row_key: string
+        }
+        ComputedFields: never
+        Insert: {
+          hidden_at?: string
+          hidden_by?: string | null
+          row_key: string
+        }
+        Update: {
+          hidden_at?: string
+          hidden_by?: string | null
+          row_key?: string
+        }
+        Relationships: []
+      }
+      board_names: {
+        Row: {
+          display_name: string
+          updated_at: string
+          visitor_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          display_name: string
+          updated_at?: string
+          visitor_id: string
+        }
+        Update: {
+          display_name?: string
+          updated_at?: string
+          visitor_id?: string
+        }
+        Relationships: []
+      }
       claim_locks: {
         Row: {
           claim_window: number
@@ -1178,6 +1216,10 @@ export type Database = {
           views: number
         }[]
       }
+      admin_set_board_hidden: {
+        Args: { p_hidden: boolean; p_row_key: string }
+        Returns: boolean
+      }
       admin_signin_funnel: {
         Args: { p_days?: number }
         Returns: {
@@ -1227,6 +1269,32 @@ export type Database = {
           runs_started: number
         }[]
       }
+      board_is_me: {
+        Args: { p_identity: string; p_visitor_id: string }
+        Returns: boolean
+      }
+      board_level_rank: { Args: { p_level: string }; Returns: number }
+      board_name_for: {
+        Args: { p_user_id: string; p_visitor_id: string }
+        Returns: string
+      }
+      board_row_key: { Args: { p_identity: string }; Returns: string }
+      board_rows: {
+        Args: { p_from: number; p_to: number }
+        Returns: {
+          game_points: number
+          identity: string
+          peek_used: boolean
+          puzzle_number: number
+          rounds_solved: number
+          server_ms: number
+          study_level: string
+          total_misses: number
+          user_id: string
+          visitor_id: string
+        }[]
+      }
+      board_study_ms: { Args: { p_level: string }; Returns: number }
       caller_visitor: { Args: { p_visitor_id: string }; Returns: string }
       can_preview_umbrella: {
         Args: Record<PropertyKey, never>
@@ -1330,6 +1398,21 @@ export type Database = {
       gen_daily_group_code: {
         Args: Record<PropertyKey, never>
         Returns: string
+      }
+      get_daily_board: {
+        Args: { p_puzzle_number: number; p_visitor_id: string }
+        Returns: {
+          display_name: string
+          is_me: boolean
+          peek_used: boolean
+          rank_position: number
+          rounds_solved: number
+          row_key: string
+          server_ms: number
+          study_level: string
+          total_misses: number
+          total_ranked: number
+        }[]
       }
       get_daily_event_counts: {
         Args: { p_days?: number }
@@ -1450,6 +1533,19 @@ export type Database = {
         Returns: {
           current_streak: number
           longest_streak: number
+        }[]
+      }
+      get_weekly_board: {
+        Args: { p_puzzle_number: number; p_visitor_id: string }
+        Returns: {
+          days_played: number
+          display_name: string
+          is_me: boolean
+          points: number
+          rank_position: number
+          row_key: string
+          total_ranked: number
+          week_start: string
         }[]
       }
       get_whoop_points: {
@@ -1682,6 +1778,10 @@ export type Database = {
         Returns: boolean
       }
       session_email: { Args: Record<PropertyKey, never>; Returns: string }
+      set_board_name: {
+        Args: { p_display_name: string; p_visitor_id: string }
+        Returns: string
+      }
       set_my_display_name: { Args: { p_display_name: string }; Returns: string }
       set_reminder_consent: {
         Args: { p_consented: boolean; p_source?: string }
