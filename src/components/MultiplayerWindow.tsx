@@ -1122,7 +1122,7 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
   const framePad = lerpCompress(t, 12, 24);
   const railGap = lerpCompress(t, 10, 24);
   // Nav option B gives the bar room by trimming the logo, so the lobby keeps its full width.
-  const lockupMax = lerpCompress(t, 120, 251) * (umbrella && home && homeNavAtLoad() === "b" ? 0.72 : 1);
+  const lockupMax = lerpCompress(t, 120, 251);
   // Shared load gate: Friend via document.fonts.ready, plus the Classic lockup
   // stills and the pattern strip decoded — capped so a slow link costs a beat
   // of cream ground, not a blank screen.
@@ -1279,8 +1279,10 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
       {umbrella && !home && opts.homeControl !== false ? <HomeControl /> : null}
       {umbrella && home && view.kind === "idle" && launchNoteOpen ? <LaunchAnnouncement onClose={() => setLaunchNoteOpen(false)} /> : null}
       {umbrella && home && view.kind === "idle" && !launchNoteOpen && levelsNoteOpen ? <LevelsAnnouncement onClose={() => setLevelsNoteOpen(false)} /> : null}
-      <DailyFrame gap={colGap} pad={framePad} padX={GAME_SIDE_PAD} contentMaxWidth={GAME_COLUMN_MAX_W} railGap={railGap} fill noRails={umbrella && home && isMobile} topControl={umbrella && !home && opts.homeControl !== false}>
-        <FitColumn>
+      {/* New nav (?homenav=b): the lobby keeps full size and scrolls under the floating bar
+          when the screen is short, instead of shrinking to fit (Felix, 13 Dec 2026). */}
+      <DailyFrame gap={colGap} pad={framePad} padX={GAME_SIDE_PAD} contentMaxWidth={GAME_COLUMN_MAX_W} railGap={railGap} fill={!(umbrella && home && homeNav === "b")} scroll={umbrella && home && homeNav === "b"} noRails={umbrella && home && isMobile} topControl={umbrella && !home && opts.homeControl !== false}>
+        <FitColumn off={umbrella && home && homeNav === "b"}>
         <div
           style={{
             width: "100%",

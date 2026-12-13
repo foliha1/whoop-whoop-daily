@@ -1664,7 +1664,7 @@ button:not(.ww-no-press):not(:disabled):not([aria-disabled="true"]):active,
 
 /* Narrow screens: the content column reaches the fixed top-left control. */
 .ww-top-control-clear { display: block; flex: 0 0 auto; width: 100%; height: var(--ww-top-clear, 0px); }
-@media (min-width: 560px) { .ww-top-control-clear { height: 0; } }
+/* Large screens keep the band too: the Home control lines up with the column above the content (13 Dec 2026). */
 
 /* ── New badge unlock moment (BadgeUnlockMoment) ─────────────────────────────
    The badge itself moves on springs in JS (toss, coin spin, squash, shake).

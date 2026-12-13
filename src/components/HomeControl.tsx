@@ -53,9 +53,10 @@ const HomeControl: React.FC<{
           : {
               position: "fixed" as const,
               top: "calc(env(safe-area-inset-top) + 12px)",
-              // Large screens: sit just left of the ~420px game column instead of the
-              // far window corner (Felix, 13 Dec 2026). Phones keep the 12px corner.
-              left: "max(calc(env(safe-area-inset-left) + 12px), calc(50vw - 210px - 44px - 24px))",
+              // Large screens: line up with the left edge of the ~420px game column,
+              // in a clear band above the content (Felix, 13 Dec 2026), like a back
+              // button in an app bar. Phones keep the 12px corner.
+              left: "max(calc(env(safe-area-inset-left) + 12px), calc(50vw - 210px))",
             }),
         zIndex: 60,
         flex: "0 0 auto",

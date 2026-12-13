@@ -140,7 +140,7 @@ const YouPage: React.FC = () => {
             testId="you-signin"
             title={tr("You")}
             art={<YouArt />}
-            headline={tr("Keep track of your stats and badges!")}
+            headline={tr("Keep track of your\nstats and badges!")}
             body={tr("Sign in with your email to keep your streak, score and badges on any device.")}
             mobile={mobile}
             footer={

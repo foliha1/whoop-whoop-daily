@@ -47,7 +47,7 @@ const Eyes: React.FC<{ size?: number }> = ({ size = 7 }) => (
     {[3.5, 11.5].map((cx) => (
       <g key={cx}>
         <circle cx={cx} cy={3.5} r={3} fill="#fff" stroke={RAW.warmBlack} strokeWidth={0.9} />
-        <circle cx={cx + 0.6} cy={3.9} r={1.3} fill={RAW.warmBlack} />
+        <circle cx={cx - 0.9} cy={3.6} r={1.3} fill={RAW.warmBlack} />
       </g>
     ))}
   </svg>
@@ -296,6 +296,8 @@ const ArchiveCalendar: React.FC<{ mobile: boolean }> = ({ mobile }) => {
               </h2>
               {arrow(1, canNext)}
             </div>
+            {/* A full-width rule between the month bar and the days (Felix, 13 Dec 2026). */}
+            <div aria-hidden="true" style={{ height: 0, borderTop: BORDER.heavy, marginInline: mobile ? -SPACE[4] : -SPACE[6] }} />
             <div style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", columnGap: SPACE[2], rowGap: SPACE[3] }}>
               {weekdayInitials().map((d, i) => (
                 <div key={`wd-${i}`} aria-hidden="true" style={{ ...textStyle("label", mobile), color: COLORS.inkMuted, textAlign: "center" }}>

@@ -89,7 +89,7 @@ describe("Part 3 Home control", () => {
     expect(b.style.width).toBe("44px");
     expect(b.style.height).toBe("44px");
     expect(b.style.position).toBe("fixed");
-    expect(src("src/components/HomeControl.tsx")).toContain(`left: "max(calc(env(safe-area-inset-left) + 12px), calc(50vw - 210px - 44px - 24px))"`);
+    expect(src("src/components/HomeControl.tsx")).toContain(`left: "max(calc(env(safe-area-inset-left) + 12px), calc(50vw - 210px))"`);
     expect(b.textContent).toBe("Home");
   });
 

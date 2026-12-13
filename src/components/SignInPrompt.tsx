@@ -34,7 +34,7 @@ const SignInPrompt: React.FC<{
       <h1 style={{ ...textStyle("title", mobile), color: COLORS.ink, margin: 0 }}>{title}</h1>
       <div aria-hidden="true" style={{ width: "100%", display: "flex", justifyContent: "center" }}>{art}</div>
       <div style={{ display: "flex", flexDirection: "column", gap: SPACE[6], alignItems: "center" }}>
-        <h2 style={{ ...textStyle("hero", mobile), fontSize: headlineSize, lineHeight: 1.05, color: COLORS.ink, margin: 0, maxWidth: 380 }}>{headline}</h2>
+        <h2 style={{ ...textStyle("hero", mobile), fontSize: headlineSize, lineHeight: 1.05, color: COLORS.ink, margin: 0, maxWidth: 380, whiteSpace: "pre-line" }}>{headline}</h2>
         <p style={{ ...textStyle("body", mobile), color: COLORS.inkMuted, margin: 0, maxWidth: 340 }}>{body}</p>
       </div>
       <div style={{ width: "100%", maxWidth: 320, display: "flex", flexDirection: "column", alignItems: "center", gap: SPACE[4] }}>
@@ -47,8 +47,8 @@ const SignInPrompt: React.FC<{
         >
           {tr("Sign In with Email")}
         </button>
-        <p style={{ ...textStyle("caption", mobile), color: COLORS.inkMuted, margin: 0 }}>
-          {tr("New or coming back, it's the same step. No password, just a code.")}
+        <p style={{ ...textStyle("caption", mobile), color: COLORS.inkMuted, margin: 0, whiteSpace: "pre-line" }}>
+          {tr("New or coming back, it's the same step.\nNo password, just a code.")}
         </p>
         {footer}
       </div>

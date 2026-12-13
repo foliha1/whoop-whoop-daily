@@ -26,7 +26,8 @@ import {
   getMusicEnabled,
   setMusicEnabled,
 } from "@/lib/sounds";
-import CloseButton from "@/components/CloseButton";
+import { ChevronRight, X } from "lucide-react";
+import DailyEmailModal from "@/components/DailyEmailModal";
 import { useMotionExit } from "@/hooks/useMotionExit";
 import {
   deleteAccount,
@@ -38,7 +39,6 @@ import {
 } from "@/lib/account";
 import { SIGN_IN_ENABLED } from "@/lib/featureFlags";
 import DisplayNameEditor from "@/components/DisplayNameEditor";
-import DailyRecognition from "@/components/DailyRecognition";
 import { formatStreakLine } from "@/lib/dailyResults";
 import { useUmbrella } from "@/lib/launch";
 import InstallAppButton from "@/components/InstallAppButton";
@@ -61,11 +61,27 @@ const labelStyle: React.CSSProperties = {
   color: COLORS.inkMuted,
 };
 
+const sectionStyle: React.CSSProperties = { display: "flex", flexDirection: "column", gap: 8 };
+const groupStyle: React.CSSProperties = { border: BORDER.heavy, borderRadius: RADIUS.sm, boxSizing: "border-box", overflow: "hidden" };
+const rowLine = `1px solid ${COLORS.inkMuted}`;
+const segStyle = (active: boolean): React.CSSProperties => ({
+  flex: 1,
+  minHeight: TOUCH,
+  cursor: "pointer",
+  fontFamily: FONT_FAMILY,
+  fontSize: 15,
+  letterSpacing: "0.03em",
+  ...buttonStyle("quiet", "md", { selected: active }),
+  boxSizing: "border-box",
+});
+
 const Toggle: React.FC<{
   label: string;
   checked: boolean;
   onChange: (next: boolean) => void;
-}> = ({ label, checked, onChange }) => (
+  /** List-row look: label in the control face instead of the small caps label. */
+  plain?: boolean;
+}> = ({ label, checked, onChange, plain = false }) => (
   <div
     style={{
       display: "flex",
@@ -75,7 +91,7 @@ const Toggle: React.FC<{
       minHeight: TOUCH,
     }}
   >
-    <span style={{ ...labelStyle, color: COLORS.ink }}>{label}</span>
+    <span style={plain ? { ...textStyle("control"), color: COLORS.ink } : { ...labelStyle, color: COLORS.ink }}>{label}</span>
     <button
       type="button"
       role="switch"
@@ -171,6 +187,7 @@ const SettingsSheet: React.FC<SettingsSheetProps> = ({ onClose, product, onHowTo
   const [reminder, setReminderState] = useState<boolean | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [accountMsg, setAccountMsg] = useState<string | null>(null);
+  const [signInOpen, setSignInOpen] = useState(false);
 
   useEffect(() => onAccountChange(setAccount), []);
   useEffect(() => {
@@ -232,248 +249,176 @@ const SettingsSheet: React.FC<SettingsSheetProps> = ({ onClose, product, onHowTo
           boxSizing: "border-box",
         }}
       >
+        {/* Cleaned-up layout (Felix, 13 Dec 2026): title + plain X, then Account,
+            Look, Sound, Your name, Help, and the legal line. Same controls as before. */}
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-          <h2
-            id="settings-sheet-title"
-            style={{
-              margin: 0,
-              fontFamily: FONT_FAMILY,
-              fontSize: 22,
-              letterSpacing: "0.04em",
-              textTransform: "uppercase",
-              color: COLORS.ink,
-            }}
-          >
+          <h2 id="settings-sheet-title" style={{ ...textStyle("title"), margin: 0, color: COLORS.ink }}>
             {tr("Settings")}
           </h2>
-          <CloseButton
-            label={tr("Close")}
+          <button
+            type="button"
+            className="ww-press"
             onClick={requestExit}
-            ariaLabel={tr("Close settings")}
+            aria-label={tr("Close settings")}
             data-testid="settings-sheet-close"
-          />
+            style={{ all: "unset", cursor: "pointer", width: TOUCH, height: TOUCH, display: "flex", alignItems: "center", justifyContent: "center", marginRight: -10, color: COLORS.ink }}
+          >
+            <X size={26} strokeWidth={2.25} aria-hidden="true" />
+          </button>
         </div>
 
-        {/* Appearance */}
-        <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+        {/* Account */}
+        {umbrella || (SIGN_IN_ENABLED && product === "daily" && account) ? (
+          <section style={sectionStyle}>
+            <p style={labelStyle}>{tr("Account")}</p>
+            {SIGN_IN_ENABLED && account ? (
+              <div data-testid="settings-account" style={{ ...groupStyle, padding: 12, gap: 10, display: "flex", flexDirection: "column" }}>
+                <p style={{ ...textStyle("caption"), margin: 0, color: COLORS.ink, overflowWrap: "anywhere" }}>
+                  {tr("Signed in as {email}", { email: account ?? "" })}
+                </p>
+                {reminder !== null && (
+                  <Toggle
+                    plain
+                    label={tr("Daily email")}
+                    checked={reminder}
+                    onChange={(next) => {
+                      setReminderState(next);
+                      void setReminder(next, "settings");
+                    }}
+                  />
+                )}
+                {product === "daily" && (
+                  <a href="/you" style={{ ...buttonStyle("secondary", "md", { fullWidth: true }), width: "100%" }} data-testid="settings-you-link">
+                    {tr("Your Stats")}
+                  </a>
+                )}
+                <button type="button" onClick={() => void signOut()} style={{ ...buttonStyle("ink", "md", { fullWidth: true }), width: "100%" }}>
+                  {tr("Sign Out")}
+                </button>
+                {confirmDelete ? (
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const ok = await deleteAccount();
+                      setAccountMsg(ok ? tr("Your account was deleted.") : tr("Couldn't delete right now. Try again."));
+                      setConfirmDelete(false);
+                      if (ok) window.location.reload();
+                    }}
+                    style={{ ...buttonStyle("dangerConfirm", "md", { fullWidth: true }), width: "100%" }}
+                  >
+                    {tr("Tap Again to Delete Everything")}
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setConfirmDelete(true)}
+                    style={{ all: "unset", cursor: "pointer", alignSelf: "center", ...textStyle("caption"), color: COLORS.redText, textDecoration: "underline", padding: 4 }}
+                  >
+                    {tr("Delete Account")}
+                  </button>
+                )}
+                {accountMsg && <p role="status" style={{ ...textStyle("caption"), margin: 0 }}>{accountMsg}</p>}
+              </div>
+            ) : umbrella ? (
+              <div data-testid="settings-signin" style={{ ...groupStyle, padding: 12, gap: 8, display: "flex", flexDirection: "column" }}>
+                {dailyHistory?.streak != null && dailyHistory.streak >= 1 ? (
+                  <p style={{ ...textStyle("caption"), margin: 0, color: COLORS.ink }}>{formatStreakLine(dailyHistory.streak)}</p>
+                ) : null}
+                <p style={{ ...textStyle("caption"), margin: 0, color: COLORS.inkMuted }}>
+                  {tr("Sign in with your email to keep your streak and points on any device. No password, just a code.")}
+                </p>
+                <button type="button" className="ww-press" data-testid="settings-signin-button" onClick={() => setSignInOpen(true)} style={{ ...buttonStyle("ink", "md", { fullWidth: true }), width: "100%" }}>
+                  {tr("Sign In with Email")}
+                </button>
+              </div>
+            ) : null}
+          </section>
+        ) : null}
+
+        {/* Look */}
+        <section style={sectionStyle}>
           <p style={labelStyle}>{tr("Appearance")}</p>
           <div role="group" aria-label={tr("Appearance")} style={{ display: "flex", gap: 8 }}>
-            {APPEARANCE_OPTIONS.map((opt) => {
-              const active = mode === opt.value;
-              return (
-                <button
-                  key={opt.value}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => setMode(opt.value)}
-                  className="ww-press"
-                  style={{
-                    flex: 1,
-                    minHeight: TOUCH,
-                    cursor: "pointer",
-                    fontFamily: FONT_FAMILY,
-                    fontSize: 15,
-                    letterSpacing: "0.03em",
-                    ...buttonStyle("quiet", "md", { selected: active }),
-                    boxSizing: "border-box",
-                  }}
-                >
-                  {opt.label}
-                </button>
-              );
-            })}
+            {APPEARANCE_OPTIONS.map((opt) => (
+              <button key={opt.value} type="button" aria-pressed={mode === opt.value} onClick={() => setMode(opt.value)} className="ww-press" style={segStyle(mode === opt.value)}>
+                {opt.label}
+              </button>
+            ))}
           </div>
-        </div>
-
-        {/* Language: saved per device; the page reloads so every screen switches together. */}
-        <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-          <p style={labelStyle}>{tr("Language")}</p>
+          {/* Language: saved per device; the page reloads so every screen switches together. */}
+          <p style={{ ...labelStyle, marginTop: 6 }}>{tr("Language")}</p>
           <div role="group" aria-label={tr("Language")} style={{ display: "flex", gap: 8 }}>
-            {LANGS.map((opt) => {
-              const active = LANG === opt.value;
-              return (
-                <button
-                  key={opt.value}
-                  type="button"
-                  lang={opt.value}
-                  aria-pressed={active}
-                  data-testid={`settings-lang-${opt.value}`}
-                  onClick={() => setLang(opt.value)}
-                  className="ww-press"
-                  style={{
-                    flex: 1,
-                    minHeight: TOUCH,
-                    cursor: "pointer",
-                    fontFamily: FONT_FAMILY,
-                    fontSize: 15,
-                    letterSpacing: "0.03em",
-                    ...buttonStyle("quiet", "md", { selected: active }),
-                    boxSizing: "border-box",
-                  }}
-                >
-                  {opt.label}
-                </button>
-              );
-            })}
+            {LANGS.map((opt) => (
+              <button key={opt.value} type="button" lang={opt.value} aria-pressed={LANG === opt.value} data-testid={`settings-lang-${opt.value}`} onClick={() => setLang(opt.value)} className="ww-press" style={segStyle(LANG === opt.value)}>
+                {opt.label}
+              </button>
+            ))}
           </div>
-        </div>
+        </section>
 
-        {/* Spook Spook — Halloween card art, only while the season is open */}
-        {skinSeasonOpen() && (
-          <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-            <Toggle
-              label="Spook Spook"
-              checked={skin}
-              onChange={(next) => setSkinEnabled(next)}
-            />
+        {/* Sound and seasonal looks, one list */}
+        <section style={sectionStyle}>
+          <p style={labelStyle}>{tr("Sound and Effects")}</p>
+          <div style={groupStyle}>
+            {[
+              { key: "sfx", label: tr("Sound effects"), checked: sfx, on: (next: boolean) => { setSfxEnabled(next); setSfx(next); } },
+              { key: "music", label: tr("Music"), checked: music, on: (next: boolean) => { setMusicEnabled(next); setMusic(next); } },
+              ...(snowSeasonOpen() ? [{ key: "snow", label: tr("Holiday Snow"), checked: snow, on: (next: boolean) => setSnowSkinEnabled(next) }] : []),
+              ...(skinSeasonOpen() ? [{ key: "spook", label: "Spook Spook", checked: skin, on: (next: boolean) => setSkinEnabled(next) }] : []),
+              ...(holoDayOpen() ? [{ key: "holo", label: "Holo Day", checked: holo, on: (next: boolean) => setHoloSkinEnabled(next) }] : []),
+            ].map((row, i) => (
+              <div key={row.key} style={{ padding: "0 12px", borderTop: i > 0 ? rowLine : undefined }}>
+                <Toggle plain label={row.label} checked={row.checked} onChange={row.on} />
+              </div>
+            ))}
+          </div>
+          {snowSeasonOpen() || skinSeasonOpen() || holoDayOpen() ? (
             <p style={{ ...textStyle("caption"), color: COLORS.inkMuted, margin: 0 }}>
-              {tr("Updates next time you open the game.")}
+              {tr("Seasonal looks update next time you open the game.")}
             </p>
-          </div>
-        )}
-
-        {/* Holo Day: the Daily #100 skin, only on 18 Nov (player's local day) */}
-        {holoDayOpen() && (
-          <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-            <Toggle
-              label="Holo Day"
-              checked={holo}
-              onChange={(next) => setHoloSkinEnabled(next)}
-            />
-            <p style={{ ...textStyle("caption"), color: COLORS.inkMuted, margin: 0 }}>
-              {tr("Updates next time you open the game.")}
-            </p>
-          </div>
-        )}
-
-        {/* Holiday Snow: the Christmas skin, 1 Dec – 1 Jan (player's local day) */}
-        {snowSeasonOpen() && (
-          <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-            <Toggle
-              label={tr("Holiday Snow")}
-              checked={snow}
-              onChange={(next) => setSnowSkinEnabled(next)}
-            />
-            <p style={{ ...textStyle("caption"), color: COLORS.inkMuted, margin: 0 }}>
-              {tr("Updates next time you open the game.")}
-            </p>
-          </div>
-        )}
-
-        {/* Sound effects */}
-        <Toggle
-          label={tr("Sound effects")}
-          checked={sfx}
-          onChange={(next) => {
-            setSfxEnabled(next);
-            setSfx(next);
-          }}
-        />
-
-        <Toggle
-          label={tr("Music")}
-          checked={music}
-          onChange={(next) => {
-            setMusicEnabled(next);
-            setMusic(next);
-          }}
-        />
+          ) : null}
+        </section>
 
         {/* Umbrella Part 1: the global name editor appears only after launch
             (or for a signed-in admin previewing). */}
         {umbrella && <DisplayNameEditor mobile={false} />}
 
-        {/* Home already has a How to Play button beside the gear. */}
-        {product === "home" ? null : onHowTo ? (
-          <button type="button" onClick={onHowTo} style={{ ...buttonStyle("ink", "md", { fullWidth: true }), width: "100%" }}>
-            {tr("How to Play")}
-          </button>
-        ) : (
-          <a href="/about#how-to-play" style={{ ...buttonStyle("ink", "md", { fullWidth: true }), width: "100%" }}>
-            {tr("How to Play")}
-          </a>
-        )}
-
-        {umbrella && <InstallAppButton />}
-
-        {umbrella && product === "home" && dailyHistory ? (
-          <section data-testid="settings-daily-history" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-            <p style={labelStyle}>{tr("Daily history")}</p>
-            {dailyHistory.streak !== null && dailyHistory.streak >= 1 ? (
-              <p style={{ ...labelStyle, textTransform: "none", letterSpacing: 0, color: COLORS.ink, textAlign: "center" }}>
-                {formatStreakLine(dailyHistory.streak)}
-              </p>
-            ) : null}
-            <DailyRecognition
-              email={dailyHistory.email}
-              onForget={dailyHistory.onForget}
-              onRestored={dailyHistory.onRestored}
-            />
-          </section>
-        ) : null}
-
-        {/* The Whoop Score and all-time numbers require an account. */}
-        {SIGN_IN_ENABLED && product === "daily" && account && (
-          <a href="/you" style={{ ...buttonStyle("secondary", "md", { fullWidth: true }), width: "100%" }} data-testid="settings-you-link">
-            {tr("Your Stats")}
-          </a>
-        )}
-
-        {SIGN_IN_ENABLED && product === "daily" && account && (
-          <div data-testid="settings-account" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-            <p style={labelStyle}>{tr("Account")}</p>
-            <p style={{ ...labelStyle, textTransform: "none", letterSpacing: 0, fontSize: 14, color: COLORS.ink, overflowWrap: "anywhere" }}>
-              {tr("Signed in as {email}", { email: account ?? "" })}
-            </p>
-            {reminder !== null && (
-              <Toggle
-                label={tr("Daily email")}
-                checked={reminder}
-                onChange={(next) => {
-                  setReminderState(next);
-                  void setReminder(next, "settings");
-                }}
-              />
-            )}
-            <button
-              type="button"
-              onClick={() => void signOut()}
-              style={{ ...buttonStyle("ink", "md", { fullWidth: true }), width: "100%" }}
-            >
-              {tr("Sign Out")}
-            </button>
-            {confirmDelete ? (
-              <button
-                type="button"
-                onClick={async () => {
-                  const ok = await deleteAccount();
-                  setAccountMsg(ok ? tr("Your account was deleted.") : tr("Couldn't delete right now. Try again."));
-                  setConfirmDelete(false);
-                  if (ok) window.location.reload();
-                }}
-                style={{ ...buttonStyle("dangerConfirm", "md", { fullWidth: true }), width: "100%" }}
-              >
-                {tr("Tap Again to Delete Everything")}
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setConfirmDelete(true)}
-                style={{ ...buttonStyle("danger", "md", { fullWidth: true }), width: "100%" }}
-              >
-                {tr("Delete Account")}
-              </button>
-            )}
-            {accountMsg && <p role="status" style={{ ...labelStyle, textTransform: "none" }}>{accountMsg}</p>}
+        {/* Help */}
+        <section style={sectionStyle}>
+          <p style={labelStyle}>{tr("Help")}</p>
+          <div style={groupStyle}>
+            {[
+              onHowTo
+                ? { key: "howto", label: tr("How to Play"), onClick: onHowTo }
+                : { key: "howto", label: tr("How to Play"), href: "/about#how-to-play" },
+              { key: "faq", label: "FAQ", href: "/faq" },
+              { key: "contact", label: tr("Contact Us"), href: "mailto:hello@whoop-whoop.com" },
+            ].map((row, i) => {
+              const style: React.CSSProperties = { all: "unset", boxSizing: "border-box", cursor: "pointer", width: "100%", minHeight: 48, padding: "0 12px", display: "flex", alignItems: "center", justifyContent: "space-between", ...textStyle("control"), color: COLORS.ink, borderTop: i > 0 ? rowLine : undefined };
+              const inner = <>{row.label}<ChevronRight size={20} aria-hidden="true" /></>;
+              return "href" in row && row.href
+                ? <a key={row.key} href={row.href} style={style}>{inner}</a>
+                : <button key={row.key} type="button" onClick={"onClick" in row ? row.onClick : undefined} style={style}>{inner}</button>;
+            })}
           </div>
-        )}
+          {umbrella && <InstallAppButton />}
+        </section>
 
-        {/* Privacy, terms and the copyright live here now, off the lobby (Felix, 13 Dec 2026). */}
+        {/* Privacy, terms and the copyright live here, off the lobby (Felix, 13 Dec 2026). */}
         {umbrella && (
-          <div data-testid="settings-legal" style={{ paddingTop: 8 }}>
+          <div data-testid="settings-legal" style={{ paddingTop: 4 }}>
             <DailyLegalFooter />
           </div>
         )}
+        {signInOpen ? (
+          <DailyEmailModal
+            mode="restore"
+            floating
+            heading={tr("Sign in with your email.")}
+            onClose={() => setSignInOpen(false)}
+            onSubscribed={(email, restored) => dailyHistory?.onRestored(email, restored)}
+          />
+        ) : null}
       </div>
     </div>
   );
