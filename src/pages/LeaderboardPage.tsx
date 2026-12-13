@@ -35,7 +35,6 @@ import {
   type WeeklyBoardRow,
 } from "@/lib/leaderboards";
 import MainTabBar, { MAIN_TAB_BAR_SPACE, homeNavPreview } from "@/components/MainTabBar";
-import SettingsSheet from "@/components/SettingsSheet";
 import { tr } from "@/lib/i18n";
 import { BORDER, BUTTON_PALETTE, COLORS, RADIUS, SPACE, buttonStyle, textStyle } from "@/lib/tokens";
 
@@ -131,7 +130,6 @@ const LeaderboardPage: React.FC = () => {
   const puzzleNumber = getDailyNumber();
   // New nav preview (Felix, 13 Dec 2026): the Leaderboard is a tab of the bottom bar.
   const [newNav] = React.useState(() => umbrella && homeNavPreview() === "b");
-  const [showSettings, setShowSettings] = React.useState(false);
 
   React.useEffect(() => {
     let live = true;
@@ -271,7 +269,7 @@ const LeaderboardPage: React.FC = () => {
           <p data-testid="board-name-nudge" style={{ ...textStyle("caption", mobile), color: COLORS.inkMuted, textAlign: "center", margin: 0 }}>
             {tr("Want your name up there?")}{" "}
             {newNav
-              ? <button type="button" onClick={() => setShowSettings(true)} style={{ font: "inherit", color: COLORS.ink, background: "transparent", border: "none", padding: 0, textDecoration: "underline", cursor: "pointer" }}>{tr("Pick one in Settings")}</button>
+              ? <Link to="/settings" style={{ color: COLORS.ink }}>{tr("Pick one in Settings")}</Link>
               : <Link to="/you" style={{ color: COLORS.ink }}>{tr("Pick one in Your Stats")}</Link>}
           </p>
         )}
@@ -284,8 +282,7 @@ const LeaderboardPage: React.FC = () => {
       {newNav ? null : <DailyLegalFooter />}
       {newNav ? (
         <>
-          <MainTabBar active="leaderboard" onSettings={() => setShowSettings(true)} />
-          {showSettings ? <SettingsSheet product="daily" onClose={() => setShowSettings(false)} /> : null}
+          <MainTabBar active="leaderboard" />
           <div aria-hidden="true" style={{ height: MAIN_TAB_BAR_SPACE, flex: "0 0 auto" }} />
         </>
       ) : null}

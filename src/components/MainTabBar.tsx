@@ -14,7 +14,7 @@ import { BORDER, COLORS, RADIUS, RAW, SPACE, textStyle } from "@/lib/tokens";
 import { GAME_COLUMN_MAX_W, GAME_SIDE_PAD } from "@/lib/layout";
 import { tr } from "@/lib/i18n";
 
-export type MainTab = "play" | "leaderboard" | "you";
+export type MainTab = "play" | "leaderboard" | "you" | "settings";
 
 /** Bottom space a page leaves so its last content clears the bar (64 + 2x12 pad + border + 12 gap). */
 export const MAIN_TAB_BAR_SPACE = 112;
@@ -52,7 +52,7 @@ const PlayIcon: React.FC<{ on: boolean }> = ({ on }) => {
         d="M6 1.2l1.1 2.4 2.5-.9-.9 2.5L11.1 6.3l-2.4 1.1.9 2.5-2.5-.9L6 11.4 4.9 9l-2.5.9.9-2.5L.9 6.3l2.4-1.1-.9-2.5 2.5.9z"
         fill={on ? RAW.orange : ink}
       />
-      <rect x="13.4" y="1.8" width="9" height="9" fill={on ? RAW.cream : ink} />
+      <rect x="13.4" y="1.8" width="9" height="9" fill={on ? COLORS.surface : ink} />
       <circle cx="6" cy="18" r="4.6" fill={on ? RAW.blue : ink} />
       <path d="M17.9 13.2l5 9.2h-10z" fill={on ? RAW.red : ink} />
     </svg>
@@ -64,21 +64,19 @@ const PlayIcon: React.FC<{ on: boolean }> = ({ on }) => {
 // App, outside the routes) draws it, so it never unmounts or flashes between
 // tabs. It rises in once per visit; on a tap the selected pill starts gliding
 // to the new tab right away, even while the next page is still loading.
-type BarProps = { active: MainTab; width?: number | null; onSettings: () => void; hidden?: boolean };
+type BarProps = { active: MainTab; width?: number | null; hidden?: boolean };
 let slot: BarProps | null = null;
 const subs = new Set<() => void>();
 let clearTimer: number | undefined;
 const emit = () => subs.forEach((fn) => fn());
 const subscribe = (fn: () => void) => { subs.add(fn); return () => { subs.delete(fn); }; };
-const TAB_PATHS = new Set(["/", "/you", "/leaderboard"]);
+const TAB_PATHS = new Set(["/", "/you", "/leaderboard", "/settings"]);
 
 /** A page's claim on the bar. Renders nothing itself; see MainTabBarHost. */
-const MainTabBar: React.FC<BarProps> = ({ active, width, onSettings, hidden = false }) => {
-  const settingsRef = React.useRef(onSettings);
-  settingsRef.current = onSettings;
+const MainTabBar: React.FC<BarProps> = ({ active, width, hidden = false }) => {
   React.useLayoutEffect(() => {
     window.clearTimeout(clearTimer);
-    slot = { active, width, hidden, onSettings: () => settingsRef.current() };
+    slot = { active, width, hidden };
     emit();
     return () => {
       // Cleared at once; the host keeps drawing the last bar while a tab tap is
@@ -113,11 +111,12 @@ export const MainTabBarHost: React.FC = () => {
   }, [show, entered]);
   if (!show || !current) return null;
   const active = tapped ?? current.active;
-  const tabs: { key: MainTab | "settings"; label: string; icon: React.ReactNode; to?: string }[] = [
+  // Settings is a page now, not a modal (Felix, 13 Dec 2026).
+  const tabs: { key: MainTab; label: string; icon: React.ReactNode; to: string }[] = [
     { key: "play", label: tr("Play"), icon: <PlayIcon on={active === "play"} />, to: "/" },
     { key: "leaderboard", label: tr("Leaderboard"), icon: <Trophy size={24} strokeWidth={2} aria-hidden="true" />, to: "/leaderboard" },
     { key: "you", label: tr("You"), icon: <User size={24} strokeWidth={2} aria-hidden="true" />, to: "/you" },
-    { key: "settings", label: tr("Settings"), icon: <SettingsIcon size={24} strokeWidth={2} aria-hidden="true" /> },
+    { key: "settings", label: tr("Settings"), icon: <SettingsIcon size={24} strokeWidth={2} aria-hidden="true" />, to: "/settings" },
   ];
   const activeIndex = tabs.findIndex((t) => t.key === active);
   const cell = (on: boolean): React.CSSProperties => ({
@@ -151,25 +150,19 @@ export const MainTabBarHost: React.FC = () => {
           background: COLORS.ink, borderRadius: RADIUS.sm,
         }}
       />
-      {tabs.map((t) =>
-        t.to ? (
+      {tabs.map((t) => (
           <Link
             key={t.key}
             to={t.to}
             className="ww-press ww-tab-cell"
             data-testid={`tab-${t.key}`}
             aria-current={current.active === t.key ? "page" : undefined}
-            onClick={() => { if (t.key !== current.active) setTapped(t.key as MainTab); }}
+            onClick={() => { if (t.key !== current.active) setTapped(t.key); }}
             style={cell(active === t.key)}
           >
             {t.icon}{t.label}
           </Link>
-        ) : (
-          <button key={t.key} type="button" className="ww-press ww-tab-cell" data-testid={`tab-${t.key}`} onClick={current.onSettings} style={cell(false)}>
-            {t.icon}{t.label}
-          </button>
-        ),
-      )}
+      ))}
     </nav>
   );
   return createPortal(bar, document.body);

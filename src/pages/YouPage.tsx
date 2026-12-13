@@ -34,7 +34,6 @@ import { PLAY_MODES, PLAY_MODE_BUTTON } from "@/lib/playModeTheme";
 import { tr, trn } from "@/lib/i18n";
 import SignInPrompt from "@/components/SignInPrompt";
 import MainTabBar, { MAIN_TAB_BAR_SPACE, homeNavPreview } from "@/components/MainTabBar";
-import SettingsSheet from "@/components/SettingsSheet";
 import { useAccountGate } from "@/hooks/useAccountGate";
 
 /** Sign-in art for You: a fan of badges, mostly non-tier (Felix, 13 Dec 2026): streak, a tier, a skill badge. */
@@ -77,7 +76,6 @@ const YouPage: React.FC = () => {
   const { email: accountEmail } = useSubscriberStatus();
   // New nav preview (Felix, 13 Dec 2026): You is a tab; signed-out players get a sign-in moment first.
   const [newNav] = React.useState(() => umbrella && homeNavPreview() === "b");
-  const [showSettings, setShowSettings] = React.useState(false);
   const { ready: accountReady, signedIn } = useAccountGate();
   const [deviceStats, setDeviceStats] = React.useState(false);
   const promptFirst = umbrella && accountReady && !signedIn && !accountEmail && !deviceStats;
@@ -128,8 +126,7 @@ const YouPage: React.FC = () => {
 
   const tabBar = newNav ? (
     <>
-      <MainTabBar active="you" onSettings={() => setShowSettings(true)} />
-      {showSettings ? <SettingsSheet product="daily" onClose={() => setShowSettings(false)} /> : null}
+      <MainTabBar active="you" />
       <div aria-hidden="true" style={{ height: MAIN_TAB_BAR_SPACE, flex: "0 0 auto" }} />
     </>
   ) : null;
