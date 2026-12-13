@@ -48,8 +48,9 @@ describe("page card loaders", () => {
   it("shows a card until Your Stats resolves, then keeps the existing error state", () => {
     const view = render(wrap("/you", <YouPage />));
     expect(screen.getByRole("status", { name: "Loading Your Stats" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Your Stats" })).toBeInTheDocument();
-    expect(screen.getByTestId("home-control")).toBeInTheDocument();
+    // New nav (default since 13 Dec 2026): the page is the "You" tab, no Home corner button.
+    expect(screen.getByRole("heading", { name: "You" })).toBeInTheDocument();
+    expect(screen.queryByTestId("home-control")).not.toBeInTheDocument();
     pointsState = { points: null, loading: false };
     view.rerender(wrap("/you", <YouPage />));
     expect(screen.queryByRole("status", { name: "Loading Your Stats" })).not.toBeInTheDocument();
