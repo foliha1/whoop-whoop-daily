@@ -142,6 +142,10 @@ All colors MUST be HSL.
   body {
     @apply bg-background text-foreground;
     font-family: "Friend", Georgia, "Times New Roman", serif;
+    /* Pages paint their own colour on <body> (DailyFrame). Between a cream
+       page and a khaki one the colour now eases over while the new page fades
+       in, instead of the whole screen snapping in one frame. */
+    transition: background-color var(--ww-ui-enter, 250ms) var(--ww-ui-ease, ease-out);
   }
 
   html, body {
@@ -1772,6 +1776,21 @@ button:not(.ww-no-press):not(:disabled):not([aria-disabled="true"]):active,
 /* The fade band behind the bar only fades in (it spans the full width). */
 @keyframes ww-tabbar-fade-in { from { opacity: 0; } to { opacity: 1; } }
 .ww-tabbar-fade-in { animation: ww-tabbar-fade-in 320ms ease-out 160ms both; }
+/* Full-screen How to Play (Daily and Classic) fades in over the screen it opens from. */
+@keyframes ww-screen-in { from { opacity: 0; } to { opacity: 1; } }
+.ww-screen-in { animation: ww-screen-in var(--ww-ui-enter, 250ms) var(--ww-ui-ease, ease-out) both; }
+/* Loading cards wait 300ms before fading in (CardFlipLoader). */
+@keyframes ww-loader-delay { from { opacity: 0; } to { opacity: 1; } }
+.ww-loader-delay { animation: ww-loader-delay 200ms ease-out 300ms both; }
+/* Leaving a tab page for one without the bar (Daily, Solo...): the bar fades
+   out with the page; coming back it fades in with it, instead of popping. */
+.ww-tabbar-out { opacity: 0; transition: opacity var(--ww-ui-exit, 150ms) var(--ww-ui-ease, ease-out); pointer-events: none; }
+@keyframes ww-tabbar-back { from { opacity: 0; } to { opacity: 1; } }
+.ww-tabbar-back { animation: ww-tabbar-back var(--ww-ui-enter, 250ms) var(--ww-ui-ease, ease-out) both; }
+/* The fade band's colour follows the page colour smoothly (a gradient cannot
+   transition, a registered colour property can). */
+@property --ww-tabfade { syntax: "<color>"; inherits: false; initial-value: transparent; }
+.ww-tabbar-band { transition: --ww-tabfade var(--ww-ui-enter, 250ms) var(--ww-ui-ease, ease-out), opacity var(--ww-ui-exit, 150ms) var(--ww-ui-ease, ease-out); }
 .ww-tab-pill { transition: left 280ms var(--ww-ui-ease, cubic-bezier(0.23, 1, 0.32, 1)); }
 .ww-tab-cell, .ww-tab-cell svg * { transition: color 200ms ease-out, fill 200ms ease-out; }
 
@@ -1779,4 +1798,5 @@ button:not(.ww-no-press):not(:disabled):not([aria-disabled="true"]):active,
   .ww-cal-month, .ww-cal-pop, .ww-art-toss { animation-name: ww-ui-revisit; transform: none; animation-delay: 0ms; }
   .ww-tabbar-in { animation: ww-ui-revisit 200ms ease-out both; }
   .ww-tab-pill { transition: none; }
+  .ww-tabbar-back { animation-duration: 200ms; }
 }

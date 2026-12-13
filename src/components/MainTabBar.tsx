@@ -13,6 +13,8 @@ import { Settings as SettingsIcon, Trophy, User } from "lucide-react";
 import { BORDER, COLORS, RADIUS, RAW, SPACE, textStyle } from "@/lib/tokens";
 import { GAME_COLUMN_MAX_W, GAME_SIDE_PAD } from "@/lib/layout";
 import { tr } from "@/lib/i18n";
+import { UI_ENTER_MS, UI_EXIT_MS } from "@/lib/animationTiming";
+import { pageVeiled, subscribePageVeil } from "@/lib/pageFade";
 
 export type MainTab = "play" | "leaderboard" | "you" | "settings";
 
@@ -137,15 +139,41 @@ export const MainTabBarHost: React.FC = () => {
   React.useEffect(() => { if (registered && registered.active === tapped) setTapped(null); }, [registered, tapped]);
   // Leaving to a non-tab page, or the tap's page never registers: let go of the pending tap.
   React.useEffect(() => { if (!TAB_PATHS.has(pathname)) setTapped(null); }, [pathname]);
-  const current = registered ?? (tapped ? lastRef.current : null);
-  const show = current !== null && !current.hidden && TAB_PATHS.has(pathname);
+  const live = registered ?? (tapped ? lastRef.current : null);
+  // While Home swaps screens behind the page fade (lobby → Solo), the bar fades with the page.
+  const veiled = React.useSyncExternalStore(subscribePageVeil, pageVeiled, () => false);
+  const show = live !== null && !live.hidden && TAB_PATHS.has(pathname) && !veiled;
+  // Leaving for a page without the bar, it stays drawn for the length of the
+  // page's own fade out and fades with it; coming back, it fades in with the
+  // new page (13 Dec 2026: it used to vanish on the tap and pop back in).
+  const [lingering, setLingering] = React.useState(false);
+  const [back, setBack] = React.useState(false);
+  const [prevShow, setPrevShow] = React.useState(show);
+  // Adjusted during render, so the first frame after the change already fades.
+  if (show !== prevShow) {
+    setPrevShow(show);
+    setLingering(!show);
+    setBack(show && entered);
+  }
+  React.useEffect(() => {
+    if (!lingering) return;
+    const t = window.setTimeout(() => setLingering(false), UI_EXIT_MS);
+    return () => window.clearTimeout(t);
+  }, [lingering]);
+  React.useEffect(() => {
+    if (!back) return;
+    const t = window.setTimeout(() => setBack(false), UI_ENTER_MS + 50);
+    return () => window.clearTimeout(t);
+  }, [back]);
+  const current = show ? live : lingering ? lastRef.current : null;
   const pageColor = usePageColor();
   React.useEffect(() => {
     if (!show || entered) return;
     const t = window.setTimeout(() => setEntered(true), 600);
     return () => window.clearTimeout(t);
   }, [show, entered]);
-  if (!show || !current) return null;
+  if (!current) return null;
+  const leaving = !show;
   const active = tapped ?? current.active;
   // Settings is a page now, not a modal (Felix, 13 Dec 2026).
   const tabs: { key: MainTab; label: string; icon: React.ReactNode; to: string }[] = [
@@ -167,7 +195,7 @@ export const MainTabBarHost: React.FC = () => {
     <nav
       data-testid="main-tabbar"
       aria-label={tr("Main")}
-      className={entered ? undefined : "ww-tabbar-in"}
+      className={leaving ? "ww-tabbar-out" : !entered ? "ww-tabbar-in" : back ? "ww-tabbar-back" : undefined}
       style={{
         position: "fixed", zIndex: 50, left: "50%", transform: "translateX(-50%)",
         bottom: "calc(env(safe-area-inset-bottom) + 12px)",
@@ -207,13 +235,14 @@ export const MainTabBarHost: React.FC = () => {
     <div
       aria-hidden="true"
       data-testid="main-tabbar-fade"
-      className={entered ? undefined : "ww-tabbar-fade-in"}
+      className={`ww-tabbar-band${leaving ? " ww-tabbar-out" : !entered ? " ww-tabbar-fade-in" : back ? " ww-tabbar-back" : ""}`}
       style={{
+        "--ww-tabfade": pageColor,
         position: "fixed", zIndex: 49, left: 0, right: 0, bottom: 0,
         height: `calc(env(safe-area-inset-bottom) + ${TAB_BAR_FADE_H}px)`,
         pointerEvents: "none",
-        background: `linear-gradient(to bottom, ${fadeStops(pageColor)})`,
-      }}
+        background: `linear-gradient(to bottom, ${fadeStops("var(--ww-tabfade)")})`,
+      } as React.CSSProperties}
     />
   );
   return createPortal(<>{fade}{bar}</>, document.body);
