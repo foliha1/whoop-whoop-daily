@@ -37,6 +37,8 @@ import { ACTIVE_TABLE_KEY, hostLiveness, registerSeatsWithRetry, skippableSeats 
 
 import SettingsSheet from "@/components/SettingsSheet";
 import MainTabBar, { MAIN_TAB_BAR_SPACE, homeNavPreview } from "@/components/MainTabBar";
+/** Home leaves half the clear gap the other tab pages keep under their content (Felix, 13 Dec 2026). */
+const LOBBY_TAB_BAR_SPACE = MAIN_TAB_BAR_SPACE - 52;
 import { Archive, BarChart3, HelpCircle, Home as HomeIcon, Settings as SettingsIcon, Trophy, User } from "lucide-react";
 import { useViewportHeight, compressionFactor, lerpCompress } from "@/hooks/useViewportHeight";
 import { preloadGameArt } from "@/lib/preloadArt";
@@ -1360,7 +1362,8 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
         </div>
         </FitColumn>
         {/* Nav option B: room for the floating bar, outside the fitted column so it never shrinks it twice. */}
-        {umbrella && home && homeNav === "b" ? <div aria-hidden="true" style={{ height: MAIN_TAB_BAR_SPACE, flex: "0 0 auto" }} /> : null}
+        {/* Half the old clear gap under the tiles (Felix, 13 Dec 2026). */}
+        {umbrella && home && homeNav === "b" ? <div aria-hidden="true" style={{ height: LOBBY_TAB_BAR_SPACE, flex: "0 0 auto" }} /> : null}
       </DailyFrame>
 
       <React.Suspense fallback={null}>
@@ -2040,7 +2043,7 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
           <EntryReveal index={3} ready={entryReady} style={{ width: "100%" }}>
             {/* Once today's Daily is done, Home offers the archive (Felix, 12 Dec 2026). */}
             {umbrella && home && homeNav === "b" ? (
-              <MainTabBar active="play" width={lobbyWidth} hidden={view.kind !== "idle"} onSettings={() => setShowSettings(true)} />
+              <MainTabBar active="play" width={lobbyWidth} hidden={view.kind !== "idle"} />
             ) : null}
             {umbrella && home && dailyPlayed && homeNav === null ? (
               <button

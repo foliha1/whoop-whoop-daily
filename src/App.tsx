@@ -74,6 +74,8 @@ const AdminPage = lazyPage(() => import("./pages/AdminPage.tsx"));
 const GroupsPage = lazyPage(() => import("./pages/GroupsPage.tsx"));
 const YouPage = lazyPage(() => import("./pages/YouPage.tsx"));
 const LeaderboardPage = lazyPage(() => import("./pages/LeaderboardPage.tsx"));
+const loadSettingsPage = () => import("./pages/SettingsPage.tsx");
+const SettingsPage = lazyPage(loadSettingsPage);
 const DailyArchivePage = lazyPage(() => import("./pages/DailyArchivePage.tsx"));
 const PrivacyPage = lazyPage(() => import("./pages/PrivacyPage.tsx"));
 const TermsPage = lazyPage(() => import("./pages/TermsPage.tsx"));
@@ -93,6 +95,7 @@ const ROUTE_PRELOAD: Record<string, () => Promise<unknown>> = {
   "/classic": loadMultiplayerPage,
   "/classic.html": loadMultiplayerPage,
   "/preorder": loadPreorderPage,
+  "/settings": loadSettingsPage,
   "/rules": loadRulesPage,
   "/about": loadSupportPage,
   "/faq": loadFaqPage,
@@ -258,6 +261,7 @@ const AnimatedRoutes: React.FC = () => {
           <Route path="/groups" element={<DebugOnlyRoute><Suspense fallback={<CardFlipLoader label="Loading Groups" layout="page" />}><GroupsPage /></Suspense></DebugOnlyRoute>} />
           {/* The player's long-term self. Not indexed, same as groups. */}
           {LEADERBOARDS_ENABLED && <Route path="/leaderboard" element={<Suspense fallback={<CardFlipLoader label={tr("Loading Leaderboard")} layout="page" />}><LeaderboardPage /></Suspense>} />}
+          <Route path="/settings" element={<Suspense fallback={<CardFlipLoader label={tr("Loading Settings")} layout="page" />}><SettingsPage /></Suspense>} />
           <Route path="/you" element={<Suspense fallback={<CardFlipLoader label={tr("Loading Your Stats")} layout="page" />}><YouPage /></Suspense>} />
           <Route path="/about" element={<SupportPage />} />
           <Route path="/rules" element={<RulesPage />} />

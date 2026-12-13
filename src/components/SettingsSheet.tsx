@@ -148,6 +148,8 @@ const Toggle: React.FC<{
 
 export interface SettingsSheetProps {
   onClose: () => void;
+  /** Render inline as the /settings page (new nav) instead of a modal. */
+  page?: boolean;
   /** Kept for callers; the Music toggle now shows in both products. */
   product: "classic" | "daily" | "home";
   /** When provided, How to Play opens the in-app stepper instead of /about. */
@@ -175,7 +177,7 @@ const howToStyle: React.CSSProperties = {
   boxSizing: "border-box",
 };
 
-const SettingsSheet: React.FC<SettingsSheetProps> = ({ onClose, product, onHowTo, dailyHistory }) => {
+const SettingsSheet: React.FC<SettingsSheetProps> = ({ onClose, page = false, product, onHowTo, dailyHistory }) => {
   const umbrella = useUmbrella();
   const { mode, setMode } = useThemeMode();
   const skin = useSkin();
@@ -212,58 +214,25 @@ const SettingsSheet: React.FC<SettingsSheetProps> = ({ onClose, product, onHowTo
   }, [account]);
 
   useEffect(() => {
+    if (page) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") requestExit();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [requestExit]);
+  }, [requestExit, page]);
 
   // Rendered through a portal: the callers sit inside scaled/faded columns
   // (FitColumn, DailyScreenFade), and a transformed ancestor turns
   // `position: fixed` into a container-relative box — which is what squeezed
   // and clipped this sheet inside the content column.
-  const sheet = (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="settings-sheet-title"
-      onClick={requestExit}
-      className="ww-ui-modal-backdrop"
-      data-motion-exit={exiting ? "true" : undefined}
-      style={{
-        position: "fixed",
-        inset: 0,
-        zIndex: 60,
-        background: "rgba(35,31,32,0.6)",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: 16,
-      }}
-    >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="ww-ui-modal-panel"
-        data-motion-exit={exiting ? "true" : undefined}
-        style={{
-          width: "100%",
-          // Same width as the game column (Felix, 13 Dec 2026).
-          maxWidth: GAME_COLUMN_MAX_W,
-          maxHeight: "calc(100dvh - 32px)",
-          overflowY: "auto",
-          background: COLORS.surface,
-          border: BORDER.heavy,
-          borderRadius: RADIUS.sm,
-          padding: 16,
-          display: "flex",
-          flexDirection: "column",
-          gap: 12,
-          boxSizing: "border-box",
-        }}
-      >
+  const settingsBody = (
+      <>
         {/* Cleaned-up layout (Felix, 13 Dec 2026): title + plain X, then Account,
             Look, Sound, Your name, Help, and the legal line. Same controls as before. */}
+        {page ? (
+          <h1 style={{ ...textStyle("title"), margin: "0 0 4px", color: COLORS.ink, textAlign: "center" }}>{tr("Settings")}</h1>
+        ) : (
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
           <h2 id="settings-sheet-title" style={{ ...textStyle("title"), margin: 0, color: COLORS.ink }}>
             {tr("Settings")}
@@ -279,6 +248,7 @@ const SettingsSheet: React.FC<SettingsSheetProps> = ({ onClose, product, onHowTo
             <X size={26} strokeWidth={2.25} aria-hidden="true" />
           </button>
         </div>
+        )}
 
         {/* Account */}
         {umbrella || (SIGN_IN_ENABLED && product === "daily" && account) ? (
@@ -436,12 +406,61 @@ const SettingsSheet: React.FC<SettingsSheetProps> = ({ onClose, product, onHowTo
             onSubscribed={(email, restored) => dailyHistory?.onRestored(email, restored)}
           />
         ) : null}
+      </>
+  );
+  const panelStyle: React.CSSProperties = page
+    ? { width: "100%", display: "flex", flexDirection: "column", gap: 12, boxSizing: "border-box" }
+    : {
+        width: "100%",
+        // Same width as the game column (Felix, 13 Dec 2026).
+        maxWidth: GAME_COLUMN_MAX_W,
+        maxHeight: "calc(100dvh - 32px)",
+        overflowY: "auto",
+        background: COLORS.surface,
+        border: BORDER.heavy,
+        borderRadius: RADIUS.sm,
+        padding: 16,
+        display: "flex",
+        flexDirection: "column",
+        gap: 12,
+        boxSizing: "border-box",
+      };
+  const sheet = (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="settings-sheet-title"
+      onClick={requestExit}
+      className="ww-ui-modal-backdrop"
+      data-motion-exit={exiting ? "true" : undefined}
+      style={{
+        position: "fixed",
+        inset: 0,
+        zIndex: 60,
+        background: "rgba(35,31,32,0.6)",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        padding: 16,
+      }}
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="ww-ui-modal-panel"
+        data-motion-exit={exiting ? "true" : undefined}
+        style={panelStyle}
+      >
+        {settingsBody}
       </div>
     </div>
   );
+  if (page) {
+    return <div data-testid="settings-page-body" style={panelStyle}>{settingsBody}</div>;
+  }
 
   if (typeof document === "undefined") return sheet;
   return portalHost ? createPortal(sheet, portalHost) : null;
 };
+
 
 export default SettingsSheet;
