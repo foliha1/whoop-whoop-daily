@@ -19,12 +19,13 @@ describe("Admin overview", () => {
   it("shows lifetime players by format, returns, list, sharing, sources and trend", () => {
     render(<AdminOverviewView data={data} hideMine onHideMineChange={() => {}} onTagBrowser={() => {}} />);
     expect(screen.getByText("1,589")).toBeInTheDocument();
-    expect(screen.getByText("unique players across all formats")).toBeInTheDocument();
-    expect(screen.getByText(/cross-mode overlap · .* played all three · 164 played 2 or more/)).toBeInTheDocument();
+    expect(screen.getByText("unique players")).toBeInTheDocument();
+    expect(within(screen.getByText("played 2 or more").parentElement!).getByText("164")).toBeInTheDocument();
+    expect(screen.getByText(/played all three/)).toBeInTheDocument();
     expect(screen.getByText("18 of 108 came back on Nov 19", { exact: false })).toBeInTheDocument();
     // Email list shows one tile: total WW: Updates contacts (a dash until loaded).
-    expect(within(screen.getByText("total contacts").parentElement!).getByText("–")).toBeInTheDocument();
-    expect(screen.getByText("pre-order cart clicks · 0 today")).toBeInTheDocument();
+    expect(within(screen.getByText("email contacts").parentElement!).getByText("–")).toBeInTheDocument();
+    expect(within(screen.getByText("cart clicks today").parentElement!).getByText("0")).toBeInTheDocument();
     const playlin = screen.getByText("playlin.io").closest("tr")!;
     expect(within(playlin).getByText("0 · 0%")).toBeInTheDocument();
     expect(screen.getByText("Together players")).toBeInTheDocument();
@@ -34,15 +35,34 @@ describe("Admin overview", () => {
   it("shows the total WW: Updates contacts in the email list", () => {
     const withContacts = { ...data, contacts: { total: 2345, unconfirmed: 7 } } as Overview;
     render(<AdminOverviewView data={withContacts} hideMine onHideMineChange={() => {}} onTagBrowser={() => {}} />);
-    expect(within(screen.getByText("total contacts").parentElement!).getByText("2,345")).toBeInTheDocument();
+    expect(within(screen.getByText("email contacts").parentElement!).getByText("2,345")).toBeInTheDocument();
   });
 
   it("shows today's activity from today's trend row", () => {
     render(<AdminOverviewView data={data} hideMine onHideMineChange={() => {}} onTagBrowser={() => {}} />);
     expect(screen.getByRole("heading", { name: "Today so far" })).toBeInTheDocument();
-    expect(screen.getByText("played the Daily today").previousSibling!.textContent).toBe(
-      String((data.trend.find((d) => d.day === data.today)?.daily ?? 0).toLocaleString()),
-    );
+    const daily = (data.trend.find((d) => d.day === data.today)?.daily ?? 0).toLocaleString();
+    expect(screen.getByText(new RegExp(`^Daily ${daily} · Solo`))).toBeInTheDocument();
+    // A report from before the accounts migration shows dashes, never zeros.
+    expect(screen.getByText("new accounts today").previousSibling!.textContent).toBe("–");
+  });
+
+  it("counts new accounts apart from the reminder list", () => {
+    const today = data.trend.find((d) => d.day === data.today)!;
+    const withAccounts = {
+      ...data,
+      pending_today: 2,
+      list: { ...data.list, accounts: 93 },
+      trend: data.trend.map((d) => ({ ...d, players: d.daily + 1, accounts: d === today ? 3 : 1, reminders: 0 })),
+      sources: data.sources.map((s) => ({ ...s, accounts: s.source === "playlin.io" ? 4 : 0 })),
+    } as Overview;
+    render(<AdminOverviewView data={withAccounts} hideMine onHideMineChange={() => {}} onTagBrowser={() => {}} />);
+    const tile = screen.getByText("new accounts today").parentElement!;
+    expect(within(tile).getByText("3")).toBeInTheDocument();
+    expect(within(tile).getByText("2 asked for a code but didn't finish")).toBeInTheDocument();
+    expect(within(screen.getByText("accounts").parentElement!).getByText("93")).toBeInTheDocument();
+    expect(screen.getByRole("columnheader", { name: "Accounts" })).toBeInTheDocument();
+    expect(screen.getByText("New accounts")).toBeInTheDocument();
   });
 
   it("lets an admin show everyone or tag this browser", () => {
@@ -57,7 +77,7 @@ describe("Admin overview", () => {
 
   it("uses Friend for headers and Geist for content and controls", () => {
     render(<AdminOverviewView data={data} hideMine onHideMineChange={() => {}} onTagBrowser={() => {}} />);
-    expect(screen.getByRole("heading", { name: "Players" })).toHaveStyle({ fontFamily: FONT_FAMILY });
+    expect(screen.getByRole("heading", { name: "Growth" })).toHaveStyle({ fontFamily: FONT_FAMILY });
     expect(screen.getByText("1,589")).toHaveStyle({ fontFamily: FONT_FAMILY_UI });
     expect(screen.getByRole("button", { name: "This Is Me" })).toHaveStyle({ fontFamily: FONT_FAMILY_UI });
   });

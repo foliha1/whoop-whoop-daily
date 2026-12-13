@@ -428,6 +428,13 @@
       "when": 1796676177903,
       "tag": "0060_require_daily_tickets",
       "breakpoints": true
+    },
+    {
+      "idx": 61,
+      "version": "7",
+      "when": 1796676177904,
+      "tag": "0061_admin_overview_accounts",
+      "breakpoints": true
     }
   ]
 }
