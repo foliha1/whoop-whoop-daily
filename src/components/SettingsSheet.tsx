@@ -12,6 +12,7 @@
 // ============================================================================
 
 import DailyLegalFooter from "@/components/DailyLegalFooter";
+import { GAME_COLUMN_MAX_W } from "@/lib/layout";
 import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { usePortalHost } from "@/hooks/usePortalHost";
@@ -45,6 +46,7 @@ import InstallAppButton from "@/components/InstallAppButton";
 import { LANG, LANGS, setLang, tr } from "@/lib/i18n";
 
 const TOUCH = 44;
+const CONTACT_EMAIL = "hello@whoop-whoop.com";
 
 const APPEARANCE_OPTIONS: { value: ThemeMode; label: string }[] = [
   { value: "light", label: tr("Light") },
@@ -188,6 +190,16 @@ const SettingsSheet: React.FC<SettingsSheetProps> = ({ onClose, product, onHowTo
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [accountMsg, setAccountMsg] = useState<string | null>(null);
   const [signInOpen, setSignInOpen] = useState(false);
+  const [contactNote, setContactNote] = useState<string | null>(null);
+  const contactUs = () => {
+    void navigator.clipboard?.writeText(CONTACT_EMAIL).then(
+      () => setContactNote(tr("Email copied: {email}", { email: CONTACT_EMAIL })),
+      () => setContactNote(tr("Write to us at {email}", { email: CONTACT_EMAIL })),
+    );
+    if (!navigator.clipboard) setContactNote(tr("Write to us at {email}", { email: CONTACT_EMAIL }));
+    // Also try the mail app; a new tab escapes preview frames that block mailto.
+    window.open(`mailto:${CONTACT_EMAIL}`, "_blank", "noopener");
+  };
 
   useEffect(() => onAccountChange(setAccount), []);
   useEffect(() => {
@@ -236,7 +248,8 @@ const SettingsSheet: React.FC<SettingsSheetProps> = ({ onClose, product, onHowTo
         data-motion-exit={exiting ? "true" : undefined}
         style={{
           width: "100%",
-          maxWidth: 340,
+          // Same width as the game column (Felix, 13 Dec 2026).
+          maxWidth: GAME_COLUMN_MAX_W,
           maxHeight: "calc(100dvh - 32px)",
           overflowY: "auto",
           background: COLORS.surface,
@@ -392,15 +405,19 @@ const SettingsSheet: React.FC<SettingsSheetProps> = ({ onClose, product, onHowTo
                 ? { key: "howto", label: tr("How to Play"), onClick: onHowTo }
                 : { key: "howto", label: tr("How to Play"), href: "/about#how-to-play" },
               { key: "faq", label: "FAQ", href: "/faq" },
-              { key: "contact", label: tr("Contact Us"), href: "mailto:hello@whoop-whoop.com" },
+              // Contact Us: a bare mailto did nothing where no mail app is set up (or inside
+              // the Lovable preview frame). Now it copies the address and says so, then
+              // still offers the mail app (Felix, 13 Dec 2026).
+              { key: "contact", label: tr("Contact Us"), onClick: contactUs },
             ].map((row, i) => {
               const style: React.CSSProperties = { all: "unset", boxSizing: "border-box", cursor: "pointer", width: "100%", minHeight: 48, padding: "0 12px", display: "flex", alignItems: "center", justifyContent: "space-between", ...textStyle("control"), color: COLORS.ink, borderTop: i > 0 ? rowLine : undefined };
-              const inner = <>{row.label}<ChevronRight size={20} aria-hidden="true" /></>;
+              const inner = <>{row.label}{row.key === "contact" ? <span style={{ ...textStyle("caption"), color: COLORS.inkMuted }}>{CONTACT_EMAIL}</span> : <ChevronRight size={20} aria-hidden="true" />}</>;
               return "href" in row && row.href
                 ? <a key={row.key} href={row.href} style={style}>{inner}</a>
                 : <button key={row.key} type="button" onClick={"onClick" in row ? row.onClick : undefined} style={style}>{inner}</button>;
             })}
           </div>
+          {contactNote ? <p role="status" data-testid="settings-contact-note" style={{ ...textStyle("caption"), color: COLORS.ink, margin: 0 }}>{contactNote}</p> : null}
           {umbrella && <InstallAppButton />}
         </section>
 

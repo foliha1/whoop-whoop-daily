@@ -798,5 +798,7 @@
   "Sound and Effects": "Sonido y efectos",
   "Seasonal looks update next time you open the game.": "Los looks de temporada cambian la próxima vez que abras el juego.",
   "Help": "Ayuda",
-  "Contact Us": "Contáctanos"
+  "Contact Us": "Contáctanos",
+  "Email copied: {email}": "Email copiado: {email}",
+  "Write to us at {email}": "Escríbenos a {email}"
 }
