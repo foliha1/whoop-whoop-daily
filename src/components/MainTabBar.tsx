@@ -91,6 +91,27 @@ const TAB_PAD = SPACE[3];
 const TAB_GAP = SPACE[2];
 const pillLeft = (i: number) => `calc(${TAB_PAD}px + ${i} * ((100% - ${TAB_PAD * 2}px - ${TAB_GAP * 3}px) / 4 + ${TAB_GAP}px))`;
 
+/** Fade band: 48px of gradient, then solid down to the screen edge behind the bar (12 + 92 bar). */
+const TAB_BAR_FADE_SOLID = 48;
+const TAB_BAR_FADE_H = TAB_BAR_FADE_SOLID + 12 + 92;
+
+/** The page's own fill: DailyFrame paints it on <body> (khaki sign-in pages, cream elsewhere). */
+function usePageColor(): string {
+  const read = () => {
+    if (typeof document === "undefined") return COLORS.surface;
+    const c = document.body.style.backgroundColor;
+    return c || COLORS.surface;
+  };
+  const [color, setColor] = React.useState(read);
+  React.useEffect(() => {
+    setColor(read());
+    const mo = new MutationObserver(() => setColor(read()));
+    mo.observe(document.body, { attributes: true, attributeFilter: ["style"] });
+    return () => mo.disconnect();
+  }, []);
+  return color;
+}
+
 /** Draws the registered bar. Mount once, inside the router. */
 export const MainTabBarHost: React.FC = () => {
   const registered = React.useSyncExternalStore(subscribe, () => slot, () => null);
@@ -104,6 +125,7 @@ export const MainTabBarHost: React.FC = () => {
   React.useEffect(() => { if (!TAB_PATHS.has(pathname)) setTapped(null); }, [pathname]);
   const current = registered ?? (tapped ? lastRef.current : null);
   const show = current !== null && !current.hidden && TAB_PATHS.has(pathname);
+  const pageColor = usePageColor();
   React.useEffect(() => {
     if (!show || entered) return;
     const t = window.setTimeout(() => setEntered(true), 600);
@@ -165,7 +187,22 @@ export const MainTabBarHost: React.FC = () => {
       ))}
     </nav>
   );
-  return createPortal(bar, document.body);
+  // Content scrolling under the bar fades into the page colour first, so the
+  // bar reads as separate from what is behind it (Felix, 13 Dec 2026).
+  const fade = (
+    <div
+      aria-hidden="true"
+      data-testid="main-tabbar-fade"
+      className={entered ? undefined : "ww-tabbar-fade-in"}
+      style={{
+        position: "fixed", zIndex: 49, left: 0, right: 0, bottom: 0,
+        height: `calc(env(safe-area-inset-bottom) + ${TAB_BAR_FADE_H}px)`,
+        pointerEvents: "none",
+        background: `linear-gradient(to bottom, color-mix(in srgb, ${pageColor} 0%, transparent) 0%, ${pageColor} ${TAB_BAR_FADE_SOLID}px)`,
+      }}
+    />
+  );
+  return createPortal(<>{fade}{bar}</>, document.body);
 };
 
 export default MainTabBar;

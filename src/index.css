@@ -1769,6 +1769,9 @@ button:not(.ww-no-press):not(:disabled):not([aria-disabled="true"]):active,
   to { opacity: 1; transform: translate(-50%, 0); }
 }
 .ww-tabbar-in { animation: ww-tabbar-in 320ms var(--ww-ui-ease, cubic-bezier(0.23, 1, 0.32, 1)) 160ms both; }
+/* The fade band behind the bar only fades in (it spans the full width). */
+@keyframes ww-tabbar-fade-in { from { opacity: 0; } to { opacity: 1; } }
+.ww-tabbar-fade-in { animation: ww-tabbar-fade-in 320ms ease-out 160ms both; }
 .ww-tab-pill { transition: left 280ms var(--ww-ui-ease, cubic-bezier(0.23, 1, 0.32, 1)); }
 .ww-tab-cell, .ww-tab-cell svg * { transition: color 200ms ease-out, fill 200ms ease-out; }
 
