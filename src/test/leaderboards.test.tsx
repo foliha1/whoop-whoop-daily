@@ -78,6 +78,33 @@ describe("Leaderboard page", () => {
   });
 });
 
+describe("All Time board", () => {
+  beforeEach(() => rpc.mockReset());
+  it("shows the All Time tab with total points and days played", async () => {
+    rpc.mockImplementation(async (name: string) => {
+      if (name === "get_alltime_board") {
+        return { data: [{ rank_position: 1, row_key: "abc0000001", display_name: "Rosa", points: "41.5", days_played: 12, is_me: false, total_ranked: 1 }], error: null };
+      }
+      return { data: [], error: null };
+    });
+    const { default: LeaderboardPage } = await import("@/pages/LeaderboardPage");
+    const { fireEvent } = await import("@testing-library/react");
+    render(<HelmetProvider><MemoryRouter><LeaderboardPage /></MemoryRouter></HelmetProvider>);
+    await waitFor(() => expect(screen.getByTestId("board-tab-all")).toBeInTheDocument());
+    fireEvent.click(screen.getByTestId("board-tab-all"));
+    await waitFor(() => expect(screen.getAllByTestId("board-all-row")).toHaveLength(1));
+    expect(screen.getByTestId("board-all-row")).toHaveTextContent("12 days");
+    expect(rpc).toHaveBeenCalledWith("get_alltime_board", expect.objectContaining({ p_puzzle_number: expect.any(Number) }));
+  });
+
+  it("uses the same trust rules as the other boards and returns no ids", () => {
+    const sql = readFileSync(resolve(process.cwd(), "drizzle/migrations/0064_leaderboard_all_time.sql"), "utf8");
+    expect(sql).toContain("public.board_rows(1,");
+    const ret = sql.slice(sql.indexOf("RETURNS TABLE"), sql.indexOf("LANGUAGE"));
+    expect(ret).not.toMatch(/visitor_id|user_id/);
+  });
+});
+
 describe("leaderboard SQL", () => {
   const sql = readFileSync(resolve(process.cwd(), "drizzle/migrations/0062_leaderboards.sql"), "utf8");
   it("ranks only ticketed results and never returns ids", () => {

@@ -1121,7 +1121,27 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
   const vh = useViewportHeight();
   const t = compressionFactor(vh);
   const entryMobile = mobile || (umbrella && home);
-  const colGap = lerpCompress(t, 12, 36);
+  const navB = umbrella && home && homeNav === "b";
+  // New nav: a tighter lobby (Felix, 13 Dec 2026).
+  const colGap = navB ? lerpCompress(t, 12, 24) : lerpCompress(t, 12, 36);
+  const byline = (marginTop: number) => (
+    <a
+                href="/about"
+                data-testid="home-byline"
+                className="ww-daily-link"
+                style={{
+                  // Friend italic: the byline is branded display copy, not UI metadata.
+                  ...textStyle("captionItalic", entryMobile),
+                  fontFamily: FONT_FAMILY,
+                  fontWeight: FONT_WEIGHT.regular,
+                  color: COLORS.inkMuted,
+                  textDecoration: "none",
+                  marginTop,
+                }}
+              >
+                {SPOOK_AT_LOAD ? tr("A haunt by Oleeha & Co.") : SNOW_AT_LOAD ? tr("A gift from Oleeha & Co.") : tr("A game by Oleeha & Co.")}
+              </a>
+  );
   const framePad = lerpCompress(t, 12, 24);
   const railGap = lerpCompress(t, 10, 24);
   // New nav (?homenav=b): on shorter screens the logo trims by up to 25% (Felix, 13 Dec 2026):
@@ -1329,27 +1349,8 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
               ) : <DailyLogoLockup variant={umbrella && home ? "plain" : "classic"} style={{ maxWidth: lockupMax }} />,
               { display: "flex", justifyContent: "center" },
             )}
-          {opts.logo && umbrella && home &&
-            step(
-              0,
-              <a
-                href="/about"
-                data-testid="home-byline"
-                className="ww-daily-link"
-                style={{
-                  // Friend italic: the byline is branded display copy, not UI metadata.
-                  ...textStyle("captionItalic", entryMobile),
-                  fontFamily: FONT_FAMILY,
-                  fontWeight: FONT_WEIGHT.regular,
-                  color: COLORS.inkMuted,
-                  textDecoration: "none",
-                  marginTop: -SPACE[2],
-                }}
-              >
-                {SPOOK_AT_LOAD ? tr("A haunt by Oleeha & Co.") : SNOW_AT_LOAD ? tr("A gift from Oleeha & Co.") : tr("A game by Oleeha & Co.")}
-              </a>,
-              { display: "flex", justifyContent: "center" },
-            )}
+          {opts.logo && umbrella && home && !navB &&
+            step(0, byline(-SPACE[2]), { display: "flex", justifyContent: "center" })}
           {opts.chips && step(1, chipRow, { display: "flex", justifyContent: "center" })}
           {opts.headline !== undefined &&
             step(
@@ -1359,6 +1360,9 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
               </div>,
             )}
           {step(2, opts.children)}
+          {/* New nav: the byline moves under the tiles, out of the logo stack (Felix, 13 Dec 2026). */}
+          {opts.logo && umbrella && home && navB &&
+            step(2, byline(0), { display: "flex", justifyContent: "center" })}
         </div>
         </FitColumn>
         {/* Nav option B: room for the floating bar, outside the fitted column so it never shrinks it twice. */}

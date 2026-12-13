@@ -85,6 +85,18 @@ export async function fetchWeeklyBoard(puzzleNumber: number): Promise<WeeklyBoar
   return (data as WeeklyBoardRow[]).map((row) => ({ ...row, points: Number(row.points) }));
 }
 
+export type AllTimeBoardRow = Omit<WeeklyBoardRow, "week_start">;
+
+/** All Time: Whoop Points on every ticketed Daily so far (get_alltime_board, migration 0064). */
+export async function fetchAllTimeBoard(puzzleNumber: number): Promise<AllTimeBoardRow[]> {
+  const { data, error } = await (await getSupabase()).rpc("get_alltime_board" as never, {
+    p_puzzle_number: puzzleNumber,
+    p_visitor_id: getVisitorId(),
+  } as never);
+  if (error || !Array.isArray(data)) throw new Error("board_unavailable");
+  return (data as AllTimeBoardRow[]).map((row) => ({ ...row, points: Number(row.points) }));
+}
+
 /**
  * Put this player's name on the boards. Signed-in players' names already come
  * from their profile; for everyone else the server keeps the name they use at

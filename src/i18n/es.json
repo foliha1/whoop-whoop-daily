@@ -823,5 +823,12 @@
   "Loading Settings": "Cargando ajustes",
   "Keep your streak, stats and badges on any device, and play every past Daily in the Daily Archive. We'll send you a code.": "Guarda tu racha, estadísticas e insignias en cualquier dispositivo y juega todos los Diarios anteriores en el Archivo del Daily. Te enviaremos un código.",
   "Sign in to open the Daily Archive.": "Inicia sesión para abrir el Archivo del Daily.",
-  "Play every past Daily, just for fun. New or coming back, enter your email and we'll send you a code.": "Juega todos los Diarios anteriores, solo por diversión. Seas nuevo o vuelvas, escribe tu email y te enviaremos un código."
+  "Play every past Daily, just for fun. New or coming back, enter your email and we'll send you a code.": "Juega todos los Diarios anteriores, solo por diversión. Seas nuevo o vuelvas, escribe tu email y te enviaremos un código.",
+  "Every Daily so far": "Todos los Daily hasta hoy",
+  "1 day": "1 día",
+  "{count} days": "{count} días",
+  "All Time": "Histórico",
+  "Nobody's on the All Time board yet.": "Todavía no hay nadie en la clasificación histórica.",
+  "Play a Daily to join the board.": "Juega un Daily para entrar en la clasificación.",
+  "All the Whoop Points earned on the Daily, ever.": "Todos los Puntos Whoop ganados en el Daily, desde siempre."
 }

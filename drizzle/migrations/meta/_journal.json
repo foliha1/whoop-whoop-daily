@@ -442,6 +442,13 @@
       "when": 1797132131023,
       "tag": "0063_apply_github_leaderboards",
       "breakpoints": true
+    },
+    {
+      "idx": 64,
+      "version": "7",
+      "when": 1797160000000,
+      "tag": "0064_leaderboard_all_time",
+      "breakpoints": true
     }
   ]
 }

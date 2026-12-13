@@ -231,9 +231,7 @@ const SettingsSheet: React.FC<SettingsSheetProps> = ({ onClose, page = false, pr
       <>
         {/* Cleaned-up layout (Felix, 13 Dec 2026): title + plain X, then Account,
             Look, Sound, Your name, Help, and the legal line. Same controls as before. */}
-        {page ? (
-          <h1 style={{ ...textStyle("title"), margin: "0 0 4px", color: COLORS.ink, textAlign: "center" }}>{tr("Settings")}</h1>
-        ) : (
+        {page ? null : (
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
           <h2 id="settings-sheet-title" style={{ ...textStyle("title"), margin: 0, color: COLORS.ink }}>
             {tr("Settings")}
