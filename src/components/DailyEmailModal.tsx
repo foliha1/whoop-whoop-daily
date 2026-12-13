@@ -87,11 +87,13 @@ const DailyEmailModal: React.FC<{
   successHoldMs?: number;
   /** Optional overrides for the lobby Subscribe explainer. */
   heading?: string;
+  /** Overrides the body line under the heading (sign-in moments, Felix 13 Dec 2026). */
+  body?: string;
   intro?: React.ReactNode;
   submitLabel?: string;
   /** Floating card over a dimmed page; outside clicks dismiss. */
   floating?: boolean;
-}> = ({ mode, source = "daily_result", onClose, onSubscribed, successHoldMs = 1400, heading, intro, submitLabel, floating = false }) => {
+}> = ({ mode, source = "daily_result", onClose, onSubscribed, successHoldMs = 1400, heading, body, intro, submitLabel, floating = false }) => {
   const portalHost = usePortalHost("email-modal");
   const hostRef = React.useRef<HTMLDivElement>(null);
   const closeRef = React.useRef<HTMLButtonElement>(null);
@@ -210,8 +212,10 @@ const DailyEmailModal: React.FC<{
           source={mode === "restore" ? "restore" : source}
           autoFocus
           heading={heading ?? (mode === "restore" ? tr("Restore your streak.") : tr("Get tomorrow's grid."))}
-          body={intro ? tr("A little more joy, right in your inbox.") : dailyEmailModalBody(mode, source)}
+          body={body ?? (intro ? tr("A little more joy, right in your inbox.") : dailyEmailModalBody(mode, source))}
           note={null}
+          signInHeading={heading}
+          signInBody={body}
           intro={intro}
           submitLabel={submitLabel ?? (mode === "restore" ? tr("Restore") : tr("Sign Me Up"))}
           onChoiceRequiredChange={setChoiceRequired}

@@ -73,7 +73,10 @@ const DailySignIn: React.FC<{
   onBlueSurface?: boolean;
   onSignedIn?: (email: string, restored: boolean) => void;
   onChoiceRequiredChange?: (required: boolean) => void;
-}> = ({ autoFocus = false, onAccentSurface = false, onBlueSurface = false, onSignedIn, onChoiceRequiredChange }) => {
+  /** Wording for the email step (sign-in moments name the Daily Archive, Felix 13 Dec 2026). */
+  heading?: string;
+  body?: string;
+}> = ({ autoFocus = false, onAccentSurface = false, onBlueSurface = false, onSignedIn, onChoiceRequiredChange, heading, body }) => {
   const [step, setStep] = useState<Step>("email");
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
@@ -251,12 +254,14 @@ const DailySignIn: React.FC<{
       style={{ alignSelf: "stretch", display: "flex", flexDirection: "column", gap: SPACE[4] }}
     >
       <h2 style={onBlueSurface && !isCode ? { ...panelHeadingStyle, fontSize: 28 } : panelHeadingStyle}>
-        {isCode ? tr("Check your email.") : onBlueSurface ? tr("Save your score!") : tr("Save your score.")}
+        {isCode ? tr("Check your email.") : heading ?? (onBlueSurface ? tr("Save your score!") : tr("Save your score."))}
       </h2>
       <p style={panelBodyStyle}>
         {isCode
           ? tr("We sent a 6-digit code to {email}.", { email: email.trim().toLowerCase() })
-          : onBlueSurface
+          : body
+            ? body
+            : onBlueSurface
             ? tr("Keep your streak and points on any device. No password, just a code.")
             : tr("Sign in with your email to keep your streak and points on any device. No password, just a code.")}
       </p>

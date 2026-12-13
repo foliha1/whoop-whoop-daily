@@ -28,6 +28,7 @@ import {
   setMusicEnabled,
 } from "@/lib/sounds";
 import { ChevronRight, X } from "lucide-react";
+import { SIGN_IN_MODAL_BODY } from "@/components/SignInPrompt";
 import DailyEmailModal from "@/components/DailyEmailModal";
 import { useMotionExit } from "@/hooks/useMotionExit";
 import {
@@ -402,6 +403,7 @@ const SettingsSheet: React.FC<SettingsSheetProps> = ({ onClose, page = false, pr
             mode="restore"
             floating
             heading={tr("Sign in with your email.")}
+            body={SIGN_IN_MODAL_BODY()}
             onClose={() => setSignInOpen(false)}
             onSubscribed={(email, restored) => dailyHistory?.onRestored(email, restored)}
           />

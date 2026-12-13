@@ -15,6 +15,10 @@ import { hapticTap } from "@/lib/haptics";
 import { COLORS, SPACE, buttonStyle, textStyle } from "@/lib/tokens";
 import { tr } from "@/lib/i18n";
 
+/** The sign-in window names what signing in unlocks, the Daily Archive included (Felix, 13 Dec 2026). */
+export const SIGN_IN_MODAL_BODY = () =>
+  tr("Keep your streak, stats and badges on any device, and play every past Daily in the Daily Archive. We'll send you a code.");
+
 const SignInPrompt: React.FC<{
   testId: string;
   /** Optional small page title (Felix dropped it on You and the archive, 13 Dec 2026). */
@@ -26,7 +30,10 @@ const SignInPrompt: React.FC<{
   onSignedIn?: (email: string) => void;
   /** Optional quiet link under the button. */
   footer?: React.ReactNode;
-}> = ({ testId, title, art, headline, body, mobile, onSignedIn, footer }) => {
+  /** Heading and line for the email window this prompt opens. */
+  modalHeading?: string;
+  modalBody?: string;
+}> = ({ testId, title, art, headline, body, mobile, onSignedIn, footer, modalHeading, modalBody }) => {
   const [open, setOpen] = React.useState(false);
   const openSignIn = () => { hapticTap(); setOpen(true); };
   const headlineSize = mobile ? 36 : 44;
@@ -58,7 +65,8 @@ const SignInPrompt: React.FC<{
         <DailyEmailModal
           mode="restore"
           floating
-          heading={tr("Sign in with your email.")}
+          heading={modalHeading ?? tr("Sign in with your email.")}
+          body={modalBody ?? SIGN_IN_MODAL_BODY()}
           onClose={() => setOpen(false)}
           onSubscribed={(email) => onSignedIn?.(email)}
         />
