@@ -1,4 +1,7 @@
-import { studyLevelLabel } from "@/lib/studyLevels";
+import { normalizeStudyLevel, studyLevelLabel } from "@/lib/studyLevels";
+import LevelCountStrip from "@/components/LevelCountStrip";
+import { useDailyLevelCounts } from "@/hooks/useDailyLevelCounts";
+import { STUDY_LEVEL_MOOD } from "@/lib/levelCounts";
 import React from "react";
 import { STUDY_LEVELS_ENABLED } from "@/lib/featureFlags";
 import { DAILY_100_NUMBER, dailyTitle, hasDaily100Keepsake } from "@/lib/daily100";
@@ -88,6 +91,12 @@ export const DailyResultCard: React.FC<{
   // auth-session update. Verification publishes the new session before the
   // merge response tells DailySignIn whether consent is still required.
   // Archive replays save nothing, so there is nothing to sign in for.
+  // Dailies played per level (Felix, 14 Dec 2026). Archive replays never count.
+  const playedLevel = normalizeStudyLevel(result.studyLevel);
+  const levelCounts = useDailyLevelCounts({
+    enabled: STUDY_LEVELS_ENABLED && !archive,
+    ensure: { puzzleNumber: result.puzzleNumber, level: playedLevel },
+  });
   const [emailCaptureOpen, setEmailCaptureOpen] = React.useState(() => !archive && (!subscribed || needsSignInToSave));
   React.useEffect(() => {
     if (needsSignInToSave && !archive) setEmailCaptureOpen(true);
@@ -317,6 +326,16 @@ export const DailyResultCard: React.FC<{
           >
             {tr("Study level: {level}", { level: studyLevelLabel(result.studyLevel) })}
           </p>
+        ) : null}
+        {STUDY_LEVELS_ENABLED && !archive && levelCounts ? (
+          <LevelCountStrip
+            testId="result-level-counts"
+            counts={levelCounts}
+            current={STUDY_LEVEL_MOOD[playedLevel] ?? null}
+            caption={tr("Dailies played on each level")}
+            mobile={mobile}
+            style={{ marginTop: SPACE[6] }}
+          />
         ) : null}
         {/* Round review rows — today's information, so they live here, without
             a heading of their own. */}

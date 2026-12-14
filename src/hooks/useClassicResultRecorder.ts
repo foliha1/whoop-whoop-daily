@@ -19,6 +19,7 @@
 import { useEffect, useRef } from "react";
 import { umbrellaOn } from "@/lib/launch";
 import { rememberMatch, replaceLocalMatchId } from "@/lib/playerStats";
+import { getSoloLevel } from "@/lib/soloLevel";
 import { getSupabase } from "@/lib/db";
 import {
   endReasonFor,
@@ -141,7 +142,7 @@ export function useClassicResultRecorder({
 
     if (isSolo) {
       const selectedStats = { correct: playerCorrect.current, wrong: playerWrong.current, victoryMs: victory.current };
-      if (umbrellaOn()) rememberMatch({ id: localId.current, mode: "solo", won: report.endReason === "target" && (s.scores[0] ?? 0) >= 12, ...selectedStats });
+      if (umbrellaOn()) rememberMatch({ id: localId.current, mode: "solo", won: report.endReason === "target" && (s.scores[0] ?? 0) >= 12, ...selectedStats, level: getSoloLevel(), at: Date.now() });
       const pending = soloIdRef.current;
       if (!pending) return;
       void pending.then((id) => {

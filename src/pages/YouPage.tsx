@@ -68,7 +68,11 @@ const sectionLabel = (label: string, mobile: boolean) => (
 
 const YouPage: React.FC = () => {
   const umbrella = useUmbrella();
-  const [activeTab, setActiveTab] = React.useState("daily");
+  // ?tab=solo / ?tab=together opens that tab (Solo results link here).
+  const [activeTab, setActiveTab] = React.useState(() => {
+    const tab = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("tab");
+    return tab === "solo" || tab === "together" ? tab : "daily";
+  });
   const mobile = useIsMobile();
   const location = useLocation();
   const backToResults = (location.state as { wwReturn?: string } | null)?.wwReturn === "results";

@@ -54,8 +54,8 @@ describe("streak badges", () => {
   });
 
   it("lists the keepsake in the grid only once earned", () => {
-    expect(badgeGroups(false).map((g) => g.title)).toEqual(["Score Tiers", "Skill", "Streaks"]);
-    expect(badgeGroups(true).map((g) => g.title)).toEqual(["Score Tiers", "Skill", "Streaks", "Keepsakes"]);
+    expect(badgeGroups(false).map((g) => g.title)).toEqual(["Score Tiers", "Skill", "Streaks", "Levels"]);
+    expect(badgeGroups(true).map((g) => g.title)).toEqual(["Score Tiers", "Skill", "Streaks", "Levels", "Keepsakes"]);
     expect(badgeGroups(false)[0].keys).toEqual(["rookie", "great_eye", "match_maker", "xray_vision", "legend"]);
   });
 });

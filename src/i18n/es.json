@@ -830,5 +830,18 @@
   "All Time": "Histórico",
   "Nobody's on the All Time board yet.": "Todavía no hay nadie en la clasificación histórica.",
   "Play a Daily to join the board.": "Juega un Daily para entrar en la clasificación.",
-  "Whoop! Whoop! Score from every Daily ever played, the same number you see on You.": "Puntuación Whoop! Whoop! de todos los Daily jugados, el mismo número que ves en Tú."
+  "Whoop! Whoop! Score from every Daily ever played, the same number you see on You.": "Puntuación Whoop! Whoop! de todos los Daily jugados, el mismo número que ves en Tú.",
+  "I beat {felix} {a}–{b} in Whoop! Whoop! Solo 🏆": "Le gané a {felix} {a}–{b} en Whoop! Whoop! Solo 🏆",
+  "I tied {felix} {a}–{b} in Whoop! Whoop! Solo": "Empaté con {felix} {a}–{b} en Whoop! Whoop! Solo",
+  "{felix} beat me {b}–{a} in Whoop! Whoop! Solo": "{felix} me ganó {b}–{a} en Whoop! Whoop! Solo",
+  "Can you beat FELIX?": "¿Puedes ganarle a FELIX?",
+  "vs {felix}": "contra {felix}",
+  "New Badges!": "¡Nuevas insignias!",
+  "Solo games against each FELIX": "Partidas Solo contra cada FELIX",
+  "See your Solo Stats": "Ver tus estadísticas Solo",
+  "Not played yet": "Aún sin jugar",
+  "Played {n} time": "Jugado {n} vez",
+  "Played {n} times": "Jugado {n} veces",
+  "Dailies played on each level": "Diarios jugados en cada nivel",
+  "Levels": "Niveles"
 }
