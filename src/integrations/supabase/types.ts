@@ -77,6 +77,37 @@ export type Database = {
         }
         Relationships: []
       }
+      archive_replays: {
+        Row: {
+          peek_round: number | null
+          played_at: string
+          puzzle_number: number
+          round_events: Json | null
+          rounds_solved: number
+          total_misses: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          peek_round?: number | null
+          played_at?: string
+          puzzle_number: number
+          round_events?: Json | null
+          rounds_solved: number
+          total_misses: number
+          user_id: string
+        }
+        Update: {
+          peek_round?: number | null
+          played_at?: string
+          puzzle_number?: number
+          round_events?: Json | null
+          rounds_solved?: number
+          total_misses?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
       backup_runs: {
         Row: {
           bytes: number
@@ -1411,6 +1442,17 @@ export type Database = {
           total_ranked: number
         }[]
       }
+      get_archive_replays: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          peek_round: number
+          played_at: string
+          puzzle_number: number
+          round_events: Json
+          rounds_solved: number
+          total_misses: number
+        }[]
+      }
       get_daily_board: {
         Args: { p_puzzle_number: number; p_visitor_id: string }
         Returns: {
@@ -1720,6 +1762,17 @@ export type Database = {
           seat: number
           sign_pubkey: string
         }[]
+      }
+      save_archive_replay: {
+        Args: {
+          p_peek_round: number
+          p_played_at: string
+          p_puzzle_number: number
+          p_round_events: Json
+          p_rounds_solved: number
+          p_total_misses: number
+        }
+        Returns: boolean
       }
       save_classic_game: {
         Args: {
