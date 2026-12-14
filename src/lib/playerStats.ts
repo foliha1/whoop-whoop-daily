@@ -1,6 +1,7 @@
 import { getSupabase } from "@/lib/db";
 import { getSessionUserId } from "@/lib/account";
 import { getVisitorId } from "@/lib/visitor";
+import type { BotLevel } from "@/lib/whoopBrain";
 
 export interface MatchRecord {
   id: string;
@@ -9,6 +10,10 @@ export interface MatchRecord {
   correct: number | null;
   wrong: number | null;
   victoryMs: number | null;
+  /** Solo only: which FELIX was played. Kept on this device (the server does not store it). */
+  level?: BotLevel;
+  /** When the game ended (ms since epoch). Kept on this device. */
+  at?: number;
 }
 export interface MatchHistory { games: MatchRecord[]; tables: string[] }
 export const emptyHistory = (): MatchHistory => ({ games: [], tables: [] });
@@ -21,7 +26,10 @@ export function rememberMatch(record: MatchRecord): void {
   const history = localMatchHistory();
   history.games = [...history.games.filter((g) => g.id !== record.id), record];
   try { localStorage.setItem(key(), JSON.stringify(history)); } catch { /* storage unavailable */ }
+  try { window.dispatchEvent(new CustomEvent(MATCH_RECORDED_EVENT, { detail: record })); } catch { /* no window */ }
 }
+/** Fired after a finished game is saved on this device (detail: the MatchRecord). */
+export const MATCH_RECORDED_EVENT = "ww-match-recorded";
 export function rememberHostedTable(code: string): void {
   const history = localMatchHistory();
   history.tables = [...new Set([...history.tables, code])];
@@ -40,7 +48,8 @@ export function mergeHistory(remote: MatchHistory, local: MatchHistory): MatchHi
   for (const game of remote.games) {
     const cached = games.get(game.id);
     games.set(game.id, { ...game, correct: game.correct ?? cached?.correct ?? null,
-      wrong: game.wrong ?? cached?.wrong ?? null, victoryMs: game.victoryMs ?? cached?.victoryMs ?? null });
+      wrong: game.wrong ?? cached?.wrong ?? null, victoryMs: game.victoryMs ?? cached?.victoryMs ?? null,
+      level: game.level ?? cached?.level, at: game.at ?? cached?.at });
   }
   return { games: [...games.values()], tables: [...new Set([...remote.tables, ...local.tables])] };
 }

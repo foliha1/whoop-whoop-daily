@@ -55,6 +55,12 @@ export const BADGE_ART: Readonly<Record<string, string>> = {
   "clean-25": BADGE_URLS["clean-25"],
   "perfect-day": BADGE_URLS["perfect-day"],
   "no-peek": BADGE_URLS["no-peek"],
+  "intense-clean": BADGE_URLS["intense-clean"],
+  "all-levels": BADGE_URLS["all-levels"],
+  "felix-relaxed": BADGE_URLS["felix-relaxed"],
+  "felix-focused": BADGE_URLS["felix-focused"],
+  "felix-intense": BADGE_URLS["felix-intense"],
+  "felix-all": BADGE_URLS["felix-all"],
 };
 
 export function badgeArt(key: string): string | null {

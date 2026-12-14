@@ -24,6 +24,12 @@ import badgeClean10 from "@/assets/badges/clean_10.svg?url";
 import badgeClean25 from "@/assets/badges/clean_25.svg?url";
 import badgePerfectDay from "@/assets/badges/perfect_day.svg?url";
 import badgeNoPeek from "@/assets/badges/no_peek.svg?url";
+import badgeIntenseClean from "@/assets/badges/daily_intense_clean.svg?url";
+import badgeAllLevels from "@/assets/badges/daily_all_levels.svg?url";
+import badgeFelixRelaxed from "@/assets/badges/felix_relaxed.svg?url";
+import badgeFelixFocused from "@/assets/badges/felix_focused.svg?url";
+import badgeFelixIntense from "@/assets/badges/felix_intense.svg?url";
+import badgeFelixAll from "@/assets/badges/felix_all.svg?url";
 import dailyMp3 from "@/assets/sounds/theme.mp3?url";
 import classicMp3 from "@/assets/sounds/classic-theme.mp3?url";
 import howToMp3 from "@/assets/sounds/how-to-play.mp3?url";
@@ -72,6 +78,12 @@ export const BADGE_URLS = {
   "clean-25": badgeClean25,
   "perfect-day": badgePerfectDay,
   "no-peek": badgeNoPeek,
+  "intense-clean": badgeIntenseClean,
+  "all-levels": badgeAllLevels,
+  "felix-relaxed": badgeFelixRelaxed,
+  "felix-focused": badgeFelixFocused,
+  "felix-intense": badgeFelixIntense,
+  "felix-all": badgeFelixAll,
 } as const;
 export const THEME_MP3 = { daily: dailyMp3, classic: classicMp3, howTo: howToMp3, gameplay: gameplayMp3 } as const;
 export const THEME_OGG = { daily: dailyOgg, classic: classicOgg, howTo: howToOgg, gameplay: gameplayOgg } as const;

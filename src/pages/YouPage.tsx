@@ -30,6 +30,9 @@ import { useUmbrella } from "@/lib/launch";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { StatInfoTile } from "@/components/StatInfo";
 import PlayStatsBlock from "@/components/PlayStatsBlock";
+import LevelCountStrip from "@/components/LevelCountStrip";
+import { useDailyLevelCounts } from "@/hooks/useDailyLevelCounts";
+import { STUDY_LEVELS_ENABLED } from "@/lib/featureFlags";
 import { PLAY_MODES, PLAY_MODE_BUTTON } from "@/lib/playModeTheme";
 import { tr, trn } from "@/lib/i18n";
 import SignInPrompt from "@/components/SignInPrompt";
@@ -68,7 +71,11 @@ const sectionLabel = (label: string, mobile: boolean) => (
 
 const YouPage: React.FC = () => {
   const umbrella = useUmbrella();
-  const [activeTab, setActiveTab] = React.useState("daily");
+  // ?tab=solo / ?tab=together opens that tab (Solo results link here).
+  const [activeTab, setActiveTab] = React.useState(() => {
+    const tab = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("tab");
+    return tab === "solo" || tab === "together" ? tab : "daily";
+  });
   const mobile = useIsMobile();
   const location = useLocation();
   const backToResults = (location.state as { wwReturn?: string } | null)?.wwReturn === "results";
@@ -83,6 +90,8 @@ const YouPage: React.FC = () => {
   const [stats, setStats] = React.useState<DailyStats | null>(null);
   const [savedDaily100, setSavedDaily100] = React.useState(false);
   const [streakBadges, setStreakBadges] = React.useState<EarnedBadge[]>([]);
+  // Dailies played per level (Felix, 14 Dec 2026: counts live here, not on results).
+  const dailyLevelCounts = useDailyLevelCounts({ enabled: STUDY_LEVELS_ENABLED });
   React.useEffect(() => {
     let live = true;
     void fetchDailyStats().then((result) => { if (live) setStats(result); });
@@ -212,6 +221,9 @@ const YouPage: React.FC = () => {
                 }
                 )}
               </div>
+              {dailyLevelCounts && (
+                <LevelCountStrip testId="you-daily-level-counts" counts={dailyLevelCounts} caption={tr("Dailies played on each level")} mobile={mobile} />
+              )}
             </MotionReveal>
 
             <MotionReveal index={3} style={section}>

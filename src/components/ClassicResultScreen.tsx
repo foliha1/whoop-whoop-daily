@@ -11,8 +11,18 @@ import DailyMilestoneConfetti from "@/components/DailyMilestoneConfetti";
 import DailyEmailModal from "@/components/DailyEmailModal";
 import { getSessionUserId, onAccountChange } from "@/lib/account";
 import { trackDaily } from "@/lib/dailyEvents";
+import { Link } from "react-router-dom";
+import { MOOD_BUTTON } from "@/components/MoodLevelRow";
+import { BOT_LEVEL_MOOD } from "@/lib/levelCounts";
+import { soloBadgesEarnedBy } from "@/lib/levelBadges";
+import { MATCH_RECORDED_EVENT, localMatchHistory, type MatchRecord } from "@/lib/playerStats";
+import { SOLO_LEVEL_LABEL } from "@/lib/soloLevel";
+import type { BotLevel } from "@/lib/whoopBrain";
+import { badgeArt } from "@/lib/whoopTiers";
+import { badgeName } from "@/lib/badgeCatalog";
 import {
   BORDER,
+  BUTTON_PALETTE,
   RADIUS,
   COLORS,
   FONT_FAMILY,
@@ -113,7 +123,10 @@ const ClassicResultScreen: React.FC<{
   mySeat?: number | null;
   /** Solo only: ask a signed-out player to sign in so their wins are kept. */
   askToSave?: boolean;
-}> = ({ entries, target, canRematch, onPlayAgain, onInvite, onDone, mobile = false, mySeat = null, askToSave = false }) => {
+  /** Solo only: which FELIX was played. Shows the level, level counts, Share
+   *  and a link to the Solo stats (Felix, 14 Dec 2026). */
+  soloLevel?: BotLevel | null;
+}> = ({ entries, target, canRematch, onPlayAgain, onInvite, onDone, mobile = false, mySeat = null, askToSave = false, soloLevel = null }) => {
   const portalHost = usePortalHost("mp-result");
   // The ask hides the moment the player signs in, here or in another tab.
   const [signedIn, setSignedIn] = useState(() => getSessionUserId() !== null);
@@ -123,6 +136,53 @@ const ClassicResultScreen: React.FC<{
   useEffect(() => {
     if (showSaveAsk) trackDaily("subscribe_shown", { props: { source: "solo" } });
   }, [showSaveAsk]);
+
+  // Solo: counts per FELIX mood and any level badge this game earned. The
+  // game is saved on this device just after this screen mounts, so listen.
+  const [soloBadges, setSoloBadges] = useState<string[]>([]);
+  useEffect(() => {
+    if (!soloLevel) return;
+    const onRecorded = (event: Event) => {
+      const record = (event as CustomEvent<MatchRecord>).detail;
+      const history = localMatchHistory();
+      if (record?.mode === "solo") setSoloBadges(soloBadgesEarnedBy(history, record.id).filter((k) => badgeArt(k) !== null));
+    };
+    window.addEventListener(MATCH_RECORDED_EVENT, onRecorded);
+    return () => window.removeEventListener(MATCH_RECORDED_EVENT, onRecorded);
+  }, [soloLevel]);
+  const soloMood = soloLevel ? BOT_LEVEL_MOOD[soloLevel] : null;
+  const [shareState, setShareState] = useState<"idle" | "copied">("idle");
+  const shareSolo = async () => {
+    if (!soloLevel) return;
+    const me = entries.find((e) => e.seat === mySeat);
+    const felix = entries.find((e) => e.seat !== mySeat);
+    const mine = me?.score ?? 0;
+    const theirs = felix?.score ?? 0;
+    const felixName = SOLO_LEVEL_LABEL[soloLevel];
+    const line = mine > theirs
+      ? tr("I beat {felix} {a}–{b} in Whoop! Whoop! Solo 🏆", { felix: felixName, a: mine, b: theirs })
+      : mine === theirs
+        ? tr("I tied {felix} {a}–{b} in Whoop! Whoop! Solo", { felix: felixName, a: mine, b: theirs })
+        : tr("{felix} beat me {b}–{a} in Whoop! Whoop! Solo", { felix: felixName, a: mine, b: theirs });
+    const text = [line, tr("Can you beat FELIX?"), "whoop-whoop.com/?mode=solo"].join("\n");
+    try {
+      if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
+        await navigator.share({ text });
+        trackDaily("share_clicked", { props: { source: "solo", method: "native", level: soloLevel } });
+        return;
+      }
+    } catch (err) {
+      if ((err as Error)?.name === "AbortError") return;
+    }
+    try {
+      await navigator.clipboard.writeText(text);
+      trackDaily("share_clicked", { props: { source: "solo", method: "clipboard", level: soloLevel } });
+      setShareState("copied");
+      window.setTimeout(() => setShareState("idle"), 2000);
+    } catch {
+      /* clipboard refused: nothing to do */
+    }
+  };
 
   const ordered = entries.slice().sort((a, b) => b.score - a.score);
   // Standard competition ranking: equal scores share the position and the next
@@ -227,13 +287,40 @@ const ClassicResultScreen: React.FC<{
         >
           <MotionReveal index={0}><ChaseHeadline text={HEADLINE} mobile={mobile} /></MotionReveal>
 
-          {/* Results block — 40px below the headline. */}
+          {soloLevel && soloMood && (
+            <MotionReveal index={0}><div style={{ display: "flex", justifyContent: "center" }}>
+              <span
+                data-testid="solo-result-level"
+                data-level={soloLevel}
+                style={{
+                  ...textStyle("control", mobile),
+                  display: "inline-flex",
+                  alignItems: "center",
+                  padding: `${SPACE[2]}px ${SPACE[6]}px`,
+                  borderRadius: RADIUS.sm,
+                  border: BORDER.heavy,
+                  borderColor: COLORS.ink,
+                  background: BUTTON_PALETTE[MOOD_BUTTON[soloMood]].bg,
+                  color: BUTTON_PALETTE[MOOD_BUTTON[soloMood]].fg,
+                }}
+              >
+                {tr("vs {felix}", { felix: SOLO_LEVEL_LABEL[soloLevel] })}
+              </span>
+            </div></MotionReveal>
+          )}
+
+          {/* Results block: standings (and a new badge) share one beige box,
+              like the Daily + Archive group in the lobby (Felix, 14 Dec 2026). */}
           <MotionReveal index={1}><div
+            data-testid="result-standings"
             style={{
-              marginTop: SPACE[16] + SPACE[2],
+              marginTop: soloLevel ? SPACE[4] : SPACE[16] + SPACE[2],
               display: "flex",
               flexDirection: "column",
               gap: SPACE[4],
+              padding: SPACE[8],
+              background: COLORS.panel,
+              borderRadius: RADIUS.md,
             }}
           >
             {/* Ties at the top share 1st and each get a winner row. */}
@@ -245,7 +332,7 @@ const ClassicResultScreen: React.FC<{
               <div
                 style={{
                   ...panelStyle("panel", 4),
-                  background: COLORS.panel,
+                  background: COLORS.surface,
                   borderColor: COLORS.ink,
                   borderRadius: RADIUS.sm,
                 }}
@@ -299,6 +386,29 @@ const ClassicResultScreen: React.FC<{
                 ))}
               </div>
             )}
+            {soloLevel && soloBadges.length > 0 && (
+              <MotionReveal kind="list" index={entries.length}><div
+                data-testid="solo-new-badge"
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: SPACE[6],
+                  padding: SPACE[4],
+                  background: COLORS.orange,
+                  border: BORDER.heavy,
+                  borderColor: COLORS.ink,
+                  borderRadius: RADIUS.sm,
+                }}
+              >
+                {soloBadges.map((key) => (
+                  <img key={key} src={badgeArt(key) ?? undefined} alt="" width={56} height={56} style={{ flex: "0 0 auto", display: "block" }} />
+                ))}
+                <div style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
+                  <span style={{ ...textStyle("label", mobile), color: RAW.warmBlack }}>{soloBadges.length > 1 ? tr("New Badges!") : tr("New Badge!")}</span>
+                  <span style={{ ...textStyle("control", mobile), color: RAW.warmBlack }}>{soloBadges.map((k) => badgeName(k)).join(", ")}</span>
+                </div>
+              </div></MotionReveal>
+            )}
           </div></MotionReveal>
 
           {/* Solo save ask: a compact card that opens the shared sign-in
@@ -347,7 +457,7 @@ const ClassicResultScreen: React.FC<{
                   minHeight: 79,
                 }}
               >
-                {tr("Play Again!")}
+                {tr("Rematch?")}
               </button>
             ) : (
               <div
@@ -370,6 +480,27 @@ const ClassicResultScreen: React.FC<{
             )}
 
             <div style={{ display: "flex", gap: SPACE[4], width: "100%" }}>
+              {!onInvite && soloLevel && (
+                <button
+                  type="button"
+                  data-testid="solo-share"
+                  onClick={() => void shareSolo()}
+                  style={{
+                    ...buttonStyle("secondary", "lg", { mobile }),
+                    ...textStyle("resultButton", mobile),
+                    background: RAW.blue,
+                    color: COLORS.onBlue,
+                    border: BORDER.heavy,
+                    borderColor: COLORS.ink,
+                    borderRadius: RADIUS.sm,
+                    minHeight: 58,
+                    flex: "1 1 0",
+                    minWidth: 0,
+                  }}
+                >
+                  {shareState === "copied" ? tr("Copied!") : tr("Share")}
+                </button>
+              )}
               {onInvite && (
                 <button
                   type="button"
@@ -394,7 +525,7 @@ const ClassicResultScreen: React.FC<{
                 type="button"
                 onClick={onDone}
                 style={{
-                  ...buttonStyle("ink", "lg", { mobile, fullWidth: !onInvite }),
+                  ...buttonStyle("ink", "lg", { mobile, fullWidth: !onInvite && !soloLevel }),
                   ...textStyle("resultButton", mobile),
                   background: COLORS.ink,
                   color: COLORS.surface,
@@ -402,13 +533,22 @@ const ClassicResultScreen: React.FC<{
                   borderColor: COLORS.ink,
                   borderRadius: RADIUS.sm,
                   minHeight: 58,
-                  flex: onInvite ? "0 0 124px" : "1 1 0",
-                  width: onInvite ? 124 : undefined,
+                  flex: onInvite || soloLevel ? "0 0 124px" : "1 1 0",
+                  width: onInvite || soloLevel ? 124 : undefined,
                 }}
               >
                 {tr("Done")}
               </button>
             </div>
+            {soloLevel && (
+              <Link
+                to="/you?tab=solo"
+                data-testid="solo-stats-link"
+                style={{ ...textStyle("control", mobile), color: COLORS.ink, textAlign: "center", textDecoration: "underline", padding: SPACE[3], alignSelf: "center" }}
+              >
+                {tr("See your Solo Stats")}
+              </Link>
+            )}
           </div></MotionReveal>
 
         </div>

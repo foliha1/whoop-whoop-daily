@@ -50,7 +50,7 @@ describe("skill badges", () => {
   it("has names, rules and a place in the grid", () => {
     expect(badgeName("perfect-day")).toBe("Perfect Day");
     expect(badgeCriteria("no-peek")).toBe("Finish 10 Dailies without using Peek.");
-    expect(badgeGroups(false).map((g) => g.title)).toEqual(["Score Tiers", "Skill", "Streaks"]);
+    expect(badgeGroups(false).map((g) => g.title)).toEqual(["Score Tiers", "Skill", "Streaks", "Levels"]);
   });
 });
 

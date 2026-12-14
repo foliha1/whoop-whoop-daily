@@ -1569,6 +1569,7 @@ const MultiplayerGameView: React.FC<Props> = ({
             mobile={mobile}
             mySeat={mySeat}
             askToSave={soloMode === true}
+            soloLevel={soloMode ? soloLevel ?? null : null}
           />
         )}
 

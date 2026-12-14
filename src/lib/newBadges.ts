@@ -18,10 +18,11 @@ import type { EarnedBadge } from "@/lib/whoopPoints";
 import { badgeArt } from "@/lib/whoopTiers";
 import { streakBadgesFrom, isStreakBadge, streakDays, type StreakHistoryRow } from "@/lib/streakBadges";
 import { skillBadge, skillBadgesFrom, type SkillHistoryRow } from "@/lib/skillBadges";
+import { dailyLevelBadgesFrom, levelBadge, type LevelHistoryRow } from "@/lib/levelBadges";
 
 const rank = (key: string): number => {
   if (isStreakBadge(key)) return 0;
-  if (skillBadge(key)) return 1;
+  if (skillBadge(key) || levelBadge(key)) return 1;
   return 2;
 };
 
@@ -53,10 +54,10 @@ export function isTierBadge(key: string): boolean {
  */
 export function badgesEarnedOn(
   puzzleDate: string,
-  rows: ReadonlyArray<StreakHistoryRow & SkillHistoryRow>,
+  rows: ReadonlyArray<StreakHistoryRow & SkillHistoryRow & LevelHistoryRow>,
   tierBadges: ReadonlyArray<EarnedBadge> = [],
 ): string[] {
-  const all: EarnedBadge[] = [...streakBadgesFrom(rows), ...skillBadgesFrom(rows), ...tierBadges];
+  const all: EarnedBadge[] = [...streakBadgesFrom(rows), ...skillBadgesFrom(rows), ...dailyLevelBadgesFrom(rows), ...tierBadges];
   const keys = all
     .filter((b) => b.earnedOn === puzzleDate && badgeArt(b.key) !== null)
     .map((b) => b.key);
