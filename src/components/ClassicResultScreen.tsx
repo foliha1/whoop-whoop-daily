@@ -20,6 +20,7 @@ import { SOLO_LEVEL_LABEL } from "@/lib/soloLevel";
 import type { BotLevel } from "@/lib/whoopBrain";
 import { badgeArt } from "@/lib/whoopTiers";
 import { badgeName } from "@/lib/badgeCatalog";
+import { shownScore, soloHeadline } from "@/lib/soloResult";
 import {
   BORDER,
   BUTTON_PALETTE,
@@ -156,8 +157,8 @@ const ClassicResultScreen: React.FC<{
     if (!soloLevel) return;
     const me = entries.find((e) => e.seat === mySeat);
     const felix = entries.find((e) => e.seat !== mySeat);
-    const mine = me?.score ?? 0;
-    const theirs = felix?.score ?? 0;
+    const mine = shownScore(me?.score ?? 0, target);
+    const theirs = shownScore(felix?.score ?? 0, target);
     const felixName = SOLO_LEVEL_LABEL[soloLevel];
     const line = mine > theirs
       ? tr("I beat {felix} {a}–{b} in Whoop! Whoop! Solo 🏆", { felix: felixName, a: mine, b: theirs })
@@ -196,6 +197,10 @@ const ClassicResultScreen: React.FC<{
     umbrellaOn() && mySeat !== null && winners.some((w) => w.seat === mySeat)
     && !(typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches),
   );
+
+  const soloMe = soloLevel ? entries.find((e) => e.seat === mySeat) : undefined;
+  const soloFelix = soloLevel ? entries.find((e) => e.seat !== mySeat) : undefined;
+  const headline = soloMe && soloFelix ? soloHeadline(soloMe.score, soloFelix.score) : HEADLINE;
 
   const strip = (
     <DailyShapeRule
@@ -244,7 +249,7 @@ const ClassicResultScreen: React.FC<{
           textAlign: "right",
         }}
       >
-        {e.score}/{target}
+        {shownScore(e.score, target)}/{target}
       </span>
     </div>
   );
@@ -285,7 +290,7 @@ const ClassicResultScreen: React.FC<{
             gap: SPACE[12],
           }}
         >
-          <MotionReveal index={0}><ChaseHeadline text={HEADLINE} mobile={mobile} /></MotionReveal>
+          <MotionReveal index={0}><ChaseHeadline text={headline} mobile={mobile} /></MotionReveal>
 
           {soloLevel && soloMood && (
             <MotionReveal index={0}><div style={{ display: "flex", justifyContent: "center" }}>
@@ -380,7 +385,7 @@ const ClassicResultScreen: React.FC<{
                         textAlign: "right",
                       }}
                     >
-                      {e.score}/{target}
+                      {shownScore(e.score, target)}/{target}
                     </span>
                   </div></MotionReveal>
                 ))}
