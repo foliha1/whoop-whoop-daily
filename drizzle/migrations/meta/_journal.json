@@ -491,6 +491,13 @@
       "when": 1797240000000,
       "tag": "0070_daily_results_study_level",
       "breakpoints": true
+    },
+    {
+      "idx": 71,
+      "version": "7",
+      "when": 1797290509991,
+      "tag": "0071_apply_pending_daily_results_study_level",
+      "breakpoints": true
     }
   ]
 }
