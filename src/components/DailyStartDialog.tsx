@@ -3,11 +3,10 @@ import { dailyTitle } from "@/lib/daily100";
 import { DAILY_SCREEN_FADE_MS } from "@/lib/animationTiming";
 import { BUTTON_PALETTE, COLORS, FONT_FAMILY_UI, FONT_WEIGHT, RADIUS, SPACE, buttonStyle, textStyle } from "@/lib/tokens";
 import { STUDY_LEVELS_ENABLED } from "@/lib/featureFlags";
-import { useDailyLevelCounts } from "@/hooks/useDailyLevelCounts";
 import { DEFAULT_STUDY_LEVEL, STUDY_LEVELS, getDailyStudyLevel, setDailyStudyLevel, studyMsFor, type StudyLevel } from "@/lib/studyLevels";
 import MoodLevelRow from "@/components/MoodLevelRow";
 import { playConfirm, unlockAudio } from "@/lib/sounds";
-import { tr, trn } from "@/lib/i18n";
+import { tr } from "@/lib/i18n";
 
 /** Returning-player welcome lines; one per puzzle, cycling by puzzle number. */
 export const DAILY_WELCOME_LINES = [
@@ -70,8 +69,6 @@ const DailyStartDialog: React.FC<{
   const timerRef = React.useRef<number | null>(null);
   const [exiting, setExiting] = React.useState(false);
   const [level, setLevel] = React.useState<StudyLevel>(() => (STUDY_LEVELS_ENABLED ? getDailyStudyLevel() : DEFAULT_STUDY_LEVEL));
-  // Dailies played per level (Felix, 14 Dec 2026). Archive replays never count, so none shown there.
-  const levelCounts = useDailyLevelCounts({ enabled: STUDY_LEVELS_ENABLED && !archive });
   const levelRef = React.useRef(level);
   levelRef.current = level;
   const compact = areaHeight !== undefined && areaHeight > 0 && areaHeight < COMPACT_BELOW_H;
@@ -214,11 +211,6 @@ const DailyStartDialog: React.FC<{
                   compact={compact}
                   testId="daily-study-level"
                   dataLevel={opt.key}
-                  note={levelCounts ? (
-                    <span data-testid="daily-level-played">
-                      {levelCounts[opt.mood] === 0 ? tr("Not played yet") : trn(levelCounts[opt.mood], "Played {n} time", "Played {n} times")}
-                    </span>
-                  ) : undefined}
                 />
               ))}
             </div>

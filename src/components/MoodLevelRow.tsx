@@ -34,9 +34,7 @@ const MoodLevelRow: React.FC<{
   trailing?: React.ReactNode;
   /** Position in the list: rows rise in one after another on entry. */
   enterIndex?: number;
-  /** Small note at the right end of the caption line (Daily: times played). */
-  note?: React.ReactNode;
-}> = ({ mood, label, line, active, onPick, disabled = false, mobile = false, compact = false, testId, dataLevel, trailing, enterIndex = 0, note }) => {
+}> = ({ mood, label, line, active, onPick, disabled = false, mobile = false, compact = false, testId, dataLevel, trailing, enterIndex = 0 }) => {
   const tone = BUTTON_PALETTE[MOOD_BUTTON[mood]];
   const ink = active ? tone.fg : COLORS.ink;
   const pipInk = active ? tone.fg : tone.bg;
@@ -103,13 +101,9 @@ const MoodLevelRow: React.FC<{
           opacity: active ? 0.9 : 0.7,
           whiteSpace: "normal",
           width: "100%",
-          display: note !== undefined ? "flex" : undefined,
-          justifyContent: "space-between",
-          alignItems: "baseline",
-          gap: SPACE[4],
         }}
       >
-        {note !== undefined ? <><span>{line}</span><span style={{ flex: "0 0 auto", whiteSpace: "nowrap" }}>{note}</span></> : line}
+        {line}
       </span>
     </button>
   );

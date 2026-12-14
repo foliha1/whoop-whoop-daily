@@ -5,6 +5,8 @@ import { StatInfoTile } from "@/components/StatInfo";
 import { fetchMatchHistory, localMatchHistory, summarizeMatches, formatVictory } from "@/lib/playerStats";
 import { BORDER, COLORS, RADIUS, SPACE, textStyle } from "@/lib/tokens";
 import { tr } from "@/lib/i18n";
+import LevelCountStrip from "@/components/LevelCountStrip";
+import { soloLevelCounts } from "@/lib/levelCounts";
 
 export default function PlayStatsBlock({ mode, mobile }: { mode: "solo" | "together"; mobile: boolean }) {
   const [history, setHistory] = React.useState(localMatchHistory);
@@ -42,5 +44,10 @@ export default function PlayStatsBlock({ mode, mobile }: { mode: "solo" | "toget
       </StatInfoTile></MotionReveal>)}
     </div>
     </MotionReveal>
+    {mode === "solo" && (
+      <MotionReveal index={3}>
+        <LevelCountStrip testId="you-solo-level-counts" counts={soloLevelCounts(history)} caption={tr("Solo games against each FELIX")} mobile={mobile} />
+      </MotionReveal>
+    )}
   </div>;
 }

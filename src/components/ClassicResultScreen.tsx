@@ -12,9 +12,8 @@ import DailyEmailModal from "@/components/DailyEmailModal";
 import { getSessionUserId, onAccountChange } from "@/lib/account";
 import { trackDaily } from "@/lib/dailyEvents";
 import { Link } from "react-router-dom";
-import LevelCountStrip from "@/components/LevelCountStrip";
 import { MOOD_BUTTON } from "@/components/MoodLevelRow";
-import { BOT_LEVEL_MOOD, soloLevelCounts } from "@/lib/levelCounts";
+import { BOT_LEVEL_MOOD } from "@/lib/levelCounts";
 import { soloBadgesEarnedBy } from "@/lib/levelBadges";
 import { MATCH_RECORDED_EVENT, localMatchHistory, type MatchRecord } from "@/lib/playerStats";
 import { SOLO_LEVEL_LABEL } from "@/lib/soloLevel";
@@ -140,14 +139,12 @@ const ClassicResultScreen: React.FC<{
 
   // Solo: counts per FELIX mood and any level badge this game earned. The
   // game is saved on this device just after this screen mounts, so listen.
-  const [soloHistory, setSoloHistory] = useState(localMatchHistory);
   const [soloBadges, setSoloBadges] = useState<string[]>([]);
   useEffect(() => {
     if (!soloLevel) return;
     const onRecorded = (event: Event) => {
       const record = (event as CustomEvent<MatchRecord>).detail;
       const history = localMatchHistory();
-      setSoloHistory(history);
       if (record?.mode === "solo") setSoloBadges(soloBadgesEarnedBy(history, record.id).filter((k) => badgeArt(k) !== null));
     };
     window.addEventListener(MATCH_RECORDED_EVENT, onRecorded);
@@ -312,13 +309,18 @@ const ClassicResultScreen: React.FC<{
             </div></MotionReveal>
           )}
 
-          {/* Results block — 40px below the headline. */}
+          {/* Results block: standings (and a new badge) share one beige box,
+              like the Daily + Archive group in the lobby (Felix, 14 Dec 2026). */}
           <MotionReveal index={1}><div
+            data-testid="result-standings"
             style={{
-              marginTop: SPACE[16] + SPACE[2],
+              marginTop: soloLevel ? SPACE[4] : SPACE[16] + SPACE[2],
               display: "flex",
               flexDirection: "column",
               gap: SPACE[4],
+              padding: SPACE[8],
+              background: COLORS.panel,
+              borderRadius: RADIUS.md,
             }}
           >
             {/* Ties at the top share 1st and each get a winner row. */}
@@ -330,7 +332,7 @@ const ClassicResultScreen: React.FC<{
               <div
                 style={{
                   ...panelStyle("panel", 4),
-                  background: COLORS.panel,
+                  background: COLORS.surface,
                   borderColor: COLORS.ink,
                   borderRadius: RADIUS.sm,
                 }}
@@ -384,43 +386,30 @@ const ClassicResultScreen: React.FC<{
                 ))}
               </div>
             )}
+            {soloLevel && soloBadges.length > 0 && (
+              <MotionReveal kind="list" index={entries.length}><div
+                data-testid="solo-new-badge"
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: SPACE[6],
+                  padding: SPACE[4],
+                  background: COLORS.orange,
+                  border: BORDER.heavy,
+                  borderColor: COLORS.ink,
+                  borderRadius: RADIUS.sm,
+                }}
+              >
+                {soloBadges.map((key) => (
+                  <img key={key} src={badgeArt(key) ?? undefined} alt="" width={56} height={56} style={{ flex: "0 0 auto", display: "block" }} />
+                ))}
+                <div style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
+                  <span style={{ ...textStyle("label", mobile), color: RAW.warmBlack }}>{soloBadges.length > 1 ? tr("New Badges!") : tr("New Badge!")}</span>
+                  <span style={{ ...textStyle("control", mobile), color: RAW.warmBlack }}>{soloBadges.map((k) => badgeName(k)).join(", ")}</span>
+                </div>
+              </div></MotionReveal>
+            )}
           </div></MotionReveal>
-
-          {soloLevel && soloBadges.length > 0 && (
-            <MotionReveal index={2}><div
-              data-testid="solo-new-badge"
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: SPACE[6],
-                padding: SPACE[4],
-                background: COLORS.orange,
-                border: BORDER.heavy,
-                borderColor: COLORS.ink,
-                borderRadius: RADIUS.sm,
-              }}
-            >
-              {soloBadges.map((key) => (
-                <img key={key} src={badgeArt(key) ?? undefined} alt="" width={56} height={56} style={{ flex: "0 0 auto", display: "block" }} />
-              ))}
-              <div style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
-                <span style={{ ...textStyle("label", mobile), color: RAW.warmBlack }}>{soloBadges.length > 1 ? tr("New Badges!") : tr("New Badge!")}</span>
-                <span style={{ ...textStyle("control", mobile), color: RAW.warmBlack }}>{soloBadges.map((k) => badgeName(k)).join(", ")}</span>
-              </div>
-            </div></MotionReveal>
-          )}
-
-          {soloLevel && (
-            <MotionReveal index={2}>
-              <LevelCountStrip
-                testId="solo-level-counts"
-                counts={soloLevelCounts(soloHistory)}
-                current={soloMood}
-                caption={tr("Solo games against each FELIX")}
-                mobile={mobile}
-              />
-            </MotionReveal>
-          )}
 
           {/* Solo save ask: a compact card that opens the shared sign-in
               dialog, so the keyboard never lands inside this scaled screen. */}
@@ -468,7 +457,7 @@ const ClassicResultScreen: React.FC<{
                   minHeight: 79,
                 }}
               >
-                {tr("Play Again!")}
+                {tr("Rematch?")}
               </button>
             ) : (
               <div
