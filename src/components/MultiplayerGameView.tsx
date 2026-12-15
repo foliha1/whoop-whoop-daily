@@ -37,7 +37,7 @@ import { COLORS, CONTROL_H, FONT_FAMILY, SPACE, textStyle, buttonStyle, applySel
 import type { PublicState } from "@/lib/publicState";
 import type { IntentAction, RollCommitPayload, TransientEvent } from "@/lib/multiplayer";
 import { ROLL_HERO_MS } from "@/lib/multiplayer";
-import { CARD_FLIP_MS, DAILY_SCREEN_FADE_MS, DEAL_LAND_MS, DEAL_MOVE_MS, DEAL_STAGGER_MS, DIE_SETTLE_MS, MUSIC_LOBBY_OUT_MS, MUSIC_PLAY_IN_MS, MUSIC_PLAY_FADE_MS, MUSIC_PLAY_OUT_MS, MUSIC_RESULTS_IN_MS, MUSIC_RESULTS_FADE_MS } from "@/lib/animationTiming";
+import { CARD_FLIP_MS, SOLO_DEAL_OVERLAP_MS, UI_EXIT_MS, DEAL_LAND_MS, DEAL_MOVE_MS, DEAL_STAGGER_MS, DIE_SETTLE_MS, MUSIC_LOBBY_OUT_MS, MUSIC_PLAY_IN_MS, MUSIC_PLAY_FADE_MS, MUSIC_PLAY_OUT_MS, MUSIC_RESULTS_IN_MS, MUSIC_RESULTS_FADE_MS } from "@/lib/animationTiming";
 import { flipStartAngle } from "@/lib/flipStartAngle";
 import { GREAT_MATCH_DELAY_MS, WRONG_ANIM_MS, SETTLE_REVEAL_HOLD_MS, DAILY_MATCH_REVEAL_MS, applyAnimationTimingVars, CLAIM_ABANDON_MS, JOINER_TAP_ACK_TIMEOUT_MS } from "@/lib/animationTiming";
 import { claimWindowLive, presentationElapsed, shouldClearTapAck, type TapAck } from "@/lib/classicResponsiveness";
@@ -342,9 +342,12 @@ const MultiplayerGameView: React.FC<Props> = ({
     unlockAudio();
     playConfirm();
     setSoloExiting(true);
-    // Card fades out, then the cards deal in, then the roll once the last lands.
+    // The card leaves, and the cards start dealing in underneath it while it
+    // is still on its way out, so there is never an empty board between the
+    // two (Felix, 15 Dec 2026, from the xando.space study: steps overlap,
+    // never a still frame). The roll fires once the last card has landed.
+    const dealIn = reduced ? 0 : SOLO_DEAL_OVERLAP_MS;
     soloRollTimerRef.current = window.setTimeout(() => {
-      setSoloExiting(false);
       setSoloPicked(true);
       setSoloDealing(true);
       const dealMs = reduced ? 0 : DEAL_MOVE_MS + Math.max(0, occupiedCount - 1) * DEAL_STAGGER_MS;
@@ -353,7 +356,9 @@ const MultiplayerGameView: React.FC<Props> = ({
         setSoloDealing(false);
         onIntent({ type: "REQUEST_ROLL" });
       }, dealMs);
-    }, reduced ? 0 : DAILY_SCREEN_FADE_MS);
+    }, dealIn);
+    // The card itself stays mounted until its own exit has played.
+    window.setTimeout(() => setSoloExiting(false), reduced ? 0 : UI_EXIT_MS);
   }, [occupiedCount, onIntent]);
   const isMyTurnToFlip = mySeat !== null && s.flipper === mySeat && s.phase === "FLIPPING" && s.peekingCard === null;
   // ON-only idle nudge: after IDLE_HINT_MS of waiting on my roll/flip, show a
@@ -1198,6 +1203,40 @@ const MultiplayerGameView: React.FC<Props> = ({
 
 
 
+  // Results leave over the new board when the game moves on (Rematch, from
+  // any seat): the last results stay mounted for UI_EXIT_MS, fading out, so
+  // the old finished board never shows and nothing cuts in one frame
+  // (Felix, 15 Dec 2026, from the xando.space study: leave, then arrive).
+  const resultsEl = s.phase === "GAME_OVER" ? (
+    <ClassicResultScreen
+      entries={chips
+        .map((c, seat) => ({ seat, name: c.name, score: s.scores[seat] ?? 0 }))
+        .filter((e) => chips[e.seat].kind !== "EMPTY")}
+      target={TARGET_SCORE}
+      canRematch={canRematchProp ?? (soloMode === true || isHost)}
+      onPlayAgain={() => onIntent({ type: "NEW_GAME" })}
+      onInvite={soloMode ? undefined : onInvite}
+      onDone={onLeave}
+      mobile={mobile}
+      mySeat={mySeat}
+      askToSave={soloMode === true}
+      soloLevel={soloMode ? soloLevel ?? null : null}
+    />
+  ) : null;
+  const lastResultsRef = React.useRef<React.ReactElement<{ leaving?: boolean }> | null>(null);
+  if (resultsEl) lastResultsRef.current = resultsEl;
+  const [resultsLeaving, setResultsLeaving] = React.useState(false);
+  const [wasOver, setWasOver] = React.useState(isGameOver);
+  if (wasOver !== isGameOver) {
+    setWasOver(isGameOver);
+    if (!isGameOver && lastResultsRef.current && !prefersReducedMotion()) setResultsLeaving(true);
+  }
+  React.useEffect(() => {
+    if (!resultsLeaving) return;
+    const t = window.setTimeout(() => setResultsLeaving(false), UI_EXIT_MS);
+    return () => window.clearTimeout(t);
+  }, [resultsLeaving]);
+
   const header = (
     <Header
       round={s.roundNum}
@@ -1467,7 +1506,7 @@ const MultiplayerGameView: React.FC<Props> = ({
           {idleHint === "roll" ? tr("Your turn to roll!") : tr("Tap a card to flip!")}
         </div>
       ) : null}
-      {awaitingSoloPick && soloLevel && onSoloLevel ? (
+      {(awaitingSoloPick || soloExiting) && soloLevel && onSoloLevel ? (
         <SoloStartCard
           compact={compact}
           level={soloLevel}
@@ -1593,22 +1632,9 @@ const MultiplayerGameView: React.FC<Props> = ({
         </div>
 
 
-        {s.phase === "GAME_OVER" && (
-          <ClassicResultScreen
-            entries={chips
-              .map((c, seat) => ({ seat, name: c.name, score: s.scores[seat] ?? 0 }))
-              .filter((e) => chips[e.seat].kind !== "EMPTY")}
-            target={TARGET_SCORE}
-            canRematch={canRematchProp ?? (soloMode === true || isHost)}
-            onPlayAgain={() => onIntent({ type: "NEW_GAME" })}
-            onInvite={soloMode ? undefined : onInvite}
-            onDone={onLeave}
-            mobile={mobile}
-            mySeat={mySeat}
-            askToSave={soloMode === true}
-            soloLevel={soloMode ? soloLevel ?? null : null}
-          />
-        )}
+        {resultsEl ?? (resultsLeaving && lastResultsRef.current
+          ? React.cloneElement(lastResultsRef.current, { leaving: true })
+          : null)}
 
         {import.meta.env.DEV && (
           <div

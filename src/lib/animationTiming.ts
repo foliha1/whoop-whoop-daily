@@ -95,6 +95,13 @@ export const SETTLE_REVEAL_HOLD_MS = DAILY_MATCH_REVEAL_MS + DAILY_MATCH_HOLD_MS
 /** Final beat after round 3: the remaining board is shown before the result. */
 export const DAILY_FINAL_REVEAL_MS = 1500;
 
+/**
+ * Solo start: how long after Play! the cards start dealing in, while the
+ * start card is still leaving (UI_EXIT_MS), so the two overlap and the board
+ * is never empty in between.
+ */
+export const SOLO_DEAL_OVERLAP_MS = 30;
+
 /** Cross-fade between daily screens (ready, gameplay, reveal, result). */
 export const DAILY_SCREEN_FADE_MS = 250;
 
