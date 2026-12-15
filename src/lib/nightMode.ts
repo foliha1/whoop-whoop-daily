@@ -8,6 +8,9 @@
 // ============================================================================
 
 import { useEffect, useState } from "react";
+import { flushSync } from "react-dom";
+import { lastPressPoint } from "@/lib/growFromPress";
+import { cssEase, prefersReducedMotion } from "@/lib/motion";
 
 export type ThemeMode = "system" | "light" | "night";
 export type Theme = "light" | "night";
@@ -72,8 +75,41 @@ export function setThemeMode(next: ThemeMode): void {
   } catch {
     /* private mode: the choice just doesn't persist */
   }
-  applyTheme();
-  listeners.forEach((fn) => fn());
+  const before = document.documentElement.getAttribute("data-theme") === "night" ? "night" : "light";
+  const switchNow = () => {
+    applyTheme();
+    listeners.forEach((fn) => fn());
+  };
+  if (resolveTheme() === before) { switchNow(); return; }
+  wipeTheme(switchNow);
+}
+
+/**
+ * Light <-> night: the new theme spreads out in a circle from the button that
+ * was tapped (Felix, 15 Dec 2026, from the xando.space study), instead of the
+ * whole screen flipping in one frame. Uses View Transitions where the browser
+ * has them; otherwise, and under reduced motion, it switches at once.
+ */
+function wipeTheme(switchNow: () => void): void {
+  type VT = { ready: Promise<void> };
+  const doc = document as Document & { startViewTransition?: (cb: () => void) => VT };
+  if (!doc.startViewTransition || prefersReducedMotion()) { switchNow(); return; }
+  const at = lastPressPoint(1500) ?? { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+  // Big enough to cover the farthest corner, phone toolbars included.
+  const w = Math.max(window.innerWidth, document.documentElement.clientWidth);
+  const h = Math.max(window.innerHeight, document.documentElement.clientHeight) + 120;
+  const r = Math.hypot(Math.max(at.x, w - at.x), Math.max(at.y, h - at.y));
+  // React state that reads the theme updates inside the snapshot, so nothing
+  // pops in after the wipe.
+  const t = doc.startViewTransition(() => flushSync(switchNow));
+  t.ready
+    .then(() => {
+      document.documentElement.animate(
+        { clipPath: [`circle(0px at ${at.x}px ${at.y}px)`, `circle(${r}px at ${at.x}px ${at.y}px)`] },
+        { duration: 650, easing: cssEase("travel"), pseudoElement: "::view-transition-new(root)" },
+      );
+    })
+    .catch(() => { /* skipped transition: the theme already switched */ });
 }
 
 /** Call once at boot, before first paint, so there is no light flash. */

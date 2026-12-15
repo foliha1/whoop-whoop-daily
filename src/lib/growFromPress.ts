@@ -25,6 +25,12 @@ const DIALOG = '[role="dialog"], [aria-modal="true"]';
 let last: { x: number; y: number; el: Element; t: number } | null = null;
 let installed = false;
 
+/** Where the last press landed, if it was within `withinMs`. */
+export function lastPressPoint(withinMs = PRESS_WINDOW_MS): { x: number; y: number } | null {
+  if (!last || performance.now() - last.t > withinMs) return null;
+  return { x: last.x, y: last.y };
+}
+
 function grow(panel: HTMLElement): void {
   if (!last || panel.dataset.grow) return;
   if (performance.now() - last.t > PRESS_WINDOW_MS) return;

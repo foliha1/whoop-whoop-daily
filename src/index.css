@@ -408,6 +408,29 @@ All colors MUST be HSL.
 .ww-subscribe-form input { padding-inline: 16px !important; }
 .ww-ui-modal-backdrop[data-motion-exit="true"] { animation: ww-ui-fade-out var(--ww-ui-exit, 150ms) ease-out both; }
 .ww-ui-modal-panel[data-motion-exit="true"] { animation: ww-ui-modal-out var(--ww-ui-exit, 150ms) var(--ww-ui-ease, cubic-bezier(0.23, 1, 0.32, 1)) both; }
+/* Theme switch wipe (src/lib/nightMode.ts wipeTheme): the browser's default
+   cross-fade is off, the new theme is revealed by an expanding circle. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* Night mode: a still, invisible layer of single-shade specks over the screen
+   breaks up the steps a soft shadow or glow shows on dark colours (banding),
+   so fades and glows look smooth on phones. Drawn once by installNightDither
+   (src/lib/nightDither.ts), never repainted, never touchable. */
+html[data-theme="night"] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  pointer-events: none;
+  background-image: var(--ww-dither, none);
+  background-size: 128px 128px;
+  image-rendering: pixelated;
+}
+
 /* A pop-up opened by a press grows out of the thing pressed (src/lib/growFromPress.ts
    sets data-grow and points transform-origin at the press): one long, soft
    curve that never passes its target, the panel solid well before it is full
