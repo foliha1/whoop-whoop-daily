@@ -342,7 +342,7 @@ describe("daily end of run (fast, from round 3)", () => {
     expect(saveDailyResultRemote).not.toHaveBeenCalled();
   }, 15000);
 
-  it("umbrella ON: the results Done button leaves the results screen", async () => {
+  it("umbrella ON: the results Home link leaves the results screen", async () => {
     setUmbrellaPreviewForTests(true);
     // Skip the first-run onboarding so the Start dialog is what mounts.
     window.localStorage.setItem("ww_daily_howto_seen", "1");
@@ -353,11 +353,11 @@ describe("daily end of run (fast, from round 3)", () => {
     await claimInDom(i, j);
     await expectResultVisible();
     expect(lastRoute).toBe(`/?debug=1&seed=${SEED}`);
-    const done = screen.getByRole("button", { name: /^Done$/i });
+    const done = screen.getByTestId("results-done");
     await act(async () => {
       done.click();
     });
-    // With the umbrella ON there is no ready screen to return to, so Done
+    // With the umbrella ON there is no ready screen to return to, so Home
     // must navigate Home (the same thing the mid-run leave dialog does).
     expect(lastRoute).toBe("/");
   }, 15000);

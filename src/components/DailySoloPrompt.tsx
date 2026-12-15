@@ -1,6 +1,5 @@
 import React, { useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { Home } from "lucide-react";
 import { BORDER, COLORS, FONT_FAMILY, RADIUS, RAW, SPACE, buttonStyle, textStyle } from "@/lib/tokens";
 import AnimatedFelix from "@/components/AnimatedFelix";
 import type { FelixReaction } from "@/lib/felixRig";
@@ -103,9 +102,9 @@ const DailySoloPrompt: React.FC<{
   peekUsed?: boolean;
   seed?: number;
   mobile: boolean;
-  onDone?: () => void;
-  doneDisabled?: boolean;
-}> = ({ roundsSolved, totalMisses, streak = null, peekUsed = false, seed = 0, mobile, onDone, doneDisabled = false }) => {
+  /** A quieter second way to keep playing, under the Solo button. */
+  secondary?: React.ReactNode;
+}> = ({ roundsSolved, totalMisses, streak = null, peekUsed = false, seed = 0, mobile, secondary }) => {
   const quoteRef = useRef<HTMLDivElement>(null);
   const floor = mobile ? 72 : 84;
   const ceiling = mobile ? 108 : 132;
@@ -171,22 +170,18 @@ const DailySoloPrompt: React.FC<{
           </p>
         </div>
       </div>
-      <div
-        data-testid="results-exit-actions"
-        style={{
-          display: "grid",
-          gridTemplateColumns: onDone
-            ? "minmax(0, 2fr) minmax(0, 1fr)"
-            : "minmax(0, 1fr)",
-          gap: SPACE[3],
-        }}
-      >
+      <div data-testid="results-keep-playing" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: SPACE[2] }}>
+        {/* The one way to keep playing: FELIX's challenge, as a full button.
+            Warm black on the light blue card in both themes, like the Solo
+            start card's Play Solo!. */}
         <Link
           to="/classic?mode=solo"
           className="ww-press"
           data-testid="results-solo"
           style={{
-            ...buttonStyle("secondary", "lg", { mobile, fullWidth: true }),
+            ...buttonStyle("ink", "lg", { mobile, fullWidth: true }),
+            background: RAW.warmBlack,
+            color: RAW.cream,
             minWidth: 0,
             gap: SPACE[2],
             paddingInline: SPACE[3],
@@ -201,28 +196,9 @@ const DailySoloPrompt: React.FC<{
             <circle cx="16" cy="11" r="5" fill="none" stroke="currentColor" strokeWidth="2.5" />
             <path d="M6 27c2-5 6-7 10-7s8 2 10 7" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
           </svg>
-          {tr("Play Solo")}
+          {tr("Play Solo vs FELIX")}
         </Link>
-        {onDone && (
-          <button
-            type="button"
-            className="ww-press"
-            onClick={onDone}
-            disabled={doneDisabled}
-            data-testid="results-done"
-            style={{
-              ...buttonStyle("ink", "lg", { mobile, fullWidth: true, disabled: doneDisabled }),
-              minWidth: 0,
-              gap: SPACE[2],
-              paddingInline: SPACE[3],
-              // Done remains brand black in both themes; disabled uses the shared inactive surface.
-              ...(doneDisabled ? {} : { background: RAW.warmBlack, color: RAW.cream }),
-            }}
-          >
-            <Home size={20} aria-hidden="true" />
-            {tr("Done")}
-          </button>
-        )}
+        {secondary}
       </div>
     </section>
   );

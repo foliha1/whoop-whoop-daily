@@ -3,9 +3,9 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import DailySoloPrompt, { felixDailyComment } from "@/components/DailySoloPrompt";
-import { BUTTON_PALETTE, COLORS, RAW } from "@/lib/tokens";
+import { BUTTON_PALETTE, RAW } from "@/lib/tokens";
 
 /** jsdom normalizes hex colors to rgb(), so compare against the same form. */
 const rgb = (hex: string) => {
@@ -33,57 +33,37 @@ describe("FELIX's Daily result reaction", () => {
 });
 
 describe("Daily Solo prompt", () => {
-  it("links directly to Solo and keeps Done in the same panel", () => {
-    const onDone = vi.fn();
+  it("links directly to Solo with one quieter second option, and no Done", () => {
     render(
       <MemoryRouter>
-        <DailySoloPrompt roundsSolved={3} totalMisses={0} mobile onDone={onDone} />
+        <DailySoloPrompt roundsSolved={3} totalMisses={0} mobile secondary={<a href="/daily/archive">or replay a past Daily</a>} />
       </MemoryRouter>,
     );
     const prompt = screen.getByTestId("results-solo-prompt");
     expect(screen.getByText("FELIX says:")).toBeInTheDocument();
     expect(screen.getByTestId("results-solo")).toHaveAttribute("href", "/classic?mode=solo");
-    expect(within(prompt).getByTestId("results-done")).toBeInTheDocument();
-    screen.getByTestId("results-done").click();
-    expect(onDone).toHaveBeenCalledOnce();
+    expect(screen.getByTestId("results-solo")).toHaveTextContent("Play Solo vs FELIX");
+    expect(within(prompt).getByText("or replay a past Daily")).toBeInTheDocument();
+    // Leaving lives in the results footer now, not in FELIX's box.
+    expect(within(prompt).queryByTestId("results-done")).toBeNull();
   });
 
-  it("keeps Done black in both themes", () => {
+  it("makes Play Solo the box's main button, black in both themes", () => {
     render(
       <MemoryRouter>
-        <DailySoloPrompt roundsSolved={1} totalMisses={2} mobile onDone={vi.fn()} />
+        <DailySoloPrompt roundsSolved={1} totalMisses={2} mobile />
       </MemoryRouter>,
     );
-
     const solo = screen.getByTestId("results-solo");
-    const done = screen.getByTestId("results-done");
-
-    // Done's brand black is fixed in both themes. jsdom drops `var()` fills,
-    // so the palette's hover token still marks the variant Done came from.
-    expect(done.style.background).toBe(rgb(RAW.warmBlack));
-    expect(done.style.color).toBe(rgb(RAW.cream));
-    expect(done.style.background).not.toBe(rgb(RAW.cream));
-    expect(solo.style.getPropertyValue("--ww-button-hover")).toBe(BUTTON_PALETTE.secondary.bgHover);
-    expect(done.style.getPropertyValue("--ww-button-hover")).toBe(BUTTON_PALETTE.ink.bgHover);
-  });
-
-  it("leaves a spent Done on its own inactive surface", () => {
-    render(
-      <MemoryRouter>
-        <DailySoloPrompt roundsSolved={1} totalMisses={2} mobile onDone={vi.fn()} doneDisabled />
-      </MemoryRouter>,
-    );
-
-    const done = screen.getByTestId("results-done");
-    expect(done).toBeDisabled();
-    // A spent control keeps the shared inactive surface, never the live one.
-    expect(done.style.getPropertyValue("--ww-button-hover")).toBe(COLORS.panel);
+    expect(solo.style.background).toBe(rgb(RAW.warmBlack));
+    expect(solo.style.color).toBe(rgb(RAW.cream));
+    expect(solo.style.getPropertyValue("--ww-button-hover")).toBe(BUTTON_PALETTE.ink.bgHover);
   });
 
   it("sweeps Play Solo with the Solo PLAY button's shine", () => {
     render(
       <MemoryRouter>
-        <DailySoloPrompt roundsSolved={3} totalMisses={0} mobile onDone={vi.fn()} />
+        <DailySoloPrompt roundsSolved={3} totalMisses={0} mobile />
       </MemoryRouter>,
     );
 
@@ -93,7 +73,7 @@ describe("Daily Solo prompt", () => {
     expect(solo.querySelector(".ww-shine-thin")).not.toBeNull();
     expect(solo.querySelector(".ww-shine-wide")).not.toBeNull();
     expect(solo.querySelector(".ww-full-shine")).toBeNull();
-    expect(solo.style.getPropertyValue("--ww-button-hover")).toBe(BUTTON_PALETTE.secondary.bgHover);
+    expect(solo.style.getPropertyValue("--ww-button-hover")).toBe(BUTTON_PALETTE.ink.bgHover);
 
     const css = readFileSync(resolve(__dirname, "../index.css"), "utf8");
     expect(css).toContain(".ww-shine-thin {");
@@ -120,7 +100,7 @@ describe("Daily Solo prompt", () => {
   it("grows the FELIX portrait to fill the quote area", () => {
     render(
       <MemoryRouter>
-        <DailySoloPrompt roundsSolved={3} totalMisses={0} mobile onDone={vi.fn()} />
+        <DailySoloPrompt roundsSolved={3} totalMisses={0} mobile />
       </MemoryRouter>,
     );
 

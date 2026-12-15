@@ -451,6 +451,7 @@ export const DailyResultCard: React.FC<{
                 sweepDelayMs={sweepDelayMs}
                 image={shareImage}
                 badge={shareBadge}
+                size="lg"
               />
             }
           />
@@ -472,24 +473,10 @@ export const DailyResultCard: React.FC<{
             sweepDelayMs={sweepDelayMs}
             image={shareImage}
             badge={shareBadge}
+            size="lg"
           />
         </div>
       )}
-
-      {/* Today's results: when the next Daily is hours away, the archive is the
-          answer to "I want another one" (Felix, 12 Dec 2026). */}
-      {!archive ? (
-        <p
-          data-testid="results-archive"
-          className={resultClass}
-          style={{ ...textStyle("caption", mobile), color: COLORS.inkMuted, textAlign: "center", margin: 0, marginTop: SPACE[4], ...resultMotion("score") }}
-        >
-          {formatNextDaily().visible}. {tr("Can't wait?")}{" "}
-          <Link to={ARCHIVE_PATH} style={{ color: COLORS.ink, fontWeight: 600, textDecoration: "underline", textUnderlineOffset: 3 }}>
-            {tr("Play past Dailies")}
-          </Link>
-        </p>
-      ) : null}
 
       {/* The save-your-score ask sits right after the score it saves. Share
           stays available inside that score panel whether or not this appears. */}
@@ -566,15 +553,61 @@ export const DailyResultCard: React.FC<{
           peekUsed={peekUsed && peekRound !== null}
           seed={result.puzzleNumber}
           mobile={mobile}
-          onDone={() => {
-            if (!reminderChoiceRequired) onLeave();
-          }}
-          doneDisabled={reminderChoiceRequired}
+          // When the next Daily is hours away, the archive is the other
+          // answer to "I want another one" (Felix, 12 Dec 2026). It sits in
+          // the same keep-playing box, one step quieter than Solo.
+          secondary={
+            <Link
+              to={ARCHIVE_PATH}
+              data-testid="results-archive"
+              className="ww-press"
+              style={{ ...textStyle("body", mobile), fontWeight: 600, minHeight: 44, display: "inline-flex", alignItems: "center", color: RAW.warmBlack, textDecoration: "underline", textUnderlineOffset: 3 }}
+            >
+              {tr("or replay a past Daily")}
+            </Link>
+          }
         />
         )}
       </div>
 
-
+      {/* Leaving is the quietest choice on the page: a text link, with the
+          countdown that says when there is a new Daily to come back for. */}
+      {!archive ? (
+        <div
+          data-testid="results-footer"
+          className={resultClass}
+          style={{ alignSelf: "stretch", display: "flex", alignItems: "center", justifyContent: "space-between", gap: SPACE[3], marginTop: SPACE[3], ...resultMotion("solo") }}
+        >
+          <span data-testid="results-next-daily" style={{ ...textStyle("caption", mobile), color: COLORS.inkMuted }}>
+            {formatNextDaily().visible}
+          </span>
+          <button
+            type="button"
+            className="ww-press"
+            data-testid="results-done"
+            onClick={() => { if (!reminderChoiceRequired) onLeave(); }}
+            disabled={reminderChoiceRequired}
+            style={{
+              ...textStyle("body", mobile),
+              fontWeight: 600,
+              minHeight: 44,
+              display: "inline-flex",
+              alignItems: "center",
+              gap: SPACE[2],
+              padding: 0,
+              background: "none",
+              border: "none",
+              color: reminderChoiceRequired ? COLORS.inkMuted : COLORS.ink,
+              cursor: reminderChoiceRequired ? "default" : "pointer",
+              textDecoration: "underline",
+              textUnderlineOffset: 3,
+            }}
+          >
+            <Home size={18} aria-hidden="true" />
+            {tr("Home")}
+          </button>
+        </div>
+      ) : null}
     </div>
   );
 };

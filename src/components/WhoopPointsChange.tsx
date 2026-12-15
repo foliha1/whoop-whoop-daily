@@ -18,6 +18,20 @@ import { BORDER, COLORS, FONT_SIZE, RADIUS, RAW, SPACE, buttonStyle, textStyle }
 import { tr } from "@/lib/i18n";
 import { badgeName } from "@/lib/badgeCatalog";
 
+/** A text link with an icon: a full touch target, but no button weight. On
+ *  the orange tier-up panel the ink stays warm black in both themes. */
+const quietLink = (mobile: boolean, onOrange: boolean): React.CSSProperties => ({
+  ...textStyle("body", mobile),
+  fontWeight: 600,
+  minHeight: 44,
+  display: "inline-flex",
+  alignItems: "center",
+  gap: SPACE[2],
+  color: onOrange ? RAW.warmBlack : COLORS.ink,
+  textDecoration: "underline",
+  textUnderlineOffset: 3,
+});
+
 const WhoopPointsChange: React.FC<{
   points: WhoopPoints | null;
   mobile: boolean;
@@ -229,49 +243,46 @@ const WhoopPointsChange: React.FC<{
           </div>
         </Link>
       )}
-      {(showStatsLink || shareAction) && (
+      {/* One clear next step (Felix, 15 Dec 2026): Share is the only button
+          in the panel. Leaderboard and Your Stats are quiet links under it,
+          so they are there for the curious without competing for the tap. */}
+      {shareAction && (
         <div
           data-testid="result-score-actions"
-          style={{
-            display: "grid",
-            gridTemplateColumns: showStatsLink && shareAction
-              ? "repeat(2, minmax(0, 1fr))"
-              : "minmax(0, 1fr)",
-            gap: SPACE[3],
-            minWidth: 0,
-          }}
+          style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: SPACE[3], minWidth: 0 }}
         >
-          {showStatsLink && (
-            <Link
-              to="/you"
-              state={{ wwReturn: "results" }}
-              data-testid="result-you-link"
-              className="ww-press"
-              style={{
-                ...buttonStyle("secondary", "md", { mobile, fullWidth: true }),
-                minWidth: 0,
-                gap: SPACE[2],
-                paddingInline: SPACE[2],
-              }}
-            >
-              <MaterialIcon name="leaderboard" size={16} />
-              {tr("Your Stats")}
-            </Link>
-          )}
           {shareAction}
         </div>
       )}
-      {showStatsLink && LEADERBOARDS_ENABLED && (
-        <Link
-          to="/leaderboard"
-          state={{ wwReturn: "results" }}
-          data-testid="result-leaderboard-link"
-          className="ww-press"
-          style={{ ...buttonStyle("secondary", "md", { mobile, fullWidth: true }), gap: SPACE[2] }}
+      {showStatsLink && (
+        <nav
+          data-testid="result-quiet-links"
+          aria-label={tr("More about today")}
+          style={{ display: "flex", justifyContent: "center", flexWrap: "wrap", columnGap: SPACE[6], rowGap: SPACE[2] }}
         >
-          <MaterialIcon name="emoji_events" size={16} />
-          {tr("Today's Leaderboard")}
-        </Link>
+          {LEADERBOARDS_ENABLED && (
+            <Link
+              to="/leaderboard"
+              state={{ wwReturn: "results" }}
+              data-testid="result-leaderboard-link"
+              className="ww-press"
+              style={quietLink(mobile, tierUp)}
+            >
+              <MaterialIcon name="emoji_events" size={18} />
+              {tr("Leaderboard")}
+            </Link>
+          )}
+          <Link
+            to="/you"
+            state={{ wwReturn: "results" }}
+            data-testid="result-you-link"
+            className="ww-press"
+            style={quietLink(mobile, tierUp)}
+          >
+            <MaterialIcon name="leaderboard" size={18} />
+            {tr("Your Stats")}
+          </Link>
+        </nav>
       )}
       {(newTier ?? tierUp) && !newBadge && (
         <span
