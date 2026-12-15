@@ -17,7 +17,7 @@ vi.mock("@/lib/account", async (orig) => {
 
 
 import { computeWhoopPoints, type PointsGame } from "@/lib/whoopPoints";
-import { useDailyGame } from "@/hooks/useDailyGame";
+import { useDailyGame, firstAttemptToResult } from "@/hooks/useDailyGame";
 import { markSubscribed, clearSubscribed } from "@/lib/dailySubscribe";
 
 const first: PointsGame = {
@@ -84,5 +84,21 @@ describe("a browser signed in to the account", () => {
     expect(result.current.alreadyPlayed).toBe(true);
     expect(result.current.result?.completedAt).toBe(serverRow.created_at);
     expect(rpc.mock.calls.some(([n]) => n === "save_daily_result")).toBe(false);
+  });
+});
+
+describe("peek round on a result read back from the server", () => {
+  const attrs = ["color", "shape", "number"] as never;
+  type Row = Parameters<typeof firstAttemptToResult>[0];
+  const row = (extra: Partial<Row>) => ({ ...serverRow, ...extra }) as Row;
+  it("keeps the round the server reports, so results and share show the eyes", () => {
+    const r = firstAttemptToResult(row({ peek_used: true, peek_round: 3 }), "whoop-2026-08-11", attrs);
+    expect(r.peekUsed).toBe(true);
+    expect(r.peekRound).toBe(3);
+  });
+  it("shows no round when the server has none or Peek was not used", () => {
+    expect(firstAttemptToResult(row({ peek_used: true }), "s", attrs).peekRound).toBeNull();
+    expect(firstAttemptToResult(row({ peek_used: false, peek_round: 2 }), "s", attrs).peekRound).toBeNull();
+    expect(firstAttemptToResult(row({ peek_used: true, peek_round: 7 }), "s", attrs).peekRound).toBeNull();
   });
 });

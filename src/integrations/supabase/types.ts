@@ -1510,6 +1510,7 @@ export type Database = {
           created_at: string
           elapsed_ms: number
           is_mine: boolean
+          peek_round: number
           peek_used: boolean
           puzzle_date: string
           puzzle_number: number
