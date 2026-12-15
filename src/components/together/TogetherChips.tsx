@@ -6,6 +6,8 @@ import { CHIP, type DerivedChip } from "@/lib/togetherChips";
 import { TARGET_SCORE } from "@/hooks/useGameState";
 import AutoFitText from "@/components/AutoFitText";
 import { tr } from "@/lib/i18n";
+import { EASE, springPop } from "@/lib/motion";
+import { onScoreLand, pendingLandingIn } from "@/lib/scoreFlight";
 
 // -------- Small building blocks --------
 
@@ -16,25 +18,41 @@ import { tr } from "@/lib/i18n";
 const CHIP_COLOR_MS = 220;
 const CHIP_LABEL_POP = { type: "spring", stiffness: 520, damping: 26, mass: 0.7 } as const;
 
-/** Bumps the score up when it rises and dips it when it falls. */
-const ScoreBump: React.FC<{ score: number; color: string }> = ({ score, color }) => {
+/**
+ * Bumps the score up when it rises and dips it when it falls. When a matched
+ * pair is flying to this chip (src/lib/scoreFlight.ts), the old number holds
+ * until the pair lands, so the point arrives with the cards.
+ */
+const ScoreBump: React.FC<{ score: number; color: string; seat: number }> = ({ score, color, seat }) => {
   const ref = React.useRef<HTMLSpanElement>(null);
-  const prev = React.useRef(score);
   const reduce = useReducedMotion();
+  const [shown, setShown] = React.useState(score);
+  React.useEffect(() => {
+    if (score === shown) return;
+    const wait = score > shown && !reduce ? pendingLandingIn(seat) : null;
+    if (wait == null) { setShown(score); return; }
+    let done = false;
+    const go = () => { if (!done) { done = true; setShown(score); } };
+    const off = onScoreLand(seat, go);
+    const timer = setTimeout(go, wait);
+    return () => { off(); clearTimeout(timer); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [score, seat, reduce]);
+  const prev = React.useRef(shown);
   React.useEffect(() => {
     const before = prev.current;
-    prev.current = score;
-    if (reduce || !ref.current || score === before) return;
-    const peak = score > before ? 1.35 : 0.8;
-    const run = animate(ref.current, { scale: [1, peak, 1] }, { duration: 0.38, ease: [0.33, 0, 0.2, 1] });
+    prev.current = shown;
+    if (reduce || !ref.current || shown === before) return;
+    const peak = shown > before ? 1.35 : 0.8;
+    const run = animate(ref.current, { scale: [1, peak, 1] }, { duration: 0.38, ease: EASE.press });
     return () => run.stop();
-  }, [score, reduce]);
+  }, [shown, reduce]);
   return (
     <span ref={ref} style={{
       display: "inline-block", transformOrigin: "center bottom",
       fontFamily: FONT_FAMILY, fontSize: 14, lineHeight: 1,
       letterSpacing: "0.02em", color,
-    }}>{score}</span>
+    }}>{shown}</span>
   );
 };
 
@@ -48,8 +66,14 @@ export const ChipCell: React.FC<{ chip: DerivedChip }> = ({ chip }) => {
   const score = chip.score ?? 0;
   const progress = Math.min(1, Math.max(0, score / TARGET_SCORE));
   const atThreshold = score >= TARGET_SCORE - 2;
+  // A matched pair landing here: the whole chip catches it with a small
+  // spring pop (src/lib/motion.ts), on top of the number's own bump.
+  const rootRef = React.useRef<HTMLDivElement>(null);
+  React.useEffect(() => onScoreLand(chip.seat, () => { springPop(rootRef.current, 1.08); }), [chip.seat]);
   return (
     <div
+      ref={rootRef}
+      data-ww-score-seat={chip.seat}
       role="group"
       aria-label={`${chip.name}${c.labelText ? ` — ${c.labelText}` : ""}, ${tr("{n} of {total}", { n: score, total: TARGET_SCORE })}`}
       style={{
@@ -92,7 +116,7 @@ export const ChipCell: React.FC<{ chip: DerivedChip }> = ({ chip }) => {
             borderRadius: 2, padding: "0 3px", flexShrink: 0,
             background: c.badgeBg, boxSizing: "border-box",
           }}>
-            <ScoreBump score={chip.score} color={c.badgeText} />
+            <ScoreBump score={chip.score} color={c.badgeText} seat={chip.seat} />
             <span style={{
               fontFamily: FONT_FAMILY, fontSize: 9, lineHeight: 1,
               color: c.badgeText, opacity: 0.65,

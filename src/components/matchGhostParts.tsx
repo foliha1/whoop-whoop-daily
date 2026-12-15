@@ -23,10 +23,63 @@ import {
   DAILY_MATCH_HOLD_MS,
   DAILY_MATCH_REVEAL_MS,
   DAILY_MATCH_GREAT_MS,
+  GREAT_MATCH_DELAY_MS,
 } from "@/lib/animationTiming";
 import { skinArt, useSkin } from "@/lib/skin";
+import { cssEase, easeAt } from "@/lib/motion";
 
 export type MatchGhostStage = "reveal" | "hold" | "great";
+
+// ---- the flight to the score (Solo / Together) -------------------------------
+// Instead of lifting off and fading where it lay, each card of the pair takes
+// its little bow (squeeze, then swell to 1.1, as before), then travels on an
+// arc to the scorer's chip, shrinking and turning slightly into the move, and
+// is gone as it reaches the chip. The second card follows a beat behind. The
+// whole flight fits the same 1 s window the lift-off used, so the settle and
+// the refill timing do not change.
+
+/** Per-card offset of the second card. */
+export const MATCH_FLY_STAGGER_MS = 60;
+/** One card's flight, so the second still ends inside the old 1 s window. */
+export const MATCH_FLY_MS = 1000 - MATCH_FLY_STAGGER_MS;
+/** Share of the flight spent on the bow before it sets off. */
+const FLY_BOW = 0.34;
+/** From the start of the flight to when the first card reaches the chip. */
+export const MATCH_FLY_LAND_MS = Math.round(MATCH_FLY_MS * 0.92);
+
+export interface MatchFly {
+  /** From the card's centre to the chip's centre, in px. */
+  dx: number;
+  dy: number;
+  /** Size at arrival, relative to the card. */
+  endScale: number;
+  staggerMs: number;
+}
+
+const flightFrames = ({ dx, dy, endScale }: MatchFly): Keyframe[] => {
+  const frames: Keyframe[] = [
+    { offset: 0, transform: "none", easing: "ease-out" },
+    { offset: 0.05, transform: "scale(0.992)", easing: "ease-out" },
+    { offset: 0.12, transform: "scale(1)", easing: cssEase("out") },
+  ];
+  const arc = Math.min(40, 12 + Math.abs(dy) * 0.12);
+  const tilt = Math.max(-10, Math.min(10, dx / 20));
+  const N = 22;
+  for (let i = 0; i <= N; i++) {
+    const t = i / N;
+    const e = easeAt("travel", t);
+    const x = dx * e;
+    const y = dy * e - arc * Math.sin(Math.PI * e);
+    const sc = 1.1 + (endScale - 1.1) * e;
+    const r = tilt * Math.sin(Math.PI * e);
+    frames.push({
+      offset: FLY_BOW + (1 - FLY_BOW) * t,
+      transform: `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) rotate(${r.toFixed(2)}deg) scale(${sc.toFixed(4)})`,
+      easing: "linear",
+    });
+  }
+  return frames;
+};
 
 const prefersReducedMotion = () =>
   typeof window !== "undefined" &&
@@ -91,7 +144,9 @@ export const MatchGhostCard: React.FC<{
   fromRotate?: number;
   /** Carry the board card's moving shadow through the flip and the lift-off. */
   shadow?: boolean;
-}> = ({ card, stage, faceUp, k, radius = RADIUS.md, style, fromRotate, shadow = false }) => {
+  /** Fly to the scorer's chip instead of lifting off in place. */
+  fly?: MatchFly;
+}> = ({ card, stage, faceUp, k, radius = RADIUS.md, style, fromRotate, shadow = false, fly }) => {
   // Subscribed so a skin toggle re-renders; skinArt maps at render time.
   useSkin();
   // Captured at mount: face down means this card should flip; face up means
@@ -108,9 +163,27 @@ export const MatchGhostCard: React.FC<{
   }, [target, reduceMotion, flipAngle]);
   const { scale: flipScale, shadow: shadowCss, shadowScaleX } = useCardLift(flipAngle);
   const great = stage === "great";
+  const flying = great && !!fly && !reduceMotion;
+  const rootRef = React.useRef<HTMLDivElement>(null);
+  React.useEffect(() => {
+    const el = rootRef.current;
+    if (!flying || !fly || !el || typeof el.animate !== "function") return;
+    const timing = { duration: MATCH_FLY_MS, delay: GREAT_MATCH_DELAY_MS + fly.staggerMs, fill: "both" as const };
+    const move = el.animate(flightFrames(fly), timing);
+    // Fully there for the trip, gone as it reaches the chip.
+    const fade = el.animate(
+      [{ opacity: 1, offset: 0 }, { opacity: 1, offset: 0.84 }, { opacity: 0, offset: 1 }],
+      timing,
+    );
+    return () => { move.cancel(); fade.cancel(); };
+  }, [flying, fly]);
+  const greatClass = flying
+    ? (shadow ? "ww-great-fly ww-great-shadow" : "ww-great-fly")
+    : (shadow ? "ww-great ww-great-shadow" : "ww-great");
   return (
   <div
-    className={great ? (shadow ? "ww-great ww-great-shadow" : "ww-great") : undefined}
+    ref={rootRef}
+    className={great ? greatClass : undefined}
     style={{
       borderRadius: radius,
       perspective: 600,

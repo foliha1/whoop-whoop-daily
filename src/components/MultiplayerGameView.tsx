@@ -43,7 +43,8 @@ import { GREAT_MATCH_DELAY_MS, WRONG_ANIM_MS, SETTLE_REVEAL_HOLD_MS, DAILY_MATCH
 import { claimWindowLive, presentationElapsed, shouldClearTapAck, type TapAck } from "@/lib/classicResponsiveness";
 import { beginTimingGame, flushTiming, noteClaimSeen, noteClaimTap, noteClaimVerdict, recordHostTap, setTimingClock, watchFrames } from "@/lib/classicTiming";
 import { SETTLE_MATCH_MS, SETTLE_WRONG_MS } from "@/hooks/useGameState";
-import DailyMatchGhost, { type GhostCard } from "@/components/DailyMatchGhost";
+import DailyMatchGhost, { type GhostCard, MATCH_FLY_LAND_MS, MATCH_FLY_STAGGER_MS } from "@/components/DailyMatchGhost";
+import { expectScoreLanding, landScore, scoreChipSelector } from "@/lib/scoreFlight";
 import { serverNow } from "@/hooks/useServerClock";
 import { TARGET_SCORE, MAX_WRONG_CLAIMS_PER_ROUND } from "@/hooks/useGameState";
 
@@ -572,6 +573,10 @@ const MultiplayerGameView: React.FC<Props> = ({
     prevFaceUpRef.current = next;
   }, [s.grid]);
   const [ghost, setGhost] = React.useState<GhostCard[]>([]);
+  // Scores as of the previous commit (updated by a passive effect below), so
+  // the settle layout effect can tell whose score just rose: that player's
+  // chip is where the matched pair flies.
+  const prevScoresRef = React.useRef<number[]>(s.scores);
   const [ghostElapsed, setGhostElapsed] = React.useState(0);
 
   // While SETTLING on a MATCH the real cards leave the table entirely — the
@@ -617,13 +622,40 @@ const MultiplayerGameView: React.FC<Props> = ({
     const elapsedShown = elapsed + skip;
     setGhostElapsed(elapsedShown);
     if (elapsed >= SETTLE_MATCH_MS) return;
+    // Nothing teleports: the pair travels to the scorer's chip, and the chip's
+    // number goes up as it lands (src/lib/scoreFlight.ts). Only when the chip
+    // is on screen and the flight has not already started.
+    let landTimer: ReturnType<typeof setTimeout> | null = null;
+    const scorer = s.scores.findIndex((v, i) => v > (prevScoresRef.current[i] ?? 0));
+    const seat = scorer >= 0 ? scorer : lastClaimSeatRef.current;
+    const chipEl = seat != null && !prefersReducedMotion()
+      ? document.querySelector<HTMLElement>(scoreChipSelector(seat))
+      : null;
+    const greatAt = SETTLE_REVEAL_HOLD_MS + GREAT_MATCH_DELAY_MS;
+    if (chipEl && seat != null && copies.length && elapsedShown < greatAt) {
+      const chip = chipEl.getBoundingClientRect();
+      const cx = chip.left + chip.width / 2;
+      const cy = chip.top + chip.height / 2;
+      copies.forEach((c, n) => {
+        const { top, left, width, height } = c.rect;
+        c.fly = {
+          dx: cx - (left + width / 2),
+          dy: cy - (top + height / 2),
+          endScale: Math.min(0.4, Math.max(0.16, (chip.height * 1.6) / height)),
+          staggerMs: n * MATCH_FLY_STAGGER_MS,
+        };
+      });
+      const landIn = greatAt + MATCH_FLY_LAND_MS - elapsedShown;
+      expectScoreLanding(seat, landIn);
+      landTimer = setTimeout(() => landScore(seat), landIn);
+    }
     if (copies.length) setGhost(copies);
     // Land the chime with the ghost treatment, not with the reveal.
-    const chimeIn = SETTLE_REVEAL_HOLD_MS + GREAT_MATCH_DELAY_MS - elapsedShown;
-    if (chimeIn < 0) return;
+    const chimeIn = greatAt - elapsedShown;
+    if (chimeIn < 0) return () => { if (landTimer) clearTimeout(landTimer); };
     const chime = setTimeout(() => { playCorrect(); hapticSuccess(); }, chimeIn);
     soundTimersRef.current.push(chime);
-    return () => clearTimeout(chime);
+    return () => { clearTimeout(chime); if (landTimer) clearTimeout(landTimer); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [matchSettling]);
 
@@ -674,6 +706,9 @@ const MultiplayerGameView: React.FC<Props> = ({
   React.useEffect(() => {
     prevWrongByRef.current = s.wrongBy;
   }, [s.wrongBy]);
+  React.useEffect(() => {
+    prevScoresRef.current = s.scores;
+  }, [s.scores]);
 
   // Chips still key off the transient event stream; the card treatments no
   // longer do (they are state-driven above, so no client can miss one).

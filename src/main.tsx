@@ -11,6 +11,7 @@ import { initLang } from "./lib/i18n";
 import "./lib/installPrompt";
 import { installModalExitFade } from "./lib/modalExitFade";
 import { installRotationReset } from "./lib/rotationReset";
+import { applyMotionVars, installInstantPress } from "./lib/motion";
 
 // Resolve light/night before the first paint so there is never a flash.
 initTheme();
@@ -22,6 +23,10 @@ initLang();
 installModalExitFade();
 // Landscape and back must not leave taps out of line with the screen.
 installRotationReset();
+// Named motion curves as CSS vars, and button presses that show the moment a
+// finger lands on iPhone (src/lib/motion.ts).
+applyMotionVars();
+installInstantPress();
 
 createRoot(document.getElementById("root")!).render(
   <App />
