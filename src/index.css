@@ -408,6 +408,25 @@ All colors MUST be HSL.
 .ww-subscribe-form input { padding-inline: 16px !important; }
 .ww-ui-modal-backdrop[data-motion-exit="true"] { animation: ww-ui-fade-out var(--ww-ui-exit, 150ms) ease-out both; }
 .ww-ui-modal-panel[data-motion-exit="true"] { animation: ww-ui-modal-out var(--ww-ui-exit, 150ms) var(--ww-ui-ease, cubic-bezier(0.23, 1, 0.32, 1)) both; }
+/* A pop-up opened by a press grows out of the thing pressed (src/lib/growFromPress.ts
+   sets data-grow and points transform-origin at the press): one long, soft
+   curve that never passes its target, the panel solid well before it is full
+   size. Its own exit shrinks it back into the button. */
+@keyframes ww-ui-modal-grow {
+  0%   { opacity: 0; transform: scale(0.35); }
+  35%  { opacity: 1; }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes ww-ui-modal-shrink {
+  from { opacity: 1; transform: scale(1); }
+  to   { opacity: 0; transform: scale(0.35); }
+}
+.ww-ui-modal-panel[data-grow="true"] {
+  animation: ww-ui-modal-grow 380ms var(--ww-ease-out, cubic-bezier(0.23, 1, 0.32, 1)) both;
+}
+.ww-ui-modal-panel[data-grow="true"][data-motion-exit="true"] {
+  animation: ww-ui-modal-shrink var(--ww-ui-exit, 150ms) var(--ww-ease-in, cubic-bezier(0.4, 0, 1, 1)) both;
+}
 
 .ww-you-badge-track:focus-visible,
 .ww-you-badge-trigger:focus-visible {
