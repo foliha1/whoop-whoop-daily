@@ -221,6 +221,30 @@ export const ShareBlock: React.FC<{
     await settleClipboard(copyPromise);
   };
 
+  /** "Copy as text" in the preview: the plain score text only, no image.
+   *  Daily-game hubs such as Sussydle score a pasted result from this text. */
+  const [textCopied, setTextCopied] = useState(false);
+  const copyTextOnly = async () => {
+    hapticTap();
+    const ok = await beginClipboardWrite();
+    if (ok) {
+      trackDaily("share_clicked", {
+        puzzleNumber: result.puzzleNumber,
+        props: { method: "copy_text" },
+      });
+      setTextCopied(true);
+      window.setTimeout(() => setTextCopied(false), 2000);
+      return;
+    }
+    // Copy refused: close the card and show the text to copy by hand.
+    closePreview();
+    setManual(true);
+    window.setTimeout(() => {
+      manualRef.current?.focus();
+      manualRef.current?.select();
+    }, 0);
+  };
+
   /** Close the modal and hand focus back to the button that opened it. */
   const closePreview = () => {
     setPreviewOpen(false);
@@ -291,6 +315,8 @@ export const ShareBlock: React.FC<{
           working={working}
           mobile={mobile}
           onSend={() => void sendFromPreview()}
+          onCopyText={() => void copyTextOnly()}
+          textCopied={textCopied}
           onClose={closePreview}
 
         />
