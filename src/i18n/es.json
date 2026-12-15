@@ -843,5 +843,6 @@
   "See your Solo Stats": "Ver tus estadísticas Solo",
   "Dailies played on each level": "Diarios jugados en cada nivel",
   "Levels": "Niveles",
-  "Rematch?": "¿Revancha?"
+  "Rematch?": "¿Revancha?",
+  "Each Daily earns points for playing, rounds solved on the first try and not peeking — up to {max} a day, or {intense} on Intense (+0.5 for each round solved). Long breaks slowly fade points above your protected base.": "Cada Diario da puntos por jugar, por rondas resueltas a la primera y por no usar el vistazo, hasta {max} al día, o {intense} en Intenso (+0,5 por cada ronda resuelta). Las pausas largas restan poco a poco los puntos por encima de tu base protegida."
 }

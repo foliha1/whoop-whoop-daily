@@ -20,6 +20,8 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { usePointsPopulationState, useWhoopPointsState } from "@/hooks/useWhoopPoints";
 import { fetchDailyResults, fetchDailyStats, fetchFirstAttempt, type DailyStats } from "@/lib/dailyResults";
 import { useSubscriberStatus } from "@/hooks/useSubscriberStatus";
+import { STUDY_LEVELS_ENABLED } from "@/lib/featureFlags";
+import { studyLevelBonus } from "@/lib/studyLevels";
 import { formatPoints, DECAY_PER_DAY, DECAY_PROTECTED_POINTS, GRACE_DAYS, MAX_POINTS_PER_GAME, POINT_FIRST_TRY_MAX } from "@/lib/whoopPoints";
 import { SCORE_LABEL, TIER_LADDER, badgeArt, tierName, tierRange } from "@/lib/whoopTiers";
 import { enterThemeZone, leaveThemeZone, prewarmTheme } from "@/lib/sounds";
@@ -33,7 +35,6 @@ import { StatInfoTile } from "@/components/StatInfo";
 import PlayStatsBlock from "@/components/PlayStatsBlock";
 import LevelCountStrip from "@/components/LevelCountStrip";
 import { useDailyLevelCounts } from "@/hooks/useDailyLevelCounts";
-import { STUDY_LEVELS_ENABLED } from "@/lib/featureFlags";
 import { PLAY_MODES, PLAY_MODE_BUTTON } from "@/lib/playModeTheme";
 import { tr, trn } from "@/lib/i18n";
 import SignInPrompt from "@/components/SignInPrompt";
@@ -59,12 +60,15 @@ const YouArt: React.FC = () => (
   </div>
 );
 
-const EARN_ROWS = [
+// Intense alone earns a bonus (studyLevelBonus): +0.5 for each solved round.
+const BEST_DAY = MAX_POINTS_PER_GAME + (STUDY_LEVELS_ENABLED ? studyLevelBonus("blink", 3) : 0);
+const EARN_ROWS: ReadonlyArray<{ label: string; value: string }> = [
   { label: "Played", value: "+1" },
   { label: "Round Solved on First Try", value: tr("+1 to +{n}", { n: POINT_FIRST_TRY_MAX }) },
   { label: "No Peek", value: "+1" },
-  { label: "Best Possible Day", value: `+${MAX_POINTS_PER_GAME}` },
-] as const;
+  ...(STUDY_LEVELS_ENABLED ? [{ label: "Intense Bonus, per Round Solved", value: `+${studyLevelBonus("blink", 1)}` }] : []),
+  { label: "Best Possible Day", value: `+${BEST_DAY}` },
+];
 
 const sectionLabel = (label: string, mobile: boolean) => (
   <h2 style={{ ...textStyle("label", mobile), color: COLORS.inkMuted, margin: 0 }}>{label}</h2>
