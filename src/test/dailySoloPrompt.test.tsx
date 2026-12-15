@@ -81,8 +81,8 @@ describe("Daily Solo prompt", () => {
     // One shine wipe for the whole app: every shine is <Shine />, with one
     // pace (a 10s cycle) and bars that start and end fully outside the object.
     expect(css).toContain("animation-duration: 10s;");
-    expect(css).toContain("translateX(calc(-100% - 100cqh * 0.5774 - 2px))");
-    expect(css).toContain("translateX(calc(100cqw + 2px))");
+    expect(css).toContain("--ww-shine-slant: calc(100cqh * 0.5774);");
+    expect(css).toContain("translateX(calc(100cqw + var(--ww-shine-t)");
     for (const old of [".ww-shine-once", ".ww-sub-shine", ".ww-sweep-loop", ".ww-great-shine", ".ww-unlock-glint"]) {
       expect(css).not.toContain(old);
     }

@@ -628,7 +628,7 @@ All colors MUST be HSL.
 /* ── The shine wipe: ONE look and ONE pace for every button and object ──
    Rendered by <Shine /> (src/components/Shine.tsx): a clipping layer that
    fills its parent, holding one tight pair of cream bars slanted 30deg (a
-   thin one leading, a wide one just behind it). The layer is a size
+   thin one leading, a wide one just behind it that starts 40ms later). The layer is a size
    container, so the pair travels from fully off the left edge (its own width
    plus the slant, 100cqh * tan 30deg) to fully past the right edge (100cqw)
    whatever the object's size: nothing is left parked on the edge. Each pass
@@ -642,13 +642,25 @@ All colors MUST be HSL.
   container-type: size;
 }
 .ww-shine[data-paused] { opacity: 0; }
-.ww-shine[data-paused] .ww-shine-pair { animation-play-state: paused; }
+.ww-shine[data-paused] .ww-shine-bar { animation-play-state: paused; }
 .ww-shine-pair {
+  --ww-shine-t: clamp(6px, 20cqh, 14px);
+  --ww-shine-g: clamp(3px, 8cqh, 6px);
+  --ww-shine-w: clamp(14px, 48cqh, 32px);
+  --ww-shine-slant: calc(100cqh * 0.5774);
   position: absolute; top: 0; bottom: 0; left: 0;
   display: flex; flex-direction: row-reverse;
-  gap: clamp(3px, 8cqh, 6px);
-  --ww-shine-from: translateX(calc(-100% - 100cqh * 0.5774 - 2px));
-  --ww-shine-to: translateX(calc(100cqw + 2px));
+  gap: var(--ww-shine-g);
+  /* The pair waits just off the left edge; each bar then crosses to just
+     past the right edge. */
+  transform: translateX(calc(-1 * (var(--ww-shine-t) + var(--ww-shine-g) + var(--ww-shine-w)) - var(--ww-shine-slant) - 2px));
+  --ww-shine-from: translateX(0) skewX(-30deg);
+  --ww-shine-to: translateX(calc(100cqw + var(--ww-shine-t) + var(--ww-shine-g) + var(--ww-shine-w) + var(--ww-shine-slant) + 4px)) skewX(-30deg);
+}
+.ww-shine-bar {
+  flex: none; height: 100%;
+  background: #F8F2E9;
+  transform-origin: 0 100%;
   transform: var(--ww-shine-from);
   animation-name: ww-shine;
   animation-duration: 10s;
@@ -657,14 +669,9 @@ All colors MUST be HSL.
   animation-iteration-count: var(--ww-shine-count, infinite);
   animation-fill-mode: both;
 }
-.ww-shine-bar {
-  flex: none; height: 100%;
-  background: #F8F2E9;
-  transform-origin: 0 100%;
-  transform: skewX(-30deg);
-}
-.ww-shine-thin { width: clamp(6px, 20cqh, 14px); }
-.ww-shine-wide { width: clamp(14px, 48cqh, 32px); }
+.ww-shine-thin { width: var(--ww-shine-t); }
+/* The wide bar follows a beat behind the thin one. */
+.ww-shine-wide { width: var(--ww-shine-w); animation-delay: calc(var(--ww-shine-delay, 0ms) + 40ms); }
 @keyframes ww-shine {
   0%   { animation-timing-function: cubic-bezier(0.32, 0, 0.67, 0); transform: var(--ww-shine-from); }
   7%   { transform: var(--ww-shine-to); }

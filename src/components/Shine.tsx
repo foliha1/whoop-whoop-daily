@@ -2,7 +2,7 @@ import React from "react";
 
 /**
  * The one shine wipe used across the app: a tight pair of cream bars at
- * 30deg (thin leading, wide just behind) that cross the whole object and
+ * 30deg (thin leading, wide just behind and 40ms later) that cross the whole object and
  * leave it completely.
  *
  * Drop it inside any element that is `position: relative` (buttons, tiles,
