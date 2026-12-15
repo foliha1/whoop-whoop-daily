@@ -71,6 +71,7 @@ import { ScoreRow, type BannerKind } from "@/components/together/TogetherScoreRo
 import { DieBox, ActionButton, type ButtonKind } from "@/components/together/TogetherControls";
 import { PresenceDebugOverlay, DebugControls } from "@/components/together/TogetherDebug";
 import { tr } from "@/lib/i18n";
+import { flySeatsToChips } from "@/lib/seatHandoff";
 
 // Re-exported so existing importers (ClassicDemo, tests) keep their paths.
 export { SEAT_COLORS, wrongPairFromGrowth, gameOutcome, matchGhostIndices, ChipCell, DieBox, ActionButton };
@@ -149,6 +150,11 @@ const MultiplayerGameView: React.FC<Props> = ({
   const [showLeave, setShowLeave] = React.useState(false);
   const [showHowTo, setShowHowTo] = React.useState(false);
   const modalOpen = showSettings || showLeave || showHowTo;
+
+  // Lobby to game: each Together seat that just left the room flies into
+  // its player's score chip (src/lib/seatHandoff.ts). Solo has no seats, so
+  // nothing is waiting and this does nothing.
+  React.useLayoutEffect(() => flySeatsToChips(s.seatMap), []); // eslint-disable-line react-hooks/exhaustive-deps
 
 
   // Fade in a radial vignette over the persistent intro-animation still once

@@ -11,6 +11,7 @@
 import React from "react";
 import { BORDER, COLORS, RADIUS, SPACE, textStyle } from "@/lib/tokens";
 import { cssEase, prefersReducedMotion, springPop } from "@/lib/motion";
+import { rememberSeat } from "@/lib/seatHandoff";
 
 export const SeatSlot: React.FC<{
   index: number;
@@ -39,6 +40,13 @@ export const SeatSlot: React.FC<{
       el?.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: cssEase("out"), fill: "backwards" });
     }
   }, [pid]);
+  // Leaving the screen with someone seated (most often: the game starting),
+  // keep this seat's spot so it can fly into the player's score chip.
+  const pidNow = React.useRef(pid);
+  pidNow.current = pid;
+  React.useLayoutEffect(() => () => {
+    if (pidNow.current) rememberSeat(pidNow.current, boxRef.current);
+  }, []);
   return (
     <div ref={boxRef} data-ww-seat={index} style={{
       height,
