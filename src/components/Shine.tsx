@@ -1,14 +1,16 @@
 import React from "react";
 
 /**
- * The one shine wipe used across the app: a thin and a wide cream bar at
- * 30deg that cross the whole object and leave it completely.
+ * The one shine wipe used across the app: a tight pair of cream bars at
+ * 30deg (thin leading, wide just behind) that cross the whole object and
+ * leave it completely.
  *
  * Drop it inside any element that is `position: relative` (buttons, tiles,
  * cards, badges). It fills that element, clips to its corners, and measures
  * it with container units, so the bars always start fully off the left edge
  * and finish fully past the right edge, at any size. Every use shares the same
- * pacing: each pass takes about 0.65s and repeats every 10s.
+ * pacing: each pass takes 0.7s, slow start and quick finish, and repeats
+ * every 10s.
  *
  * - `once`: a single pass, then the bars stay parked out of sight.
  * - `delayMs` (or `delay` for a CSS value): wait before the first pass.
@@ -36,8 +38,10 @@ export const Shine: React.FC<{
       data-paused={paused ? "1" : undefined}
       style={{ ...(vars as React.CSSProperties), ...style }}
     >
-      <span className="ww-shine-bar ww-shine-thin" />
-      <span className="ww-shine-bar ww-shine-wide" />
+      <span className="ww-shine-pair">
+        <span className="ww-shine-bar ww-shine-thin" />
+        <span className="ww-shine-bar ww-shine-wide" />
+      </span>
     </span>
   );
 };
