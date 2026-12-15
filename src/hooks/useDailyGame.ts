@@ -129,7 +129,12 @@ export function firstAttemptToResult(
     totalMisses: row.total_misses,
     roundEvents: (row.round_events ?? []) as DailyResult["roundEvents"],
     peekUsed: row.peek_used,
-    peekRound: null,
+    // The server knows the round from the player's peek_used event (0072);
+    // older servers send none, and the results then show no round marker.
+    peekRound:
+      row.peek_used && typeof row.peek_round === "number" && row.peek_round >= 1 && row.peek_round <= 3
+        ? row.peek_round
+        : null,
     failed: row.rounds_solved === 0,
     completedAt: row.created_at,
     studyLevel: normalizeStudyLevel(row.study_level),

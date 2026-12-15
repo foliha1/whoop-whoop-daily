@@ -149,6 +149,11 @@ export function hasDailyOutbox(puzzleNumber: number): boolean {
 export interface FirstAttempt extends StoredDailyResult {
   /** Saved by this browser (vs. another browser known for the email). */
   is_mine: boolean;
+  /**
+   * Round (1-3) Peek was used in, from the player's own peek_used event
+   * (migration 0072). Null or missing when unknown or no Peek.
+   */
+  peek_round?: number | null;
 }
 
 /**
