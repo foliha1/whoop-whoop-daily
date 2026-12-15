@@ -804,6 +804,13 @@ All colors MUST be HSL.
              ww-great-fade 1s linear var(--ww-great-delay, 300ms) both,
              ww-great-shadow 1s linear var(--ww-great-delay, 300ms) both;
 }
+/* Solo / Together: the pair flies to the scorer's chip instead (matchGhostParts
+   flightFrames, played with the Web Animations API). The wash, shine and ring
+   still play on top; only the lift-off move and fade are replaced. */
+.ww-great-fly { transform-origin: center; overflow: hidden; }
+.ww-great-fly.ww-great-shadow {
+  animation: ww-great-shadow 1s linear var(--ww-great-delay, 300ms) both;
+}
 @keyframes ww-great-shadow {
   0%   { animation-timing-function: cubic-bezier(.33,0,.2,1);
          box-shadow: 0px 4px 4px rgba(0,0,0,0.25); }
@@ -1024,6 +1031,8 @@ button:not(.ww-no-press),
   --ww-lift-t: var(--ww-lift-t-rest);
   transition: background-color 150ms ease-out, background 150ms ease-out, color 150ms ease-out, border-color 150ms ease-out, var(--ww-lift-t);
   -webkit-tap-highlight-color: transparent;
+  /* No double-tap zoom on controls: a tap lands at once, as in an app. */
+  touch-action: manipulation;
 }
 button:not(.ww-no-press):not(:disabled):not([aria-disabled="true"]):active,
 [role="button"]:not(.ww-no-press):not([aria-disabled="true"]):active,

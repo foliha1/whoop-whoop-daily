@@ -5,6 +5,8 @@
 // literals as fallbacks; `applyAnimationTimingVars()` writes the authoritative
 // values onto :root at startup so the two can never drift.
 
+import { applyMotionVars } from "./motion";
+
 /** Delay before the great-match ghost animation starts (`.ww-great*`). */
 export const GREAT_MATCH_DELAY_MS = 300;
 /** Per-card stagger of the deal-in animation (`--ww-deal-i * stagger`). */
@@ -172,6 +174,7 @@ export const RESUME_INBOX_FLUSH_MS = 150;
 
 
 export function applyAnimationTimingVars(root: HTMLElement = document.documentElement): void {
+  applyMotionVars(root);
   root.style.setProperty("--ww-great-delay", `${GREAT_MATCH_DELAY_MS}ms`);
   root.style.setProperty("--ww-deal-stagger", `${DEAL_STAGGER_MS}ms`);
   root.style.setProperty("--ww-deal-move", `${DEAL_MOVE_MS}ms`);

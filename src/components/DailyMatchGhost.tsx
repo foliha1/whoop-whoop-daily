@@ -19,7 +19,8 @@
 
 import React from "react";
 import type { Card } from "@/cardData";
-import { MatchGhostCard, useMatchGhostStage } from "@/components/matchGhostParts";
+import { MatchGhostCard, useMatchGhostStage, type MatchFly } from "@/components/matchGhostParts";
+export { MATCH_FLY_LAND_MS, MATCH_FLY_STAGGER_MS } from "@/components/matchGhostParts";
 
 export interface GhostCard {
   key: string;
@@ -29,6 +30,8 @@ export interface GhostCard {
   flip?: boolean;
   /** With flip: the angle the real card had reached mid-flip. */
   fromRotate?: number;
+  /** Solo / Together: fly to the scorer's chip instead of lifting off in place. */
+  fly?: MatchFly;
 }
 
 const DailyMatchGhost: React.FC<{
@@ -57,6 +60,7 @@ const DailyMatchGhost: React.FC<{
           stage={stage}
           faceUp={startFaceUp && !g.flip ? true : faceUp}
           fromRotate={g.fromRotate}
+          fly={g.fly}
           shadow={shadow}
           k={g.rect.width / 104.333}
           style={{
