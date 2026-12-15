@@ -13,6 +13,7 @@ import { installModalExitFade } from "./lib/modalExitFade";
 import { installRotationReset } from "./lib/rotationReset";
 import { applyMotionVars, installInstantPress } from "./lib/motion";
 import { installGrowFromPress } from "./lib/growFromPress";
+import { installNightDither } from "./lib/nightDither";
 
 // Resolve light/night before the first paint so there is never a flash.
 initTheme();
@@ -30,6 +31,8 @@ applyMotionVars();
 installInstantPress();
 // Pop-ups grow out of the button that opened them.
 installGrowFromPress();
+// Night mode: a still speck layer so dark glows and fades never band.
+installNightDither();
 
 createRoot(document.getElementById("root")!).render(
   <App />

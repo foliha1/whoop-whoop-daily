@@ -1,5 +1,6 @@
 import { LEADERBOARDS_ENABLED } from "@/lib/featureFlags";
 import { Shine } from "@/components/Shine";
+import SeatSlot from "@/components/together/SeatSlot";
 import { fadeViewSwap } from "@/lib/pageFade";
 import { createPortal } from "react-dom";
 import LaunchAnnouncement, { shouldShowLaunchNote } from "@/components/LaunchAnnouncement";
@@ -2200,48 +2201,15 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
           const name = p ? (p.display_name || p.pid.slice(0, 6)) : hostPending ? (displayName || tr("You")) : "---";
           const label = p ? (isYou ? `${name} (you)` : name) : hostPending ? `${name} (you)` : "---";
           return (
-            <div key={i} style={{
-              height: lerpCompress(t, 30, CONTROL_H.sm),
-              padding: innerGap,
-              display: "flex",
-              alignItems: "center",
-              gap: SPACE[4],
-              background: COLORS.surface,
-              border: BORDER.heavy,
-              borderRadius: RADIUS.sm,
-              boxSizing: "border-box",
-              minWidth: 0,
-            }}>
-              <div style={{
-                ...textStyle("body", mobile),
-                lineHeight: 1,
-                width: SPACE[10],
-                height: SPACE[10],
-                background: COLORS.ink,
-                borderRadius: 2,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                letterSpacing: "0.02em",
-                color: COLORS.panel,
-                flexShrink: 0,
-              }}>
-                {i + 1}
-              </div>
-              <div style={{
-                ...textStyle("body", mobile),
-                lineHeight: 1,
-                letterSpacing: "0.04em",
-                color: COLORS.ink,
-                whiteSpace: "nowrap",
-                overflow: "hidden",
-                textOverflow: "ellipsis",
-                minWidth: 0,
-                flex: 1,
-              }}>
-                {label}
-              </div>
-            </div>
+            <SeatSlot
+              key={i}
+              index={i}
+              pid={p ? p.pid : hostPending ? visitorId : null}
+              label={label}
+              height={lerpCompress(t, 30, CONTROL_H.sm)}
+              pad={innerGap}
+              mobile={mobile}
+            />
           );
         })}
       </div>
