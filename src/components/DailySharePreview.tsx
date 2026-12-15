@@ -360,10 +360,29 @@ const DailySharePreview: React.FC<{
               alignItems: "stretch",
               alignSelf: "stretch",
               flex: "0 0 auto",
-              gap: SPACE[8],
+              gap: SPACE[6],
               marginTop: SPACE[4],
             }}
           >
+            {/* The score as plain text, for daily-game hubs (Sussydle) that
+                log a result from pasted text. Send shares the picture. */}
+            {onCopyText && (
+              <button
+                type="button"
+                className="ww-press"
+                onClick={onCopyText}
+                data-testid="share-preview-copy-text"
+                style={{
+                  ...buttonStyle("neutral", "lg", { mobile }),
+                  flex: "1 1 0",
+                  minWidth: 0,
+                  paddingInline: SPACE[4],
+                  whiteSpace: "nowrap",
+                }}
+              >
+                {textCopied ? tr("Copied!") : tr("Copy as text")}
+              </button>
+            )}
             <button
               type="button"
               ref={sendRef}
@@ -375,32 +394,14 @@ const DailySharePreview: React.FC<{
                 ...buttonStyle("primary", "lg", { mobile, disabled: !imageUrl }),
                 flex: "1 1 0",
                 minWidth: 0,
+                // Same padding as Copy as text, so the pair splits the row evenly.
+                ...(onCopyText ? { paddingInline: SPACE[4] } : null),
               }}
             >
               {working ? "Sending…" : "Send"}
             </button>
           </div>
 
-          {/* The score as plain text, for daily-game hubs (Sussydle) that log a
-              result from pasted text. Send shares the picture, which they
-              cannot read quickly. */}
-          {onCopyText && (
-            <button
-              type="button"
-              className="ww-press"
-              onClick={onCopyText}
-              data-testid="share-preview-copy-text"
-              style={{
-                ...buttonStyle("ghost", "sm", { mobile }),
-                alignSelf: "center",
-                marginTop: SPACE[2],
-                textDecoration: "underline",
-                textUnderlineOffset: 3,
-              }}
-            >
-              {textCopied ? tr("Copied!") : tr("Copy as text")}
-            </button>
-          )}
 
         </div>
       </div>
