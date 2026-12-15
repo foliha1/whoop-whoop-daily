@@ -127,7 +127,9 @@ const ClassicResultScreen: React.FC<{
   /** Solo only: which FELIX was played. Shows the level, level counts, Share
    *  and a link to the Solo stats (Felix, 14 Dec 2026). */
   soloLevel?: BotLevel | null;
-}> = ({ entries, target, canRematch, onPlayAgain, onInvite, onDone, mobile = false, mySeat = null, askToSave = false, soloLevel = null }) => {
+  /** The game moved on (Rematch): fade out over the new board, then unmount. */
+  leaving?: boolean;
+}> = ({ entries, target, canRematch, onPlayAgain, onInvite, onDone, mobile = false, mySeat = null, askToSave = false, soloLevel = null, leaving = false }) => {
   const portalHost = usePortalHost("mp-result");
   // The ask hides the moment the player signs in, here or in another tab.
   const [signedIn, setSignedIn] = useState(() => getSessionUserId() !== null);
@@ -259,6 +261,9 @@ const ClassicResultScreen: React.FC<{
       role="dialog"
       aria-modal="true"
       aria-label={tr("Game over")}
+      // Fades in over the finished board instead of covering it in one frame.
+      className="ww-ui-modal-backdrop"
+      data-motion-exit={leaving ? "true" : undefined}
       style={{
         position: "fixed",
         inset: 0,
