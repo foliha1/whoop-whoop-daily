@@ -12,6 +12,7 @@ import "./lib/installPrompt";
 import { installModalExitFade } from "./lib/modalExitFade";
 import { installRotationReset } from "./lib/rotationReset";
 import { applyMotionVars, installInstantPress } from "./lib/motion";
+import { installGrowFromPress } from "./lib/growFromPress";
 
 // Resolve light/night before the first paint so there is never a flash.
 initTheme();
@@ -27,6 +28,8 @@ installRotationReset();
 // finger lands on iPhone (src/lib/motion.ts).
 applyMotionVars();
 installInstantPress();
+// Pop-ups grow out of the button that opened them.
+installGrowFromPress();
 
 createRoot(document.getElementById("root")!).render(
   <App />
