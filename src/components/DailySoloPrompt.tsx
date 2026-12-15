@@ -1,4 +1,5 @@
 import React, { useLayoutEffect, useRef, useState } from "react";
+import { Shine } from "@/components/Shine";
 import { Link } from "react-router-dom";
 import { BORDER, COLORS, FONT_FAMILY, RADIUS, RAW, SPACE, buttonStyle, textStyle } from "@/lib/tokens";
 import AnimatedFelix from "@/components/AnimatedFelix";
@@ -189,9 +190,8 @@ const DailySoloPrompt: React.FC<{
             overflow: "hidden",
           }}
         >
-          {/* Same sweep the Solo PLAY button uses: a thin and a wide glint. */}
-          <span className="ww-shine-thin" aria-hidden="true" style={{ pointerEvents: "none", background: "#F8F2E9", transformOrigin: "0 0" }} />
-          <span className="ww-shine-wide" aria-hidden="true" style={{ pointerEvents: "none", background: "#F8F2E9", transformOrigin: "0 0" }} />
+          {/* The app's one shine wipe (src/components/Shine.tsx). */}
+          <Shine />
           <svg width="20" height="20" viewBox="0 0 32 32" aria-hidden="true">
             <circle cx="16" cy="11" r="5" fill="none" stroke="currentColor" strokeWidth="2.5" />
             <path d="M6 27c2-5 6-7 10-7s8 2 10 7" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Shine } from "@/components/Shine";
 import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, useTransform } from "motion/react";
 import { useCardLift } from "@/lib/cardLift";
 import { Card, CARD_BACK_PATH } from "@/cardData";
@@ -465,7 +466,7 @@ const GameCard = ({
               className="ww-great-wash"
               style={{ position: "absolute", inset: 0, pointerEvents: "none", zIndex: 4 }}
             />
-            <div className="ww-great-shine" style={{ pointerEvents: "none", zIndex: 5 }} />
+            <Shine once delay="var(--ww-great-delay, 300ms)" style={{ zIndex: 5 }} />
             <div
               className="ww-great-ring"
               style={{ position: "absolute", inset: 0, pointerEvents: "none", zIndex: 6 }}

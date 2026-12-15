@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Shine } from "@/components/Shine";
 import { Share } from "lucide-react";
 import { type DailyMark } from "@/lib/dailyEngine";
 import { formatDailyShareCaption, type DailyResult } from "@/lib/daily";
@@ -275,17 +276,13 @@ export const ShareBlock: React.FC<{
 
   // Arrival delay for the Share button's one-shot shine, so it lands after
   // the result marks finish arriving rather than underneath them.
-  const sweep: React.CSSProperties | null =
-    sweepDelayMs === undefined
-      ? null
-      : ({ "--ww-sweep-delay": `${sweepDelayMs}ms` } as React.CSSProperties);
 
   return (
     <div style={{ display: "contents" }}>
       <button
         type="button"
         ref={shareBtnRef}
-        className="ww-press ww-shine-once"
+        className="ww-press"
         onClick={openPreview}
         disabled={working}
         data-testid="result-share"
@@ -298,11 +295,9 @@ export const ShareBlock: React.FC<{
           overflow: "hidden",
         }}
       >
-        {/* Play Solo's glint pair, but a single pass. The delay the previous
-            one-shot sweep used is kept, so the shine still lands after the
-            result marks finish arriving. */}
-        <span className="ww-shine-thin" aria-hidden="true" style={{ pointerEvents: "none", background: "#F8F2E9", transformOrigin: "0 0", ...(sweep || {}) }} />
-        <span className="ww-shine-wide" aria-hidden="true" style={{ pointerEvents: "none", background: "#F8F2E9", transformOrigin: "0 0", ...(sweep || {}) }} />
+        {/* The app's shine wipe, a single pass, landing after the result
+            marks finish arriving. */}
+        <Shine once delayMs={sweepDelayMs ?? 0} />
         <Share size={size === "lg" ? 20 : 16} strokeWidth={2.25} aria-hidden="true" />
         {working ? tr("Making Image…") : copied ? tr("Copied") : tr("Share")}
       </button>

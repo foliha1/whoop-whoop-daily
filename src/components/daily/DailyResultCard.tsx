@@ -1,4 +1,5 @@
 import { studyLevelLabel } from "@/lib/studyLevels";
+import { Shine } from "@/components/Shine";
 import React from "react";
 import { STUDY_LEVELS_ENABLED } from "@/lib/featureFlags";
 import { DAILY_100_NUMBER, dailyTitle, hasDaily100Keepsake } from "@/lib/daily100";
@@ -210,7 +211,11 @@ export const DailyResultCard: React.FC<{
       </div>
       {/* Looping shine — motion only, so it is omitted under reduced motion. */}
       {milestone && !reducedMotion && (
-        <span aria-hidden="true" data-testid="milestone-shine" className="ww-sweep-loop" />
+        <span data-testid="milestone-shine" style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
+          {/* The app's shine wipe; three passes (~30s), so nothing runs
+              forever on a screen left open. */}
+          <Shine count={3} />
+        </span>
       )}
     </div>
   );

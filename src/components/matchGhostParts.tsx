@@ -12,6 +12,7 @@
 // owns the timing or the markup.
 // ============================================================================
 
+import { Shine } from "@/components/Shine";
 import React from "react";
 import { animate, motion, useMotionValue, useReducedMotion } from "motion/react";
 import { useCardLift } from "@/lib/cardLift";
@@ -181,7 +182,7 @@ export const MatchGhostCard: React.FC<{
           className="ww-great-wash"
           style={{ position: "absolute", inset: 0, pointerEvents: "none", zIndex: 1 }}
         />
-        <div className="ww-great-shine" style={{ pointerEvents: "none", zIndex: 2 }} />
+        <Shine once delay="var(--ww-great-delay, 300ms)" style={{ zIndex: 2 }} />
         <div
           className="ww-great-ring"
           style={{ position: "absolute", inset: 0, pointerEvents: "none", zIndex: 3 }}
