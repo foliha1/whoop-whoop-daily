@@ -72,6 +72,10 @@ import { DieBox, ActionButton, type ButtonKind } from "@/components/together/Tog
 import { PresenceDebugOverlay, DebugControls } from "@/components/together/TogetherDebug";
 import { tr } from "@/lib/i18n";
 import { flySeatsToChips } from "@/lib/seatHandoff";
+import { GHOST_HINT_MS, MATCH_HINT_MS, MATCH_SHIMMER_EVERY_MS, ghostRetired, hintProfile, knownMatch, noteDidOnOwn, type GhostKind } from "@/lib/newPlayerHints";
+import { GhostTap, useGhostLift } from "@/components/together/GhostHint";
+import { cardsMatchRule } from "@/lib/gameEngine";
+import Shine from "@/components/Shine";
 
 // Re-exported so existing importers (ClassicDemo, tests) keep their paths.
 export { SEAT_COLORS, wrongPairFromGrowth, gameOutcome, matchGhostIndices, ChipCell, DieBox, ActionButton };
@@ -373,13 +377,43 @@ const MultiplayerGameView: React.FC<Props> = ({
   const idleKind: "roll" | "flip" | null = !umbrella ? null : isMyTurnToRoll ? "roll" : isMyTurnToFlip ? "flip" : null;
   const idleKey = idleKind ? `${idleKind}:${s.grid.filter((g) => g.card !== null).length}` : "";
   const [idleHint, setIdleHint] = React.useState<"roll" | "flip" | null>(null);
+  // New players get a ghost instead of the pill, sooner (src/lib/newPlayerHints.ts).
+  // Worked out again whenever a game starts or ends, so a rematch after the
+  // first finished game already counts it.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const hints = React.useMemo(() => hintProfile(soloMode), [soloMode, isGameOver]);
+  const ghostFor = (kind: GhostKind) => hints.newPlayer && !ghostRetired(kind);
+  const idleShownRef = React.useRef<{ key: string; shown: boolean }>({ key: "", shown: false });
   React.useEffect(() => {
+    // The last turn ended before any hint showed: the player did it on their own.
+    const prev = idleShownRef.current;
+    if (prev.key && !prev.shown && prev.key !== idleKey) noteDidOnOwn(prev.key.split(":")[0] as GhostKind);
+    idleShownRef.current = { key: idleKey, shown: false };
     setIdleHint(null);
     if (!idleKey) return;
     const kind = idleKey.split(":")[0] as "roll" | "flip";
-    const t = setTimeout(() => setIdleHint(kind), IDLE_HINT_MS);
+    const t = setTimeout(() => {
+      idleShownRef.current = { key: idleKey, shown: true };
+      setIdleHint(kind);
+    }, ghostFor(kind) ? GHOST_HINT_MS : IDLE_HINT_MS);
     return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [idleKey]);
+  const ghostKind: GhostKind | null = idleHint && ghostFor(idleHint) ? idleHint : null;
+  const [ghostTarget, setGhostTarget] = React.useState<HTMLElement | null>(null);
+  React.useEffect(() => {
+    if (!ghostKind || holdForSolo || awaitingSoloPick) { setGhostTarget(null); return; }
+    if (ghostKind === "roll") {
+      setGhostTarget(rollInCardArea ? document.querySelector<HTMLElement>('[data-testid="roll-flick"]') : null);
+      return;
+    }
+    // A face-down card I can turn: the middle one if it is free, else the first.
+    const order = [4, 0, 1, 2, 3, 5, 6, 7, 8, ...s.grid.map((_, i) => i).slice(9)];
+    const idx = order.find((i) => s.grid[i]?.occupied && !s.grid[i]?.card && !(s.wrongBy[mySeat ?? -1] ?? []).includes(i));
+    setGhostTarget(idx === undefined ? null : cellRefs.current[idx] ?? null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ghostKind, rollInCardArea, holdForSolo, awaitingSoloPick]);
+  useGhostLift(ghostKind === "flip" ? ghostTarget : null, ghostKind === "flip");
   // NOTE: the old ~500ms "flip rotation freeze" on WHOOP was removed — a
   // player may claim mid-flip, so there is no window where the button is inert.
   // Cards must LOOK inert while another seat holds an open claim — otherwise a
@@ -413,6 +447,49 @@ const MultiplayerGameView: React.FC<Props> = ({
     (s.phase === "FLIPPING" || (s.phase === "CLAIM_WINDOW" && windowLive)) &&
     s.claimBy === null;
   const inClaimMode = s.phase === "CLAIM_SELECTING" && s.claimBy === mySeat;
+
+  // ---- Ghost hints (src/lib/newPlayerHints.ts) ----------------------------
+  // First Solo game only: remember every face the player has seen, by slot,
+  // so a pair they could call can shimmer after a short stall. Matched slots
+  // are forgotten (they refill face down with a new card).
+  const knownRef = React.useRef(new Map<number, Card>());
+  const [knownTick, setKnownTick] = React.useState(0);
+  React.useEffect(() => { knownRef.current.clear(); setKnownTick((n) => n + 1); }, [s.gameId]);
+  React.useEffect(() => {
+    if (!hints.firstSolo) return;
+    const known = knownRef.current;
+    let changed = false;
+    s.grid.forEach((g, i) => {
+      if (!g.occupied || s.matchedCards.includes(i)) { if (known.delete(i)) changed = true; return; }
+      if (g.card && known.get(i)?.id !== g.card.id) { known.set(i, g.card); changed = true; }
+    });
+    if (changed) setKnownTick((n) => n + 1);
+  }, [s.grid, s.matchedCards, hints.firstSolo]);
+  const matchPair = React.useMemo(() => {
+    if (!soloMode || !hints.firstSolo || !s.rule.length || !(canClaim || inClaimMode)) return null;
+    return knownMatch(
+      knownRef.current,
+      (a, b) => cardsMatchRule(a, b, s.rule),
+      (i) => lockedForMe.has(i) || !s.grid[i]?.occupied,
+    );
+    // knownTick stands in for the ref's contents.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [knownTick, s.rule, s.grid, canClaim, inClaimMode, lockedForMe, soloMode, hints.firstSolo]);
+  const matchKey = matchPair ? `${matchPair.join("-")}:${s.rule.join(",")}` : "";
+  const [matchHintOn, setMatchHintOn] = React.useState(false);
+  React.useEffect(() => {
+    setMatchHintOn(false);
+    if (!matchKey) return;
+    const t = setTimeout(() => setMatchHintOn(true), MATCH_HINT_MS);
+    return () => clearTimeout(t);
+  }, [matchKey]);
+  const [shimmerTick, setShimmerTick] = React.useState(0);
+  React.useEffect(() => {
+    if (!matchHintOn) return;
+    const t = setInterval(() => setShimmerTick((n) => n + 1), MATCH_SHIMMER_EVERY_MS);
+    return () => clearInterval(t);
+  }, [matchHintOn]);
+  const matchHint = matchHintOn && matchPair && s.selectedCards.length < 2 ? matchPair : null;
   const [claimBusy, setClaimBusy] = React.useState(false);
   const [tooSlowAt, setTooSlowAt] = React.useState<number | null>(null);
   const [claimErrAt, setClaimErrAt] = React.useState<number | null>(null);
@@ -1494,7 +1571,8 @@ const MultiplayerGameView: React.FC<Props> = ({
     >
       {/* Idle tip sits in the middle of the card area, not the window
           (Felix, 15 Dec 2026). */}
-      {idleHint && !holdForSolo && !awaitingSoloPick && !(idleHint === "roll" && rollInCardArea) ? (
+      {ghostKind && ghostTarget ? <GhostTap target={ghostTarget} /> : null}
+      {idleHint && !(ghostKind && ghostTarget) && !holdForSolo && !awaitingSoloPick && !(idleHint === "roll" && rollInCardArea) ? (
         <div
           role="status"
           data-testid="idle-hint"
@@ -1604,6 +1682,7 @@ const MultiplayerGameView: React.FC<Props> = ({
                 style={{
                   width: cardW, height: cardH,
                   borderRadius: R_CARD,
+                  position: "relative",
                 }}>
 
                 <GameCard
@@ -1632,6 +1711,15 @@ const MultiplayerGameView: React.FC<Props> = ({
                   washRef={(el) => { washRefs.current[i] = el; }}
 
                 />
+                {matchHint?.includes(i) ? (
+                  <div
+                    className="ww-match-hint"
+                    data-testid="match-hint"
+                    style={{ "--ww-hint-ring": COLORS.blue } as React.CSSProperties}
+                  >
+                    <Shine key={shimmerTick} once />
+                  </div>
+                ) : null}
               </div>
             );
           })}

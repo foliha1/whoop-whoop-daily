@@ -1772,3 +1772,41 @@ button:not(.ww-no-press):not(:disabled):not([aria-disabled="true"]):active,
   .ww-tab-pill { transition: none; }
   .ww-tabbar-back { animation-duration: 200ms; }
 }
+
+/* Ghost hints for new players (src/components/together/GhostHint.tsx): a
+   faint finger presses, a ring spreads from it, then a rest. Reduced motion
+   gets a still ring. */
+.ww-ghost-tap {
+  position: fixed; width: 56px; height: 56px; margin: -28px 0 0 -28px;
+  pointer-events: none; z-index: 70;
+}
+.ww-ghost-tap-dot, .ww-ghost-tap-ring {
+  position: absolute; border-radius: 50%; opacity: 0;
+  animation-duration: 1800ms; animation-iteration-count: infinite;
+  animation-timing-function: var(--ww-ease-out);
+}
+.ww-ghost-tap-dot { inset: 12px; background: currentColor; animation-name: ww-ghost-dot; }
+.ww-ghost-tap-ring { inset: 6px; border: 3px solid currentColor; box-sizing: border-box; animation-name: ww-ghost-ring; }
+@keyframes ww-ghost-dot {
+  0%   { opacity: 0; transform: scale(1.3); }
+  18%  { opacity: .45; transform: scale(1); }
+  26%  { opacity: .5; transform: scale(.82); }
+  40%  { opacity: .45; transform: scale(1); }
+  62%, 100% { opacity: 0; transform: scale(1); }
+}
+@keyframes ww-ghost-ring {
+  0%, 24% { opacity: 0; transform: scale(.6); }
+  27%  { opacity: .6; transform: scale(.7); }
+  72%, 100% { opacity: 0; transform: scale(1.7); }
+}
+.ww-ghost-tap[data-still] .ww-ghost-tap-dot,
+.ww-ghost-tap[data-still] .ww-ghost-tap-ring { animation: none; opacity: .3; transform: none; }
+/* First Solo game: the two cards you've seen that fit the rule glow softly
+   while the shared shine passes over them. */
+.ww-match-hint {
+  position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 3;
+  box-shadow: 0 0 0 3px var(--ww-hint-ring), 0 0 18px 2px var(--ww-hint-ring);
+  animation: ww-match-hint-in 420ms var(--ww-ease-out) both;
+}
+@keyframes ww-match-hint-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .ww-match-hint { animation: none; } }
