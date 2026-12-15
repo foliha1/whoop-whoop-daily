@@ -1339,24 +1339,6 @@ const MultiplayerGameView: React.FC<Props> = ({
           transition: prefersReducedMotion() ? "none" : "opacity 1200ms cubic-bezier(0.22, 0.61, 0.36, 1)",
         }}
       />
-      {idleHint && !holdForSolo && !awaitingSoloPick && !(idleHint === "roll" && rollInCardArea) ? (
-        <div
-          role="status"
-          data-testid="idle-hint"
-          style={{
-            position: "fixed", left: "50%", top: "50%",
-            transform: "translate(-50%, -50%)", zIndex: 60, pointerEvents: "none",
-            background: COLORS.blue, color: COLORS.onBlue, fontFamily: FONT_FAMILY,
-            fontSize: 18, fontWeight: 700, padding: "14px 22px", borderRadius: 999,
-            border: `2px solid ${COLORS.ink}`,
-            boxShadow: "0 6px 20px rgba(0,0,0,0.3)", whiteSpace: "nowrap",
-            animation: prefersReducedMotion() ? undefined : "ww-idle-hint-in 250ms ease-out both, ww-idle-hint-pulse 1600ms ease-in-out 250ms infinite",
-          }}
-        >
-          <style>{"@keyframes ww-idle-hint-in{from{opacity:0;transform:translate(-50%,-50%) scale(.9)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}@keyframes ww-idle-hint-pulse{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.05)}}"}</style>
-          {idleHint === "roll" ? tr("Your turn to roll!") : tr("Tap a card to flip!")}
-        </div>
-      ) : null}
       <style>{HEADER_FOCUS_CSS}</style>
 
       <RollOverlayPortal
@@ -1430,6 +1412,26 @@ const MultiplayerGameView: React.FC<Props> = ({
         transition: "opacity 250ms ease",
       }}
     >
+      {/* Idle tip sits in the middle of the card area, not the window
+          (Felix, 15 Dec 2026). */}
+      {idleHint && !holdForSolo && !awaitingSoloPick && !(idleHint === "roll" && rollInCardArea) ? (
+        <div
+          role="status"
+          data-testid="idle-hint"
+          style={{
+            position: "absolute", left: "50%", top: "50%",
+            transform: "translate(-50%, -50%)", zIndex: 60, pointerEvents: "none",
+            background: COLORS.blue, color: COLORS.onBlue, fontFamily: FONT_FAMILY,
+            fontSize: 18, fontWeight: 700, padding: "14px 22px", borderRadius: 999,
+            border: `2px solid ${COLORS.ink}`,
+            boxShadow: "0 6px 20px rgba(0,0,0,0.3)", whiteSpace: "nowrap",
+            animation: prefersReducedMotion() ? undefined : "ww-idle-hint-in 250ms ease-out both, ww-idle-hint-pulse 1600ms ease-in-out 250ms infinite",
+          }}
+        >
+          <style>{"@keyframes ww-idle-hint-in{from{opacity:0;transform:translate(-50%,-50%) scale(.9)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}@keyframes ww-idle-hint-pulse{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.05)}}"}</style>
+          {idleHint === "roll" ? tr("Your turn to roll!") : tr("Tap a card to flip!")}
+        </div>
+      ) : null}
       {awaitingSoloPick && soloLevel && onSoloLevel ? (
         <SoloStartCard
           compact={compact}

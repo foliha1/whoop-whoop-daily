@@ -23,6 +23,7 @@ import { useSubscriberStatus } from "@/hooks/useSubscriberStatus";
 import { formatPoints, DECAY_PER_DAY, DECAY_PROTECTED_POINTS, GRACE_DAYS, MAX_POINTS_PER_GAME, POINT_FIRST_TRY_MAX } from "@/lib/whoopPoints";
 import { SCORE_LABEL, TIER_LADDER, badgeArt, tierName, tierRange } from "@/lib/whoopTiers";
 import { enterThemeZone, leaveThemeZone, prewarmTheme } from "@/lib/sounds";
+import { screenMusic } from "@/lib/screenMusic";
 import { BORDER, COLORS, FONT_SIZE, RADIUS, RAW, SPACE, buttonStyle, textStyle } from "@/lib/tokens";
 import { afterPaintIdleOrInteraction } from "@/lib/deferredWork";
 import DisplayNameEditor from "@/components/DisplayNameEditor";
@@ -112,11 +113,14 @@ const YouPage: React.FC = () => {
     });
     return () => { live = false; };
   }, [accountEmail]);
+  // You plays the lobby's track, so Home -> You keeps the same song going
+  // (Felix, 15 Dec 2026).
   React.useEffect(() => {
-    const cancel = afterPaintIdleOrInteraction(() => prewarmTheme());
-    enterThemeZone();
+    const track = screenMusic("entry", umbrella) ?? undefined;
+    const cancel = afterPaintIdleOrInteraction(() => prewarmTheme(track));
+    enterThemeZone(track);
     return () => { cancel(); leaveThemeZone(); };
-  }, []);
+  }, [umbrella]);
 
   const tile: React.CSSProperties = {
     boxSizing: "border-box", minWidth: 0, border: BORDER.heavy,
