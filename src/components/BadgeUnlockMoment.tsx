@@ -12,6 +12,7 @@
 // "New badge!" row) and on the share image.
 // ============================================================================
 
+import { Shine } from "@/components/Shine";
 import React from "react";
 import { createPortal } from "react-dom";
 import confetti from "canvas-confetti";
@@ -328,10 +329,7 @@ const BadgeUnlockMoment: React.FC<{
                 />
               )}
               {/* The buttons' two-bar glint, in the badge's circle. */}
-              <span aria-hidden="true" className="ww-unlock-shine">
-                <span className="ww-unlock-glint-thin" />
-                <span className="ww-unlock-glint-wide" />
-              </span>
+              {popped && !reduced && <Shine delayMs={450} style={{ borderRadius: "50%" }} />}
             </div>
           </div>
           <h2

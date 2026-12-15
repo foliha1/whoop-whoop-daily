@@ -1,4 +1,5 @@
 import { LEADERBOARDS_ENABLED } from "@/lib/featureFlags";
+import { Shine } from "@/components/Shine";
 import { fadeViewSwap } from "@/lib/pageFade";
 import { createPortal } from "react-dom";
 import LaunchAnnouncement, { shouldShowLaunchNote } from "@/components/LaunchAnnouncement";
@@ -2268,10 +2269,7 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
           className={startDisabled ? undefined : "ww-press"} style={playButtonStyle(startDisabled)}
         >
           {!startDisabled ? (
-            <>
-              <span className="ww-shine-thin" aria-hidden="true" style={{ pointerEvents: "none", background: "#F8F2E9", transformOrigin: "0 0" }} />
-              <span className="ww-shine-wide" aria-hidden="true" style={{ pointerEvents: "none", background: "#F8F2E9", transformOrigin: "0 0" }} />
-            </>
+            <Shine />
           ) : null}
           <AutoFitText minScale={0.55}>{starting ? tr("Starting…") : tr("Let's Play!")}</AutoFitText>
         </button>

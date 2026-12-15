@@ -76,25 +76,16 @@ describe("Daily Solo prompt", () => {
     expect(solo.style.getPropertyValue("--ww-button-hover")).toBe(BUTTON_PALETTE.ink.bgHover);
 
     const css = readFileSync(resolve(__dirname, "../index.css"), "utf8");
-    expect(css).toContain(".ww-shine-thin {");
-    expect(css).toContain(".ww-shine-wide {");
     expect(css).not.toContain(".ww-full-shine");
-    // The glint cycles every 10s, not every 2s: 80% less frequent.
-    expect(css).toContain("animation: ww-shine-thin 10s linear infinite;");
-    expect(css).toContain("animation: ww-shine-wide 10s linear infinite;");
-    // The Share button gets the same glints for a single pass: one iteration,
-    // parked past the far edge so they cannot snap back to the start.
-    expect(css).toMatch(
-      /\.ww-shine-once \.ww-shine-thin,\s*\.ww-shine-once \.ww-shine-wide \{\s*\n\s*animation-iteration-count: 1;\s*\n\s*animation-fill-mode: forwards;\s*\n\s*animation-delay: var\(--ww-sweep-delay, 0ms\);\s*\n\s*\}/,
-    );
-    // Share's endpoints follow its own width, so the widest signed-out layout
-    // is cleared too instead of leaving either glint parked on the right edge.
-    expect(css).toContain("animation-name: ww-shine-once-thin;");
-    expect(css).toContain("animation-name: ww-shine-once-wide;");
-    expect(css).toContain("left: calc(100% + 160px);");
-    expect(css).toContain("left: calc(100% + 180px);");
-    // The old gradient sweep is gone: one shine per button, not two.
     expect(css).not.toContain(".ww-sweep-once");
+    // One shine wipe for the whole app: every shine is <Shine />, with one
+    // pace (a 10s cycle) and bars that start and end fully outside the object.
+    expect(css).toContain("animation-duration: 10s;");
+    expect(css).toContain("translateX(calc(-100% - 100cqh * 0.5774 - 2px))");
+    expect(css).toContain("translateX(calc(100cqw + 2px))");
+    for (const old of [".ww-shine-once", ".ww-sub-shine", ".ww-sweep-loop", ".ww-great-shine", ".ww-unlock-glint"]) {
+      expect(css).not.toContain(old);
+    }
   });
 
   it("grows the FELIX portrait to fill the quote area", () => {

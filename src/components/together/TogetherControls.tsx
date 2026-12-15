@@ -1,4 +1,5 @@
 import React from "react";
+import { Shine } from "@/components/Shine";
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "motion/react";
 import { useEffect } from "react";
 import { COLORS, FONT_FAMILY, RAW, SPACE, textStyle } from "@/lib/tokens";
@@ -87,13 +88,6 @@ export const ActionButton: React.FC<{
   const isDisabled = disabled || kind === "DISABLED";
   // Shine sweep only runs while it is the human seat's turn to roll.
   const shineOn = kind === "YOUR_ROLL" && !isDisabled;
-  const shineStyle: React.CSSProperties = {
-    pointerEvents: "none",
-    background: "#F8F2E9",
-    transformOrigin: "0 0",
-    animationPlayState: shineOn ? "running" : "paused",
-    opacity: shineOn ? 1 : 0,
-  };
   // Text starts at the action role and AutoFitText only gives up a modest
   // amount of scale. Its explicit flexible width leaves room for italic glyph
   // overhang, so every state fits without making Whoop! Whoop! timid.
@@ -151,8 +145,7 @@ export const ActionButton: React.FC<{
       </AutoFitText>
 
 
-      <span aria-hidden="true" className="ww-shine-thin" style={shineStyle} />
-      <span aria-hidden="true" className="ww-shine-wide" style={shineStyle} />
+      <Shine paused={!shineOn} />
     </motion.button>
   );
 };

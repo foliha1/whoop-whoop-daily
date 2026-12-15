@@ -5,6 +5,7 @@
 // caller hides the chip once this browser is subscribed or signed in.
 // ============================================================================
 
+import { Shine } from "@/components/Shine";
 import React, { useState } from "react";
 import { BarChart3 } from "lucide-react";
 import DailyEmailModal from "@/components/DailyEmailModal";
@@ -55,7 +56,7 @@ const SubscribeChip: React.FC<{ style: React.CSSProperties; onSubscribed?: (emai
         onClick={() => { hapticTap(); setOpen(true); }}
         style={{ ...style, position: "relative", overflow: "hidden", background: COLORS.blue, color: COLORS.onBlue }}
       >
-        <span aria-hidden="true" className="ww-sub-shine" />
+        <Shine delayMs={2000} />
         <BarChart3 size={16} aria-hidden="true" />
         {tr("Score Keeper")}
       </button>}

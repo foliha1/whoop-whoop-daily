@@ -625,68 +625,58 @@ All colors MUST be HSL.
   .ww-roll-nudge { animation: none; }
 }
 
-/* ── "Your Roll" call-button shine sweep ── */
-.ww-shine-thin {
-  position: absolute; width: 16.9703px; height: 209px;
-  left: 2.934px; top: -97.496px;
-  transform: translate(0px, 0px) rotate(30deg);
-  /* 10s cycle: the glint itself keeps its old crossing speed (the sweep
-     keyframes are scaled down by the same factor), only the wait between
-     passes is 5x longer, so it flashes 80% less often. */
-  animation: ww-shine-thin 10s linear infinite;
+/* ── The shine wipe: ONE look and ONE pace for every button and object ──
+   Rendered by <Shine /> (src/components/Shine.tsx): a clipping layer that
+   fills its parent, with a thin and a wide cream bar slanted 30deg. The layer
+   is a size container, so the bars travel from fully off the left edge
+   (their own width plus the slant, 100cqh * tan 30deg) to fully past the right
+   edge (100cqw) whatever the object's size: nothing is left parked on the
+   edge. Each pass takes ~0.65s (thin 40ms->400ms, wide 120ms->655ms, both
+   ease-in-out) and repeats every 10s. Bar widths follow the object's height,
+   within limits, so a small chip and a tall tile read as the same glint. */
+.ww-shine {
+  position: absolute; inset: 0;
+  overflow: hidden; border-radius: inherit;
+  pointer-events: none;
+  container-type: size;
 }
+.ww-shine[data-paused] { opacity: 0; }
+.ww-shine[data-paused] .ww-shine-bar { animation-play-state: paused; }
+.ww-shine-bar {
+  position: absolute; top: 0; bottom: 0; left: 0;
+  background: #F8F2E9;
+  transform-origin: 0 100%;
+  --ww-shine-from: translateX(calc(-100% - 100cqh * 0.5774 - 2px)) skewX(-30deg);
+  --ww-shine-to: translateX(calc(100cqw + 2px)) skewX(-30deg);
+  transform: var(--ww-shine-from);
+  animation-duration: 10s;
+  animation-timing-function: linear;
+  animation-delay: var(--ww-shine-delay, 0ms);
+  animation-iteration-count: var(--ww-shine-count, infinite);
+  animation-fill-mode: both;
+}
+.ww-shine-thin { width: clamp(6px, 20cqh, 14px); animation-name: ww-shine-thin; }
+.ww-shine-wide { width: clamp(14px, 48cqh, 32px); animation-name: ww-shine-wide; }
 @keyframes ww-shine-thin {
-  0%     { transform: translate(0px, 0px) rotate(30deg); }
-  0.43%  { animation-timing-function: ease-in-out;
-           transform: translate(0px, 0px) rotate(30deg); }
-  3.98%  { transform: translate(347px, 82px) rotate(30deg); }
-  100%   { transform: translate(347px, 82px) rotate(30deg); }
-}
-
-.ww-shine-wide {
-  position: absolute; width: 80.8406px; height: 243.338px;
-  left: -19.6577px; top: -130.365px;
-  transform: translate(0px, 0px) rotate(30deg);
-  animation: ww-shine-wide 10s linear infinite;
+  0%     { transform: var(--ww-shine-from); }
+  0.4%   { animation-timing-function: ease-in-out; transform: var(--ww-shine-from); }
+  4%     { transform: var(--ww-shine-to); }
+  100%   { transform: var(--ww-shine-to); }
 }
 @keyframes ww-shine-wide {
-  0%     { transform: translate(0px, 0px) rotate(30deg); }
-  1.19%  { animation-timing-function: ease-in-out;
-           transform: translate(0px, 0px) rotate(30deg); }
-  6.55%  { transform: translate(363.761px, 125.869px) rotate(30deg); }
-  100%   { transform: translate(363.761px, 125.869px) rotate(30deg); }
+  0%     { transform: var(--ww-shine-from); }
+  1.2%   { animation-timing-function: ease-in-out; transform: var(--ww-shine-from); }
+  6.55%  { transform: var(--ww-shine-to); }
+  100%   { transform: var(--ww-shine-to); }
 }
-
-/* One-shot shine: the same two glints at the same crossing speed, but a
-   single pass instead of the 10s loop. Their horizontal endpoints are relative
-   to the button, not fixed pixel translations, so even the full-width Share
-   button is crossed completely. `forwards` parks them past the far edge so they
-   never snap back, and the arrival delay keeps them after the result marks. */
-@keyframes ww-shine-once-thin {
-  0%     { left: 2.934px; top: -97.496px; transform: rotate(30deg); }
-  0.43%  { animation-timing-function: ease-in-out;
-           left: 2.934px; top: -97.496px; transform: rotate(30deg); }
-  3.98%  { left: calc(100% + 160px); top: -15.496px; transform: rotate(30deg); }
-  100%   { left: calc(100% + 160px); top: -15.496px; transform: rotate(30deg); }
+/* Browsers without container units can't measure the object, so they skip
+   the shine rather than show a bar stuck on the button. */
+@supports not (width: 1cqw) {
+  .ww-shine { display: none; }
 }
-@keyframes ww-shine-once-wide {
-  0%     { left: -19.6577px; top: -130.365px; transform: rotate(30deg); }
-  1.19%  { animation-timing-function: ease-in-out;
-           left: -19.6577px; top: -130.365px; transform: rotate(30deg); }
-  6.55%  { left: calc(100% + 180px); top: -4.496px; transform: rotate(30deg); }
-  100%   { left: calc(100% + 180px); top: -4.496px; transform: rotate(30deg); }
+@media (prefers-reduced-motion: reduce) {
+  .ww-shine { display: none; }
 }
-.ww-shine-once .ww-shine-thin,
-.ww-shine-once .ww-shine-wide {
-  animation-iteration-count: 1;
-  animation-fill-mode: forwards;
-  animation-delay: var(--ww-sweep-delay, 0ms);
-}
-/* The SHARE button is much smaller than the Solo button these glints were
-   drawn for, so both are narrowed to keep the pass a glint rather than a
-   full cream flash over the label. */
-.ww-shine-once .ww-shine-thin { width: 12px; animation-name: ww-shine-once-thin; }
-.ww-shine-once .ww-shine-wide { width: 30px; animation-name: ww-shine-once-wide; }
 
 @media (prefers-reduced-motion: reduce) {
   .ww-card-flip,
@@ -701,7 +691,6 @@ All colors MUST be HSL.
   .ww-music-marquee,
   .ww-progress-spinner { animation: none !important; }
   .ww-score-banner-motion { transform: none !important; transition: opacity 200ms ease !important; }
-  .ww-shine-thin, .ww-shine-wide { animation: none; opacity: 0; }
 }
 
 /* ── Selected card: fast 120ms ease-out hold (no loop, no shine, no scale) ── */
@@ -817,12 +806,6 @@ All colors MUST be HSL.
   background: rgba(89,205,144,0.5); opacity: 0;
   animation: ww-great-wash 1s linear var(--ww-great-delay, 300ms) both;
 }
-.ww-great-shine {
-  position: absolute; background: #F8F2E9; transform-origin: 0 0;
-  width: calc(28.1111px * var(--ww-k)); height: calc(228.331px * var(--ww-k));
-  left: calc(33.665px * var(--ww-k)); top: calc(-114.962px * var(--ww-k));
-  animation: ww-great-shine 1s linear var(--ww-great-delay, 300ms) both;
-}
 .ww-great-ring {
   border-radius: inherit;
   animation: ww-great-ring 1s linear var(--ww-great-delay, 300ms) both;
@@ -899,12 +882,6 @@ All colors MUST be HSL.
   100% { opacity: 1; }
 }
 
-@keyframes ww-great-shine {
-  0%     { animation-timing-function: cubic-bezier(.89,.02,.5,1);
-           transform: translate(0px, 0px) rotate(30deg); }
-  46.66% { transform: translate(calc(140px * var(--ww-k)), calc(147px * var(--ww-k))) rotate(30deg); }
-  100%   { transform: translate(calc(140px * var(--ww-k)), calc(147px * var(--ww-k))) rotate(30deg); }
-}
 
 @keyframes ww-great-ring {
   0%     { animation-timing-function: linear;
@@ -919,7 +896,6 @@ All colors MUST be HSL.
 @media (prefers-reduced-motion: reduce) {
   .ww-great { animation: ww-great-fade 1s linear var(--ww-great-delay, 300ms) both; }
   .ww-great.ww-great-shadow { animation: ww-great-fade 1s linear var(--ww-great-delay, 300ms) both; }
-  .ww-great-shine { display: none; }
 }
 
 /* ---- Deal-in animation ------------------------------------------------- */
@@ -1412,30 +1388,6 @@ button:not(.ww-no-press):not(:disabled):not([aria-disabled="true"]):active,
   .ww-res-in, .ww-mark-in { animation-delay: 0ms; }
 }
 
-/* ── Looping sweep, used only on the milestone Streak tile.
-      A separate class and separate keyframes from the SHARE button's one-shot
-      shine. One sweep every 3.5s, and it self-terminates after
-      8 iterations (~28s) so nothing runs forever on a screen left open. ── */
-.ww-sweep-loop {
-  position: absolute;
-  top: -50%;
-  left: 0;
-  width: 40%;
-  height: 200%;
-  pointer-events: none;
-  background: linear-gradient(90deg, rgba(248,242,233,0) 0%, rgba(248,242,233,0.55) 50%, rgba(248,242,233,0) 100%);
-  transform: translateX(-160%) skewX(-20deg);
-  animation: ww-sweep-loop 3500ms cubic-bezier(0.4, 0, 0.2, 1) 0ms 8 both;
-}
-@keyframes ww-sweep-loop {
-  0%   { transform: translateX(-160%) skewX(-20deg); opacity: 1; }
-  26%  { transform: translateX(310%) skewX(-20deg); opacity: 1; }
-  27%  { transform: translateX(310%) skewX(-20deg); opacity: 0; }
-  100% { transform: translateX(-160%) skewX(-20deg); opacity: 0; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .ww-sweep-loop { animation: none; opacity: 0; }
-}
 
 /* ---------------------------------------------------------------------------
    Cross-product link ("Looking for Whoop! Whoop! Daily?"). Neutral at rest,
@@ -1590,26 +1542,6 @@ button:not(.ww-no-press):not(:disabled):not([aria-disabled="true"]):active,
   height: clamp(40px, 18%, 88px);
 }
 
-/* ── Lobby Subscribe chip: one soft sweep every 7s (rarer than Let's Play) ── */
-.ww-sub-shine {
-  position: absolute; top: -20px; left: -40px;
-  width: 22px; height: 80px;
-  background: #F8F2E9; opacity: 0.55;
-  transform: translateX(0) rotate(30deg);
-  pointer-events: none;
-  animation: ww-sub-shine 7s linear 2s infinite;
-}
-@keyframes ww-sub-shine {
-  0%   { animation-timing-function: cubic-bezier(.89,.02,.5,1); transform: translateX(0) rotate(30deg); }
-  12%  { transform: translateX(240px) rotate(30deg); }
-  100% { transform: translateX(240px) rotate(30deg); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .ww-sub-shine { display: none; }
-}
-
-/* Full-button shine removed: Play Solo now uses the Solo PLAY button's own
-   .ww-shine-thin / .ww-shine-wide sweep. */
 
 /* ── Support block "Other" amount field ──
    Readable placeholder (ink-muted meets AA on the neutral panel), no browser
@@ -1695,24 +1627,6 @@ button:not(.ww-no-press):not(:disabled):not([aria-disabled="true"]):active,
 .ww-unlock-stage[data-popped] .ww-unlock-ring { animation: ww-unlock-ring 650ms cubic-bezier(.1,.7,.3,1) both; }
 @keyframes ww-unlock-ring { 0% { opacity: 1; transform: scale(0.95); } 100% { opacity: 0; transform: scale(2.1); border-width: 1px; } }
 
-/* Graphic glint: the buttons' two solid cream bars at 30deg, clipped to the
-   badge circle. First pass right after the burst, then every few seconds. */
-.ww-unlock-shine { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; pointer-events: none; }
-.ww-unlock-glint-thin, .ww-unlock-glint-wide {
-  position: absolute; top: -30%; height: 160%; left: -40%;
-  background: #F8F2E9; opacity: 0.85;
-  transform: rotate(30deg);
-}
-.ww-unlock-glint-thin { width: 5%; }
-.ww-unlock-glint-wide { width: 14%; margin-left: 9%; }
-.ww-unlock-stage[data-popped] .ww-unlock-glint-thin,
-.ww-unlock-stage[data-popped] .ww-unlock-glint-wide { animation: ww-unlock-glint 3.4s ease-in-out 450ms infinite; }
-@keyframes ww-unlock-glint {
-  0%   { left: -40%; }
-  16%  { left: 125%; }
-  100% { left: 125%; }
-}
-
 /* Major milestones: brighter, wider rays, a thicker ring and a cream flash. */
 .ww-unlock-major .ww-unlock-rays {
   background: repeating-conic-gradient(from 0deg, rgba(231, 144, 36, 0.34) 0deg 10deg, transparent 10deg 22.5deg);
@@ -1735,8 +1649,7 @@ button:not(.ww-no-press):not(:disabled):not([aria-disabled="true"]):active,
 .ww-unlock-stage[data-popped] .ww-unlock-button { animation-delay: 420ms; }
 @keyframes ww-unlock-rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
 .ww-unlock-reduced .ww-unlock-rays,
-.ww-unlock-reduced .ww-unlock-ring,
-.ww-unlock-reduced .ww-unlock-shine { display: none; }
+.ww-unlock-reduced .ww-unlock-ring { display: none; }
 .ww-unlock-reduced .ww-unlock-stage[data-popped] .ww-unlock-stamp,
 .ww-unlock-reduced .ww-unlock-stage[data-popped] .ww-unlock-words { animation: ww-unlock-in 200ms ease-out both; }
 
