@@ -334,6 +334,10 @@ export function formatDailyShareCaption(puzzleNumber: number): string {
  *   3 of 3 · 3 misses
  *
  *   https://whoop-whoop.com
+ *
+ * Keep the first three lines stable: Sussydle (sussydle.com) and other
+ * daily-game hubs score a pasted result from them ("#N", the R1/R2/R3 marks,
+ * "N of 3 · N misses"). Add new bits at the end of line 3 or below it.
  */
 /** Streaks only make the share block at 3+ days — below that it's clutter. */
 const SHARE_STREAK_MIN = 3;

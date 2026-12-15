@@ -27,6 +27,7 @@ import {
   buttonStyle,
   textStyle,
 } from "@/lib/tokens";
+import { tr } from "@/lib/i18n";
 
 const FOCUSABLE =
   'button:not([disabled]), [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
@@ -45,6 +46,10 @@ const DailySharePreview: React.FC<{
   working?: boolean;
   mobile: boolean;
   onSend: () => void;
+  /** Copies the plain score text (what Sussydle and other daily-game hubs read). */
+  onCopyText?: () => void;
+  /** True for a moment after the text copied. */
+  textCopied?: boolean;
   onClose: () => void;
 }> = ({
   imageUrl,
@@ -54,6 +59,8 @@ const DailySharePreview: React.FC<{
   working = false,
   mobile,
   onSend,
+  onCopyText,
+  textCopied = false,
   onClose,
 }) => {
 
@@ -373,6 +380,27 @@ const DailySharePreview: React.FC<{
               {working ? "Sending…" : "Send"}
             </button>
           </div>
+
+          {/* The score as plain text, for daily-game hubs (Sussydle) that log a
+              result from pasted text. Send shares the picture, which they
+              cannot read quickly. */}
+          {onCopyText && (
+            <button
+              type="button"
+              className="ww-press"
+              onClick={onCopyText}
+              data-testid="share-preview-copy-text"
+              style={{
+                ...buttonStyle("ghost", "sm", { mobile }),
+                alignSelf: "center",
+                marginTop: SPACE[2],
+                textDecoration: "underline",
+                textUnderlineOffset: 3,
+              }}
+            >
+              {textCopied ? tr("Copied!") : tr("Copy as text")}
+            </button>
+          )}
 
         </div>
       </div>
