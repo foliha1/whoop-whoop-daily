@@ -77,7 +77,9 @@ export const ShareBlock: React.FC<{
   image?: DailyShareImage;
   /** A badge earned today, drawn on the share image. */
   badge?: string | null;
-}> = ({ text, result, streak, mobile, sweepDelayMs, image, badge = null }) => {
+  /** "lg" when Share is the page's main action (Daily results). */
+  size?: "md" | "lg";
+}> = ({ text, result, streak, mobile, sweepDelayMs, image, badge = null, size = "md" }) => {
   const [copied, setCopied] = useState(false);
   const [working, setWorking] = useState(false);
   /** The preview modal, opened by SHARE and dismissed by Escape/CLOSE. */
@@ -288,7 +290,7 @@ export const ShareBlock: React.FC<{
         disabled={working}
         data-testid="result-share"
         style={{
-          ...buttonStyle("accent", "md", { mobile, fullWidth: true }),
+          ...buttonStyle("accent", size, { mobile, fullWidth: true }),
           minWidth: 0,
           gap: SPACE[2],
           paddingInline: SPACE[2],
@@ -301,7 +303,7 @@ export const ShareBlock: React.FC<{
             result marks finish arriving. */}
         <span className="ww-shine-thin" aria-hidden="true" style={{ pointerEvents: "none", background: "#F8F2E9", transformOrigin: "0 0", ...(sweep || {}) }} />
         <span className="ww-shine-wide" aria-hidden="true" style={{ pointerEvents: "none", background: "#F8F2E9", transformOrigin: "0 0", ...(sweep || {}) }} />
-        <Share size={16} strokeWidth={2.25} aria-hidden="true" />
+        <Share size={size === "lg" ? 20 : 16} strokeWidth={2.25} aria-hidden="true" />
         {working ? tr("Making Image…") : copied ? tr("Copied") : tr("Share")}
       </button>
 

@@ -43,7 +43,7 @@ describe("Daily results score panel", () => {
     vi.stubGlobal("Image", MockImage);
   });
 
-  it("shows Rookie artwork only after it loads and provides a full-width Your Stats link", async () => {
+  it("shows Rookie artwork only after it loads and provides a Your Stats link", async () => {
     render(
       <MemoryRouter>
         <WhoopPointsChange points={points} mobile />
@@ -57,7 +57,6 @@ describe("Daily results score panel", () => {
     act(() => MockImage.instances[0]?.onload?.());
     expect(await screen.findByTestId("result-tier-badge")).toHaveAttribute("alt", "Rookie badge");
     expect(screen.getByRole("link", { name: "Your Stats" })).toHaveAttribute("href", "/you");
-    expect(screen.getByTestId("result-you-link")).toHaveStyle({ width: "100%" });
     expect(screen.queryByRole("link", { name: "Groups" })).not.toBeInTheDocument();
     expect(screen.getByTestId("result-points-today")).toHaveTextContent("+2today");
     expect(screen.getByTestId("result-points-total")).toHaveTextContent("21total");
@@ -65,7 +64,7 @@ describe("Daily results score panel", () => {
     expect(screen.queryByText("Total score", { exact: false })).toBeNull();
   });
 
-  it("places Share beside Your Stats when signed in", () => {
+  it("gives Share the panel's only button, with Leaderboard and Your Stats as quiet links under it", () => {
     render(
       <MemoryRouter>
         <WhoopPointsChange
@@ -77,8 +76,10 @@ describe("Daily results score panel", () => {
     );
 
     const actions = screen.getByTestId("result-score-actions");
-    expect(within(actions).getByRole("link", { name: "Your Stats" })).toBeInTheDocument();
     expect(within(actions).getByRole("button", { name: "Share" })).toBeInTheDocument();
+    expect(within(actions).queryByRole("link")).toBeNull();
+    const quiet = screen.getByTestId("result-quiet-links");
+    expect(within(quiet).getByRole("link", { name: "Your Stats" })).toHaveAttribute("href", "/you");
   });
 
   it("gives Share the whole action row when Your Stats is unavailable", () => {
