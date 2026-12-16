@@ -13,6 +13,8 @@ import YouBadgeShelf from "@/components/YouBadgeShelf";
 import AllBadgesDialog from "@/components/AllBadgesDialog";
 import { streakBadgesFrom, withStreakBadges } from "@/lib/streakBadges";
 import { skillBadgesFrom } from "@/lib/skillBadges";
+import { dailyLevelBadgesFrom, soloLevelBadgesFrom } from "@/lib/levelBadges";
+import { MATCH_RECORDED_EVENT, fetchMatchHistory, localMatchHistory } from "@/lib/playerStats";
 import type { EarnedBadge } from "@/lib/whoopPoints";
 import { DAILY_100_NUMBER, hasDaily100Keepsake, withKeepsake } from "@/lib/daily100";
 import YouScoreTiles from "@/components/YouScoreTiles";
@@ -106,8 +108,24 @@ const YouPage: React.FC = () => {
   // a signed-in player across devices and backfill streaks from before launch.
   React.useEffect(() => {
     let live = true;
-    void fetchDailyResults().then((rows) => { if (live) setStreakBadges([...skillBadgesFrom(rows), ...streakBadgesFrom(rows)]); });
+    void fetchDailyResults().then((rows) => {
+      if (live) setStreakBadges([...skillBadgesFrom(rows), ...streakBadgesFrom(rows), ...dailyLevelBadgesFrom(rows)]);
+    });
     return () => { live = false; };
+  }, [accountEmail]);
+  // Solo level badges (Beat Relaxed / Focused / Intense FELIX, Hat Trick) come from
+  // the match history, which knows which FELIX was played (Felix, 16 Dec 2026:
+  // they were missing from the shelf and the All Badges grid).
+  const [soloBadges, setSoloBadges] = React.useState<EarnedBadge[]>(() => soloLevelBadgesFrom(localMatchHistory()));
+  React.useEffect(() => {
+    let live = true;
+    const load = () => {
+      setSoloBadges(soloLevelBadgesFrom(localMatchHistory()));
+      void fetchMatchHistory().then((history) => { if (live) setSoloBadges(soloLevelBadgesFrom(history)); }).catch(() => {});
+    };
+    load();
+    window.addEventListener(MATCH_RECORDED_EVENT, load);
+    return () => { live = false; window.removeEventListener(MATCH_RECORDED_EVENT, load); };
   }, [accountEmail]);
   React.useEffect(() => {
     let live = true;
@@ -138,8 +156,9 @@ const YouPage: React.FC = () => {
   const nextTier = points?.nextTierThreshold === null ? null :
     TIER_LADDER.find((row) => row.floor === points?.nextTierThreshold);
   const earnedKeys = new Set(points?.badges.map((badge) => badge.key) ?? []);
+  const soloOnly = soloBadges.map(({ key, earnedOn }) => ({ key, earnedOn }));
   const displayedBadges = points
-    ? withStreakBadges(withKeepsake(points.badges, savedDaily100 || hasDaily100Keepsake()), streakBadges)
+    ? withStreakBadges(withKeepsake(points.badges, savedDaily100 || hasDaily100Keepsake()), [...streakBadges, ...soloOnly])
     : [];
 
   const tabBar = newNav ? (
