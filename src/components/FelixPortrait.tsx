@@ -1,9 +1,8 @@
 import React from "react";
 import portraitRaw from "@/assets/felix-portrait.svg?raw";
-import { RAW } from "@/lib/tokens";
 
 /** The burst background colour baked into felix-portrait.svg. */
-const BASE_BG = "#0072B2";
+const BASE_BG = "#006ECF";
 
 /**
  * FELIX's portrait with a swappable burst background. The SVG carries its own
@@ -13,7 +12,7 @@ const BASE_BG = "#0072B2";
  */
 const FelixPortrait: React.FC<{ size: number; background?: string; alt?: string }> = ({
   size,
-  background = RAW.blue,
+  background = BASE_BG,
   alt = "",
 }) => {
   const src = React.useMemo(

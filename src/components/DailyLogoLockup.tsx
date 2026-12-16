@@ -1,13 +1,16 @@
 import React, { useEffect, useRef, useState } from "react";
 import type { LottieRefCurrentProps } from "lottie-react";
-import lockupAsset from "@/assets/WhoopWhoop_Daily_Lockup.svg.asset.json";
-import lockupCreamAsset from "@/assets/WhoopWhoop_Daily_Lockup_Cream.svg.asset.json";
-import animationAsset from "@/assets/whoop-daily-logo.json.asset.json";
+import lockupUrl from "@/assets/lovable-hosted-backup/WhoopWhoop_Daily_Lockup.svg?url";
+import lockupCreamUrl from "@/assets/lovable-hosted-backup/WhoopWhoop_Daily_Lockup_Cream.svg?url";
+import animationUrl from "@/assets/lovable-hosted-backup/whoop-daily-logo.json?url";
 import { useThemeMode } from "@/lib/nightMode";
 import { afterPaintIdleOrInteraction } from "@/lib/deferredWork";
 import { HOLO_AT_LOAD } from "@/lib/holoSkin";
 import { loadLottieComponent, needsFullLottie } from "@/lib/lottieLoader";
-import { CLASSIC_BRAND, PUNCH, PUNCH_AT_LOAD, hexRgb } from "@/lib/palette";
+// Brand art served from the repo (Punch palette, 17 Dec 2026), not Lovable storage.
+const lockupAsset = { url: lockupUrl };
+const lockupCreamAsset = { url: lockupCreamUrl };
+const animationAsset = { url: animationUrl };
 
 // A failed chunk fetch (stale build, flaky network) must never blank the page:
 // resolve to a no-op so the static lockup stays on screen.
@@ -64,15 +67,7 @@ const DARK_RGB = [0.137, 0.122, 0.125];
 const CREAM_RGB = [0.9725, 0.9490, 0.9137];
 const near = (a: number, b: number) => Math.abs(a - b) < 0.01;
 
-// Punch palette preview (src/lib/palette.ts): the brand red / blue / orange in
-// the Lottie follow the brighter Punch tones too. The static still stays classic.
-const unit = (hex: string) => hexRgb(hex).map((v) => v / 255);
-const PUNCH_SWAPS: [number[], number[]][] = (["red", "blue", "orange"] as const).map((k) => [
-  unit(CLASSIC_BRAND[k]),
-  unit(PUNCH[k]),
-]);
-
-const recolorLottie = (input: unknown, swaps: [number[], number[]][]): unknown => {
+const recolorToCream = (input: unknown): unknown => {
   const clone = JSON.parse(JSON.stringify(input));
   const walk = (node: unknown) => {
     if (Array.isArray(node)) {
@@ -84,12 +79,14 @@ const recolorLottie = (input: unknown, swaps: [number[], number[]][]): unknown =
     for (const [key, value] of Object.entries(obj)) {
       if (key === "c" && value && typeof value === "object") {
         const k = (value as { k?: unknown }).k;
-        if (Array.isArray(k) && k.length >= 3 && k.every((v) => typeof v === "number")) {
-          const hit = swaps.find(([from]) => from.every((v, i) => near(v, k[i] as number)));
-          if (hit) {
-            (value as { k: number[] }).k = [...hit[1], ...(k.slice(3) as number[])];
-            continue;
-          }
+        if (
+          Array.isArray(k) &&
+          k.length >= 3 &&
+          k.every((v) => typeof v === "number") &&
+          DARK_RGB.every((v, i) => near(v, k[i] as number))
+        ) {
+          (value as { k: number[] }).k = [...CREAM_RGB, ...(k.slice(3) as number[])];
+          continue;
         }
       }
       walk(value);
@@ -98,8 +95,6 @@ const recolorLottie = (input: unknown, swaps: [number[], number[]][]): unknown =
   walk(clone);
   return clone;
 };
-
-const recolorToCream = (input: unknown): unknown => recolorLottie(input, [[DARK_RGB, CREAM_RGB]]);
 
 // The Classic animation's first top-level precomp is only the handwritten
 // “Classic” suffix. The Home uses the same drawing animation without that
@@ -142,8 +137,7 @@ const DailyLogoLockup: React.FC<{ style?: React.CSSProperties; variant?: LockupV
 
   const animationData = React.useMemo(() => {
     if (!json) return json;
-    const brand = PUNCH_AT_LOAD && !HOLO_AT_LOAD ? recolorLottie(json, PUNCH_SWAPS) : json;
-    return theme === "night" ? recolorToCream(brand) : brand;
+    return theme === "night" ? recolorToCream(json) : json;
   }, [json, theme]);
 
   const layer: React.CSSProperties = {

@@ -7,7 +7,7 @@ import { afterPaintIdleOrInteraction } from "@/lib/deferredWork";
 import { useBodyScrollLock } from "@/hooks/useBodyScrollLock";
 const IntroAnimation = React.lazy(() => import("@/components/IntroAnimation"));
 import { hasSeenIntro, preloadIntroJson } from "@/components/IntroAnimation";
-import whoopLightLogo from "@/assets/WhoopWhoop_Light_Logo.svg.asset.json";
+import whoopLightLogoUrl from "@/assets/lovable-hosted-backup/WhoopWhoop_Light_Logo.svg?url";
 import spookLightLogo from "@/assets/spook/spook-logo-light.svg?url";
 import spookNightLogo from "@/assets/spook/spook-logo-night.svg?url";
 import { SPOOK_AT_LOAD } from "@/lib/skin";
@@ -39,6 +39,8 @@ const prefersReducedMotion = (): boolean => {
 import MultiplayerWindow from "@/components/MultiplayerWindow";
 import { homeNavPreview } from "@/components/MainTabBar";
 import { useUmbrella } from "@/lib/launch";
+// Brand art served from the repo (Punch palette, 17 Dec 2026), not Lovable storage.
+const whoopLightLogo = { url: whoopLightLogoUrl };
 
 type IntroStatus = "pending" | "running" | "skipped" | "complete" | "timeout" | "none";
 

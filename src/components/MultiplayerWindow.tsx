@@ -1714,7 +1714,7 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
               textTransform: "uppercase",
               caretColor: COLORS.blue,
               border: nameFocused ? `3px solid ${COLORS.blue}` : BORDER.heavy,
-              boxShadow: nameFocused ? `0 0 0 3px rgba(0,114,178,0.18)` : "none",
+              boxShadow: nameFocused ? `0 0 0 3px rgba(0,110,207,0.18)` : "none",
               transition: `box-shadow ${MOTION.fast}, border-color ${MOTION.fast}`,
             }}
           /> : null}

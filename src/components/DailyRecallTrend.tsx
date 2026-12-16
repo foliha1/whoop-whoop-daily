@@ -4,7 +4,7 @@
 // The line sits under the all-time tiles: it compares your first three games to
 // your last three, so it is an all-time metric, not today's.
 //
-// Blue (#0072B2) carries the number and the arrow because blue already means
+// Blue (#006ECF) carries the number and the arrow because blue already means
 // "solved" in the result circles. There is no green in the palette.
 //
 // The explanation is an ACCORDION, not a floating popover: it lives in the

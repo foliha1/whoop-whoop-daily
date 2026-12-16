@@ -1,9 +1,5 @@
 import type { CSSProperties } from "react";
 import { SPOOK_AT_LOAD } from "@/lib/skin";
-import { PUNCH, PUNCH_AT_LOAD } from "@/lib/palette";
-
-/** Punch palette (src/lib/palette.ts) applies only when Spook is off. */
-const PUNCH_ON = !SPOOK_AT_LOAD && PUNCH_AT_LOAD;
 
 /* ------------------------------------------------------------------ *
  * RAW — the frozen literal palette.
@@ -22,9 +18,6 @@ const PUNCH_ON = !SPOOK_AT_LOAD && PUNCH_AT_LOAD;
  * the brand red/blue/orange shift to the Spook palette. Everything that reads
  * RAW — cards, buttons, animation colours, the canvas share image — follows
  * automatically. With the skin off every value is byte-identical to classic.
- *
- * Punch (src/lib/palette.ts, ?palette=punch): a brighter red/blue/orange,
- * frozen at load the same way; Spook wins if both are on.
  * ------------------------------------------------------------------ */
 export const RAW = {
   cream: "#F8F2E9",
@@ -34,14 +27,14 @@ export const RAW = {
   khakiMutedHover: "#bdb5a4",
   warmBlack: "#231f20",
   warmGrey: "#544c4a",
-  red: SPOOK_AT_LOAD ? "#C900FF" : PUNCH_ON ? PUNCH.red : "#d72229",
-  redHover: SPOOK_AT_LOAD ? "#DB66FF" : PUNCH_ON ? PUNCH.redHover : "#b81b20",
-  blue: SPOOK_AT_LOAD ? "#719803" : PUNCH_ON ? PUNCH.blue : "#0072B2",
-  blueHover: SPOOK_AT_LOAD ? "#7FA70A" : PUNCH_ON ? PUNCH.blueHover : "#005a8f",
-  orange: SPOOK_AT_LOAD ? "#F05123" : PUNCH_ON ? PUNCH.orange : "#E79024",
-  orangeHover: SPOOK_AT_LOAD ? "#F4724B" : PUNCH_ON ? PUNCH.orangeHover : "#c47618",
+  red: SPOOK_AT_LOAD ? "#C900FF" : "#d91438",
+  redHover: SPOOK_AT_LOAD ? "#DB66FF" : "#b80f2f",
+  blue: SPOOK_AT_LOAD ? "#719803" : "#006ECF",
+  blueHover: SPOOK_AT_LOAD ? "#7FA70A" : "#0058a6",
+  orange: SPOOK_AT_LOAD ? "#F05123" : "#FFA41F",
+  orangeHover: SPOOK_AT_LOAD ? "#F4724B" : "#e68a00",
   /** Accessible large-stat companion to brand orange on cream (3.06:1). */
-  orangeStat: SPOOK_AT_LOAD ? "#F05123" : PUNCH_ON ? PUNCH.orangeStat : "#CC760C",
+  orangeStat: SPOOK_AT_LOAD ? "#F05123" : "#CC7600",
   success: "#59cd90",
   successHover: "#4ab87d",
   offWhite: "#fef9f0",

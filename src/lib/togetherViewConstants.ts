@@ -16,9 +16,9 @@ export const SURFACE = COLORS.surface;       // #F8F2E9
 export const PANEL = COLORS.panel;           // #D0C3AF
 export const IDLE_HINT_MS = 6000;           // ON-only idle nudge delay
 export const MUTED = COLORS.inkMuted;        // #544C4A
-export const RED = COLORS.red;               // #D72229
-export const BLUE = COLORS.blue;             // #0072B2
-export const ORANGE = COLORS.orange;         // #E79024
+export const RED = COLORS.red;               // #D91438
+export const BLUE = COLORS.blue;             // #006ECF
+export const ORANGE = COLORS.orange;         // #FFA41F
 export const GREEN = COLORS.success;         // #59CD90
 
 export const SEAT_COLORS = [RED, BLUE, ORANGE, RAW.seat4, RAW.seat5, RAW.seat6];

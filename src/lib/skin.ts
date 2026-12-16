@@ -22,7 +22,6 @@ import snowCap4 from "../assets/snow/card-back-cap-4.svg?raw";
 import snowCap5 from "../assets/snow/card-back-cap-5.svg?raw";
 import snowCap6 from "../assets/snow/card-back-cap-6.svg?raw";
 import { SNOW_AT_LOAD, snowDay } from "@/lib/snowSkin";
-import { PUNCH_AT_LOAD, punchSvg } from "@/lib/palette";
 
 const STORAGE_KEY = "ww-skin";
 
@@ -111,10 +110,10 @@ export function useSkin(): boolean {
 // Each classic face carries exactly one card colour; the skin swaps it for
 // the Spook palette (case-insensitive).
 const RECOLOR: [RegExp, string][] = [
-  [/#e79024/i, "#F05123"],
+  [/#ffa41f/i, "#F05123"],
   // Keep card faces light green so colour-blind players can distinguish green from pumpkin.
-  [/#0072b2/i, "#A7CF38"],
-  [/#d72229/i, "#C900FF"],
+  [/#006ecf/i, "#A7CF38"],
+  [/#d91438/i, "#C900FF"],
 ];
 
 const RAW_FACES = import.meta.glob<string>("../assets/cards/[1-4]-*.svg", {
@@ -160,10 +159,10 @@ export function skinArt(url: string, slot?: number, noSnow = false): string {
   try {
     if (getSkin()) return SPOOK_BY_CLASSIC_URL.get(url) ?? url;
     // New Year's Day is confetti only, so the back loses its snow cap.
-    if (SNOW_AT_LOAD && !noSnow && snowDay() !== "newyear" && url === CARD_BACK_URL) {
-      return snowCardBackUrl(slot);
+    if (SNOW_AT_LOAD && !noSnow && snowDay() !== "newyear") {
+      return url === CARD_BACK_URL ? snowCardBackUrl(slot) : url;
     }
-    return punchArt(url);
+    return url;
   } catch {
     return url;
   }
@@ -200,7 +199,7 @@ export function snowCapIndex(slot?: number): number {
 export function snowCardBackSvg(variant = 0): string {
   const raw = SNOW_CAPS[variant] ?? SNOW_CAPS[0];
   const cap = raw.replace(/^[\s\S]*?<svg[^>]*>/, "").replace(/<\/svg>\s*$/, "");
-  return punchSvg(classicCardBackRaw).replace(/<\/svg>\s*$/, `${cap}</svg>`);
+  return classicCardBackRaw.replace(/<\/svg>\s*$/, `${cap}</svg>`);
 }
 
 /** Built once per shape and reused, so a re-render never swaps the image. */
@@ -213,23 +212,4 @@ function snowCardBackUrl(slot?: number): string {
   } catch {
     return CARD_BACK_URL; /* the back keeps its classic art */
   }
-}
-
-// --- Punch palette art ---------------------------------------------------------
-// Faces and the back recoloured in memory to the Punch palette (src/lib/palette.ts),
-// only when it was on at page load (Spook wins above). Card data and payloads
-// keep the classic art, like the skins.
-
-const PUNCH_BY_CLASSIC_URL = new Map<string, string>();
-
-if (PUNCH_AT_LOAD) {
-  for (const [path, raw] of Object.entries(RAW_FACES)) {
-    const classicUrl = FACE_URLS[path];
-    if (classicUrl) PUNCH_BY_CLASSIC_URL.set(classicUrl, svgDataUrl(punchSvg(raw)));
-  }
-  PUNCH_BY_CLASSIC_URL.set(CARD_BACK_URL, svgDataUrl(punchSvg(classicCardBackRaw)));
-}
-
-function punchArt(url: string): string {
-  return PUNCH_BY_CLASSIC_URL.get(url) ?? url;
 }

@@ -24,23 +24,23 @@ describe("Spook Spook palette", () => {
 
   it("leaves RAW and BUTTON exactly as classic when the skin is off", async () => {
     const { RAW, BUTTON_PALETTE, COLORS } = await loadTokens("off");
-    expect(RAW.red).toBe("#d72229");
-    expect(RAW.redHover).toBe("#b81b20");
-    expect(RAW.blue).toBe("#0072B2");
-    expect(RAW.blueHover).toBe("#005a8f");
-    expect(RAW.orange).toBe("#E79024");
-    expect(RAW.orangeHover).toBe("#c47618");
-    expect(RAW.orangeStat).toBe("#CC760C");
+    expect(RAW.red).toBe("#d91438");
+    expect(RAW.redHover).toBe("#b80f2f");
+    expect(RAW.blue).toBe("#006ECF");
+    expect(RAW.blueHover).toBe("#0058a6");
+    expect(RAW.orange).toBe("#FFA41F");
+    expect(RAW.orangeHover).toBe("#e68a00");
+    expect(RAW.orangeStat).toBe("#CC7600");
     expect(RAW.blue2).toBe("#97DAFF");
     expect(RAW.onBlue).toBe("#F8F2E9");
     expect(RAW.onRed).toBe("#F8F2E9");
     expect(COLORS.onRed).toBe("#F8F2E9");
     for (const variant of ["primary", "play", "dangerConfirm"] as const) {
-      expect(BUTTON_PALETTE[variant]).toMatchObject({ bg: "#d72229", bgHover: "#b81b20", fg: "#F8F2E9" });
+      expect(BUTTON_PALETTE[variant]).toMatchObject({ bg: "#d91438", bgHover: "#b80f2f", fg: "#F8F2E9" });
     }
     expect(BUTTON_PALETTE.secondary).toMatchObject({
-      bg: "#0072B2",
-      bgHover: "#005a8f",
+      bg: "#006ECF",
+      bgHover: "#0058a6",
       fg: "#F8F2E9",
     });
     expect(COLORS.onBlue).toBe("#F8F2E9");
