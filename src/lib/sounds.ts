@@ -68,7 +68,8 @@ export function setMusicEnabled(value: boolean): void {
   writeFlag(MUSIC_KEY, value);
   // Honour the flag live, with no remount: off stops and drops the element, on
   // starts again when the current screen still wants music.
-  if (!value) killTheme();
+  applyAudioSession();
+  if (!value) { killTheme(); stopKeepAlive(); }
   else if (themeDesired) startTheme(themeUrl);
 }
 
@@ -227,6 +228,96 @@ function logCue(name: ClipName, detail?: number[]): void {
   } catch { /* ignore */ }
 }
 
+// ---------------------------------------------------------------------------
+// iPhone silent switch
+//
+// iOS plays Web Audio in the "ambient" session by default, and the ring/silent
+// switch mutes that session completely. Every sound in the game (the music
+// too) runs through Web Audio, so a player with the switch on heard nothing at
+// all. iOS 17+ lets a page pick its session (navigator.audioSession): with
+// music on we ask for "playback", which the switch does not mute, like a video
+// or a music app. With music off we stay "ambient" so effects mix with the
+// player's own music instead of stopping it. Older iOS has no such switch; there
+// a silent looping <audio> element, started inside a tap, moves the page into
+// the playback session the same way (the trick used by unmute-ios-audio).
+// ---------------------------------------------------------------------------
+
+interface AudioSessionLike { type: string }
+function audioSession(): AudioSessionLike | null {
+  try {
+    const nav = navigator as unknown as { audioSession?: AudioSessionLike };
+    return nav.audioSession ?? null;
+  } catch { return null; }
+}
+
+/** The session type the current settings want. */
+export function wantedAudioSession(): "playback" | "ambient" {
+  return musicEnabled ? "playback" : "ambient";
+}
+
+/** Sets navigator.audioSession to match the settings (iOS 17+ Safari). */
+function applyAudioSession(): void {
+  try {
+    const session = audioSession();
+    const want = wantedAudioSession();
+    if (session && session.type !== want) session.type = want;
+  } catch { /* ignore */ }
+}
+
+/** iPhone / iPad (including iPadOS that reports itself as a Mac). */
+function isIOS(): boolean {
+  try {
+    if (typeof navigator === "undefined") return false;
+    const ua = navigator.userAgent || "";
+    if (/iPad|iPhone|iPod/.test(ua)) return true;
+    return /Macintosh/.test(ua) && (navigator.maxTouchPoints ?? 0) > 1;
+  } catch { return false; }
+}
+
+/** A short silent mono WAV, built once (no file to download). */
+let silentUrl: string | null = null;
+function silentWavUrl(): string | null {
+  if (silentUrl) return silentUrl;
+  try {
+    const rate = 8000, samples = 800; // 0.1 s
+    const buf = new ArrayBuffer(44 + samples * 2);
+    const v = new DataView(buf);
+    const str = (o: number, t: string) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
+    str(0, "RIFF"); v.setUint32(4, 36 + samples * 2, true); str(8, "WAVE");
+    str(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+    str(36, "data"); v.setUint32(40, samples * 2, true);
+    silentUrl = URL.createObjectURL(new Blob([buf], { type: "audio/wav" }));
+  } catch { silentUrl = null; }
+  return silentUrl;
+}
+
+let keepAliveEl: HTMLAudioElement | null = null;
+
+/** Older iOS only: keep a silent element playing so the switch cannot mute us. */
+function startKeepAlive(): void {
+  if (audioSession() || !isIOS() || !musicEnabled) return;
+  if (typeof Audio === "undefined") return;
+  try {
+    if (!keepAliveEl) {
+      const url = silentWavUrl();
+      if (!url) return;
+      const el = new Audio(url);
+      el.loop = true;
+      el.preload = "auto";
+      el.setAttribute("playsinline", "");
+      el.setAttribute("x-webkit-airplay", "deny");
+      (el as unknown as { disableRemotePlayback?: boolean }).disableRemotePlayback = true;
+      keepAliveEl = el;
+    }
+    if (keepAliveEl.paused) void Promise.resolve(keepAliveEl.play()).catch(() => { /* next tap retries */ });
+  } catch { /* never throw from audio */ }
+}
+
+function stopKeepAlive(): void {
+  try { keepAliveEl?.pause(); } catch { /* ignore */ }
+}
+
 /** True once a user gesture has run through unlockAudio(). */
 let audioUnlocked = false;
 export function hasAudioUnlocked(): boolean { return audioUnlocked; }
@@ -251,6 +342,9 @@ function primeGraph(ctx: AudioContext): void {
 // wanted. Only flags success once the context is actually running, so a blocked
 // attempt does not stop the next gesture from trying again.
 export function unlockAudio(): void {
+  // The session first, so the silent switch cannot mute what starts next.
+  applyAudioSession();
+  startKeepAlive();
   // Music first, and synchronously: a media element only starts if play() is
   // called inside the gesture itself, before any await.
   if (themeDesired) startTheme(themeUrl);
@@ -271,18 +365,31 @@ export function unlockAudio(): void {
 }
 
 /**
- * Site-wide safety net: whatever the user touches first unlocks audio, on every
+ * True when a tap should try to bring sound back: the context is missing or not
+ * running, the screen wants music that is not playing, or (older iOS) the
+ * silent keep-alive element has been paused.
+ */
+export function audioNeedsGesture(): boolean {
+  if (!audioCtx || audioCtx.state !== "running") return true;
+  if (themeDesired && musicEnabled && !themeSrc && !(themeEl && !themeEl.paused)) return true;
+  if (keepAliveEl && keepAliveEl.paused && musicEnabled) return true;
+  return false;
+}
+
+/**
+ * Site-wide safety net: whatever the user touches unlocks audio, on every
  * route, including screens that never call `unlockAudio()` themselves. The
- * listeners stay attached until the context is genuinely running, so a gesture
- * the browser refuses (e.g. a scroll on iOS) does not burn the one chance.
+ * listeners stay attached for the life of the page. Browsers (iOS above all)
+ * only let a tap resume audio, and the context is suspended every time the app
+ * goes to the background, so the resume on return can be refused. Earlier the
+ * listeners were removed after the first success, and a player who left and
+ * came back stayed silent until a reload. When nothing needs waking a tap
+ * costs one state check.
  */
 if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
   const kinds = ["pointerdown", "touchend", "mousedown", "keydown"] as const;
   const onGesture = () => {
-    unlockAudio();
-    if (audioCtx && audioCtx.state === "running") {
-      kinds.forEach((k) => window.removeEventListener(k, onGesture, true));
-    }
+    try { if (audioNeedsGesture()) unlockAudio(); } catch { /* never throw from audio */ }
   };
   kinds.forEach((k) => window.addEventListener(k, onGesture, true));
 }
@@ -364,14 +471,6 @@ let themeUrl = DEFAULT_THEME_FILE;
 let themeDesired = false;
 let themeZoneRelease: number | null = null;
 
-// iOS: Web Audio defaults to the "ambient" session, which the ring/silent
-// switch mutes. Declaring a playback session keeps the theme audible.
-function preferPlaybackSession(): void {
-  try {
-    const nav = navigator as unknown as { audioSession?: { type: string } };
-    if (nav.audioSession && nav.audioSession.type !== "playback") nav.audioSession.type = "playback";
-  } catch { /* ignore */ }
-}
 
 // ---- Web Audio path (seamless) ----
 interface LoopBuffer { buffer: AudioBuffer; loopStart: number; loopEnd: number }
@@ -571,7 +670,7 @@ export function startTheme(trackUrl?: string, fade: ThemeFade = {}): void {
   try { ctx = ctxCtor() && !elementFallback.has(themeUrl) ? getCtx() : null; } catch { ctx = null; }
   if (!ctx) { playElement(); return; }
 
-  preferPlaybackSession();
+  applyAudioSession();
   const wanted = themeUrl;
   const c = ctx;
   // The track is a few hundred KB. Fetch it once the page has painted (or on
@@ -658,6 +757,7 @@ if (typeof document !== "undefined" && typeof document.addEventListener === "fun
   const sleep = () => {
     try {
       if (themeEl && !themeEl.paused) themeEl.pause();
+      stopKeepAlive();
       const ctx = audioCtx;
       if (ctx && ctx.state === "running") void Promise.resolve(ctx.suspend()).catch(() => {});
     } catch { /* never throw from audio */ }

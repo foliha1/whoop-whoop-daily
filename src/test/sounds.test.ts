@@ -174,4 +174,43 @@ describe("audio cues", () => {
     setHidden(true);
     expect(ctx.suspendedCount).toBe(2);
   });
+
+  it("a tap after coming back still wakes audio (listeners never retire)", async () => {
+    const s = await loadSounds();
+    s.setSfxEnabled(true);
+    // First tap: unlocks and runs.
+    window.dispatchEvent(new Event("pointerdown"));
+    expect(ctxs.length).toBe(1);
+    const ctx = ctxs[0];
+    await Promise.resolve();
+    expect(ctx.state).toBe("running");
+
+    // The app goes to the background and the browser refuses the resume on return.
+    ctx.suspend();
+    const before = ctx.resumedCount;
+    expect(s.audioNeedsGesture()).toBe(true);
+
+    // The next tap resumes it.
+    window.dispatchEvent(new Event("pointerdown"));
+    expect(ctx.resumedCount).toBeGreaterThan(before);
+    await Promise.resolve();
+    expect(ctx.state).toBe("running");
+  });
+
+  it("asks iOS for the playback session (silent switch) only while music is on", async () => {
+    const session = { type: "auto" };
+    (navigator as unknown as { audioSession?: unknown }).audioSession = session;
+    try {
+      const s = await loadSounds();
+      s.setMusicEnabled(true);
+      s.unlockAudio();
+      expect(session.type).toBe("playback");
+      s.setMusicEnabled(false);
+      expect(session.type).toBe("ambient");
+      s.setMusicEnabled(true);
+      expect(session.type).toBe("playback");
+    } finally {
+      delete (navigator as unknown as { audioSession?: unknown }).audioSession;
+    }
+  });
 });
