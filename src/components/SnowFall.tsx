@@ -24,14 +24,15 @@ import React, { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { SNOW_AT_LOAD, snowDay } from "@/lib/snowSkin";
 import { isSpookGhostPaused, subscribeSpookGhostPaused } from "@/components/SpookGhost";
+import { RAW } from "@/lib/tokens";
 import sleighSvg from "../assets/snow/sleigh.svg?raw";
 
 /** Keep in step with the opacity transitions below. */
 const FADE_MS = 450;
 
 /** Brand confetti for New Year's Day: red, blue, orange (literal RAW hexes). */
-const CONFETTI = ["#d72229", "#0072B2", "#E79024"];
-const STAR = "#E79024";
+const CONFETTI = [RAW.red, RAW.blue, RAW.orange];
+const STAR = RAW.orange;
 
 type Flake = {
   x: number;

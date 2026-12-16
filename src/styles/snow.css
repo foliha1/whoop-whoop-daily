@@ -38,7 +38,13 @@ html[data-skin="snow"] {
   button[style*="background: rgb(0, 114, 178)"]:not([style*="overflow: hidden"]),
   button[style*="background: rgb(0, 90, 143)"]:not([style*="overflow: hidden"]),
   button[style*="background: rgb(231, 144, 36)"]:not([style*="overflow: hidden"]),
-  button[style*="background: rgb(196, 118, 24)"]:not([style*="overflow: hidden"])
+  button[style*="background: rgb(196, 118, 24)"]:not([style*="overflow: hidden"]),
+  button[style*="background: rgb(217, 20, 56)"]:not([style*="overflow: hidden"]),
+  button[style*="background: rgb(184, 15, 47)"]:not([style*="overflow: hidden"]),
+  button[style*="background: rgb(0, 110, 207)"]:not([style*="overflow: hidden"]),
+  button[style*="background: rgb(0, 88, 166)"]:not([style*="overflow: hidden"]),
+  button[style*="background: rgb(255, 164, 31)"]:not([style*="overflow: hidden"]),
+  button[style*="background: rgb(230, 138, 0)"]:not([style*="overflow: hidden"])
 ) {
   position: relative;
 }
@@ -86,6 +92,12 @@ html[data-skin="snow"] :is(
   button[style*="background: rgb(0, 90, 143)"]:not([style*="overflow: hidden"]),
   button[style*="background: rgb(231, 144, 36)"]:not([style*="overflow: hidden"]),
   button[style*="background: rgb(196, 118, 24)"]:not([style*="overflow: hidden"]),
+  button[style*="background: rgb(217, 20, 56)"]:not([style*="overflow: hidden"]),
+  button[style*="background: rgb(184, 15, 47)"]:not([style*="overflow: hidden"]),
+  button[style*="background: rgb(0, 110, 207)"]:not([style*="overflow: hidden"]),
+  button[style*="background: rgb(0, 88, 166)"]:not([style*="overflow: hidden"]),
+  button[style*="background: rgb(255, 164, 31)"]:not([style*="overflow: hidden"]),
+  button[style*="background: rgb(230, 138, 0)"]:not([style*="overflow: hidden"]),
   button[data-testid="lobby-subscribe"]
 )::after {
   content: "";

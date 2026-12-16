@@ -5,6 +5,7 @@ import "./styles/holo.css";
 import "./styles/snow.css";
 import { initTheme } from "./lib/nightMode";
 import { initSkin } from "./lib/skin";
+import { initPalette } from "./lib/palette";
 import { initHoloSkin } from "./lib/holoSkin";
 import { initSnowSkin } from "./lib/snowSkin";
 import { initLang } from "./lib/i18n";
@@ -19,6 +20,8 @@ import { installNightDither } from "./lib/nightDither";
 initTheme();
 // Stamp the Spook Spook palette flag before first paint for the same reason.
 initSkin();
+// Punch palette preview (?palette=punch), also frozen before first paint.
+initPalette();
 initHoloSkin();
 initSnowSkin();
 initLang();

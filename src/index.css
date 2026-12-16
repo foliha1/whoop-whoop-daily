@@ -228,6 +228,20 @@ All colors MUST be HSL.
     --ww-red-text: #DB66FF;
   }
 
+  /* ── Punch palette (src/lib/palette.ts, ?palette=punch) ──
+     Brighter red/blue/orange, stamped once at load like the skins. These
+     cover what CSS owns; RAW in tokens.ts covers inline styles. */
+  html[data-palette="punch"] {
+    --ww-blue-text: #006ECF;
+    --ww-red-text: #D91438;
+    --ww-anim-red: #D91438;
+    --ww-anim-red-hover: #B80F2F;
+    --ww-anim-blue: #006ECF;
+    --ww-anim-orange: #FFA41F;
+    --ww-anim-orange-glow-30: rgba(255, 164, 31, 0.3);
+    --ww-anim-orange-glow-60: rgba(255, 164, 31, 0.6);
+  }
+
   body.ww-locked,
   html:has(body.ww-locked) {
     overflow: hidden;
@@ -1771,4 +1785,19 @@ button:not(.ww-no-press):not(:disabled):not([aria-disabled="true"]):active,
   .ww-tabbar-in { animation: ww-ui-revisit 200ms ease-out both; }
   .ww-tab-pill { transition: none; }
   .ww-tabbar-back { animation-duration: 200ms; }
+}
+
+/* Punch palette: the few classic literals CSS still owns. */
+html[data-palette="punch"] .ww-wrong-wash { background: rgba(217, 20, 56, 0.6); }
+html[data-palette="punch"] .ww-select-wash { background: rgba(0, 110, 207, 0.4); }
+html[data-palette="punch"] .ww-unlock-rays {
+  background: repeating-conic-gradient(from 0deg, rgba(255, 164, 31, 0.2) 0deg 9deg, transparent 9deg 22.5deg);
+}
+html[data-palette="punch"] .ww-unlock-major .ww-unlock-rays {
+  background: repeating-conic-gradient(from 0deg, rgba(255, 164, 31, 0.34) 0deg 10deg, transparent 10deg 22.5deg);
+}
+@media (hover: hover) and (pointer: fine) {
+  html[data-palette="punch"] .ww-landing-play:hover { background-color: #B80F2F; }
+  html[data-palette="punch"] .ww-landing-way-solo:hover { background-color: #0058A6; }
+  html[data-palette="punch"] .ww-landing-way-multi:hover { background-color: #E68A00; }
 }
