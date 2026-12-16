@@ -7,10 +7,13 @@
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { DailyResult } from "@/lib/daily";
-import lockupAsset from "@/assets/WhoopWhoop_Daily_Lockup.svg.asset.json";
-import lockupCreamAsset from "@/assets/WhoopWhoop_Daily_Lockup_Cream.svg.asset.json";
+import lockupUrl from "@/assets/lovable-hosted-backup/WhoopWhoop_Daily_Lockup.svg?url";
+import lockupCreamUrl from "@/assets/lovable-hosted-backup/WhoopWhoop_Daily_Lockup_Cream.svg?url";
 import spookLogoLight from "@/assets/spook/spook-logo-light.svg?url";
 import spookLogoNight from "@/assets/spook/spook-logo-night.svg?url";
+
+const lockupAsset = { url: lockupUrl };
+const lockupCreamAsset = { url: lockupCreamUrl };
 
 const RESULT: DailyResult = {
   seed: "2026-10-31",

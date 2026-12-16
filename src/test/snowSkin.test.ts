@@ -83,9 +83,9 @@ describe("with the skin on at load", () => {
 
   it("keeps the brand palette exactly as it is", async () => {
     const { RAW } = await import("@/lib/tokens");
-    expect(RAW.red).toBe("#d72229");
-    expect(RAW.blue).toBe("#0072B2");
-    expect(RAW.orange).toBe("#E79024");
+    expect(RAW.red).toBe("#d91438");
+    expect(RAW.blue).toBe("#006ECF");
+    expect(RAW.orange).toBe("#FFA41F");
   });
 
   it("leaves card faces alone and gives the back a snow cap", async () => {
@@ -94,7 +94,7 @@ describe("with the skin on at load", () => {
     const face = cardArt("2-circle-blue");
     expect(skinArt(face)).toBe(face);
     const back = decodeURIComponent(skinArt(CARD_BACK_URL).split(",").slice(1).join(","));
-    expect(back.toLowerCase()).toContain("#0072b2");
+    expect(back.toLowerCase()).toContain("#006ecf");
     expect(back).toContain('fill="#ffffff"');
     expect(back.trim().endsWith("</svg>")).toBe(true);
     expect(colorWord("yellow")).toBe("orange");

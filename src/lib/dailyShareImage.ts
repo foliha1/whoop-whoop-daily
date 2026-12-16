@@ -12,15 +12,19 @@ import type { DailyResult } from "@/lib/daily";
 import { RAW, FONT_FAMILY } from "@/lib/tokens";
 import { DAILY_100_NUMBER } from "@/lib/daily100";
 import { SPOOK_AT_LOAD } from "@/lib/skin";
-import patternAsset from "@/assets/WhoopWhoop_Daily_Pattern_Seamless.svg.asset.json";
-import lockupAsset from "@/assets/WhoopWhoop_Daily_Lockup.svg.asset.json";
-import lockupCreamAsset from "@/assets/WhoopWhoop_Daily_Lockup_Cream.svg.asset.json";
+import patternUrl from "@/assets/lovable-hosted-backup/WhoopWhoop_Daily_Pattern_Seamless.svg?url";
+import lockupUrl from "@/assets/lovable-hosted-backup/WhoopWhoop_Daily_Lockup.svg?url";
+import lockupCreamUrl from "@/assets/lovable-hosted-backup/WhoopWhoop_Daily_Lockup_Cream.svg?url";
 import spookLogoLight from "@/assets/spook/spook-logo-light.svg?url";
 import spookLogoNight from "@/assets/spook/spook-logo-night.svg?url";
 import { tr, trn } from "@/lib/i18n";
 import { loadBadgeImage } from "@/lib/badgeImages";
 import { badgeName } from "@/lib/badgeCatalog";
 import { isStreakBadge } from "@/lib/streakBadges";
+// Brand art served from the repo (Punch palette, 17 Dec 2026), not Lovable storage.
+const lockupAsset = { url: lockupUrl };
+const lockupCreamAsset = { url: lockupCreamUrl };
+const patternAsset = { url: patternUrl };
 
 /**
  * Blue/red as TEXT on the cream card. Under Spook the brand fills shift with

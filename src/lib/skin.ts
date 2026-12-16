@@ -110,10 +110,10 @@ export function useSkin(): boolean {
 // Each classic face carries exactly one card colour; the skin swaps it for
 // the Spook palette (case-insensitive).
 const RECOLOR: [RegExp, string][] = [
-  [/#e79024/i, "#F05123"],
+  [/#ffa41f/i, "#F05123"],
   // Keep card faces light green so colour-blind players can distinguish green from pumpkin.
-  [/#0072b2/i, "#A7CF38"],
-  [/#d72229/i, "#C900FF"],
+  [/#006ecf/i, "#A7CF38"],
+  [/#d91438/i, "#C900FF"],
 ];
 
 const RAW_FACES = import.meta.glob<string>("../assets/cards/[1-4]-*.svg", {

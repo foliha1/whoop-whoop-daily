@@ -1,12 +1,16 @@
 import React, { useEffect, useRef, useState } from "react";
 import type { LottieRefCurrentProps } from "lottie-react";
-import lockupAsset from "@/assets/WhoopWhoop_Daily_Lockup.svg.asset.json";
-import lockupCreamAsset from "@/assets/WhoopWhoop_Daily_Lockup_Cream.svg.asset.json";
-import animationAsset from "@/assets/whoop-daily-logo.json.asset.json";
+import lockupUrl from "@/assets/lovable-hosted-backup/WhoopWhoop_Daily_Lockup.svg?url";
+import lockupCreamUrl from "@/assets/lovable-hosted-backup/WhoopWhoop_Daily_Lockup_Cream.svg?url";
+import animationUrl from "@/assets/lovable-hosted-backup/whoop-daily-logo.json?url";
 import { useThemeMode } from "@/lib/nightMode";
 import { afterPaintIdleOrInteraction } from "@/lib/deferredWork";
 import { HOLO_AT_LOAD } from "@/lib/holoSkin";
 import { loadLottieComponent, needsFullLottie } from "@/lib/lottieLoader";
+// Brand art served from the repo (Punch palette, 17 Dec 2026), not Lovable storage.
+const lockupAsset = { url: lockupUrl };
+const lockupCreamAsset = { url: lockupCreamUrl };
+const animationAsset = { url: animationUrl };
 
 // A failed chunk fetch (stale build, flaky network) must never blank the page:
 // resolve to a no-op so the static lockup stays on screen.

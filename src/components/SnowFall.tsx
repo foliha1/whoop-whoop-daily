@@ -30,8 +30,8 @@ import sleighSvg from "../assets/snow/sleigh.svg?raw";
 const FADE_MS = 450;
 
 /** Brand confetti for New Year's Day: red, blue, orange (literal RAW hexes). */
-const CONFETTI = ["#d72229", "#0072B2", "#E79024"];
-const STAR = "#E79024";
+const CONFETTI = ["#d91438", "#006ECF", "#FFA41F"];
+const STAR = "#FFA41F";
 
 type Flake = {
   x: number;

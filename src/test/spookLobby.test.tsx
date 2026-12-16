@@ -41,7 +41,7 @@ describe("Spook lobby isolation", () => {
   it("preserves every classic seat colour when off", async () => {
     await loadSkin("off");
     const { SEAT_COLORS } = await import("@/components/MultiplayerGameView");
-    expect(SEAT_COLORS).toEqual(["#d72229", "#0072B2", "#E79024", "#59cd90", "#97DAFF", "#FFC1C3"]);
+    expect(SEAT_COLORS).toEqual(["#d91438", "#006ECF", "#FFA41F", "#59cd90", "#97DAFF", "#FFC1C3"]);
   });
 
   it("uses distinct seasonal accents for seats four through six", async () => {

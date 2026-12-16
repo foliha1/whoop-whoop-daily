@@ -178,8 +178,8 @@ All colors MUST be HSL.
     /* Meets WCAG AA (4.5:1) on every light surface — including panel. */
     --ww-ink-muted: #544c4a;
     /* Brand blue/red as TEXT on the page background (COLORS.blueText/redText). */
-    --ww-blue-text: #0072B2;
-    --ww-red-text: #D72229;
+    --ww-blue-text: #006ECF;
+    --ww-red-text: #D91438;
   }
 
   html[data-theme="night"] {
@@ -194,8 +194,8 @@ All colors MUST be HSL.
     --ww-ink: #F8F2E9;
     /* Warm grey: 7.66:1 on surface, 5.79:1 on panel. */
     --ww-ink-muted: #BAB0A9;
-    --ww-blue-text: #0072B2;
-    --ww-red-text: #D72229;
+    --ww-blue-text: #006ECF;
+    --ww-red-text: #D91438;
   }
 
   /* ── Daily Archive calendar (13 Dec 2026, Felix's mock) ──
@@ -273,7 +273,7 @@ All colors MUST be HSL.
 }
 .ww-wrong-wash {
   position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-  background: rgba(215,34,41,0.6); opacity: 0;
+  background: rgba(217,20,56,0.6); opacity: 0;
   animation: ww-wrong-wash 1000ms linear 1 both;
 }
 .ww-wrong-ring {
@@ -304,11 +304,11 @@ All colors MUST be HSL.
 }
 
 @keyframes ww-wrong-ring {
-  0%     { box-shadow: inset 0 0 0 0 var(--ww-anim-red, #D72229); }
-  15.2%  { box-shadow: inset 0 0 0 calc(2px * var(--ww-k)) var(--ww-anim-red, #D72229); }
-  60%    { box-shadow: inset 0 0 0 calc(2px * var(--ww-k)) var(--ww-anim-red, #D72229); }
-  75%    { box-shadow: inset 0 0 0 0 var(--ww-anim-red, #D72229); }
-  100%   { box-shadow: inset 0 0 0 0 var(--ww-anim-red, #D72229); }
+  0%     { box-shadow: inset 0 0 0 0 var(--ww-anim-red, #D91438); }
+  15.2%  { box-shadow: inset 0 0 0 calc(2px * var(--ww-k)) var(--ww-anim-red, #D91438); }
+  60%    { box-shadow: inset 0 0 0 calc(2px * var(--ww-k)) var(--ww-anim-red, #D91438); }
+  75%    { box-shadow: inset 0 0 0 0 var(--ww-anim-red, #D91438); }
+  100%   { box-shadow: inset 0 0 0 0 var(--ww-anim-red, #D91438); }
 }
 
 /* Reduced motion keeps the red wash fade and drops all movement. */
@@ -585,17 +585,17 @@ html[data-theme="night"] body::before {
 }
 
 .daily-btn-play {
-  background: var(--ww-anim-red, #D72229); /* COLORS.red */
+  background: var(--ww-anim-red, #D91438); /* COLORS.red */
   color: #F8F2E9;      /* COLORS.surface */
 }
 .daily-btn-play:hover:not(:disabled),
 .daily-btn-play:focus-visible {
-  background: var(--ww-anim-red-hover, #B81B20); /* COLORS.redHover */
+  background: var(--ww-anim-red-hover, #B80F2F); /* COLORS.redHover */
 }
 
 .daily-btn-howto:focus-visible,
 .daily-btn-play:focus-visible {
-  outline: 2px solid var(--ww-anim-blue, #0072B2); /* COLORS.blue */
+  outline: 2px solid var(--ww-anim-blue, #006ECF); /* COLORS.blue */
   outline-offset: 2px;
 }
 
@@ -630,7 +630,7 @@ html[data-theme="night"] body::before {
   color: var(--ww-surface);
 }
 .daily-share-pill:focus-visible {
-  outline: 2px solid var(--ww-anim-blue, #0072B2);
+  outline: 2px solid var(--ww-anim-blue, #006ECF);
   outline-offset: 2px;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -642,7 +642,7 @@ html[data-theme="night"] body::before {
 /* Reduced motion is authored per effect below. A universal duration override
    used to erase intentional fades while gameplay timers kept running. */
 
-/* DieDisplay animations — uses COLORS.orange (#E79024) and COLORS.surface (#F8F2E9) */
+/* DieDisplay animations — uses COLORS.orange (#FFA41F) and COLORS.surface (#F8F2E9) */
 @keyframes die-roll {
   0% { transform: rotate(-8deg) scale(0.95); }
   50% { transform: rotate(8deg) scale(1.05); }
@@ -650,8 +650,8 @@ html[data-theme="night"] body::before {
 }
 
 @keyframes die-land {
-  0% { transform: scale(1.15); background-color: var(--ww-anim-orange, #E79024); }
-  60% { background-color: var(--ww-anim-orange, #E79024); }
+  0% { transform: scale(1.15); background-color: var(--ww-anim-orange, #FFA41F); }
+  60% { background-color: var(--ww-anim-orange, #FFA41F); }
   100% { transform: scale(1); background-color: #F8F2E9; }
 }
 
@@ -747,7 +747,7 @@ html[data-theme="night"] body::before {
 .ww-select-wash {
   position: absolute; inset: calc(-1px * var(--ww-k)); border-radius: inherit;
   pointer-events: none;
-  background: rgba(0,114,178,0.4); opacity: 0;
+  background: rgba(0,110,207,0.4); opacity: 0;
   animation: ww-select-wash 120ms cubic-bezier(0, 0, 0.2, 1) 1 both;
 }
 .ww-select-ring {
@@ -761,8 +761,8 @@ html[data-theme="night"] body::before {
 }
 
 @keyframes ww-select-ring {
-  from { box-shadow: inset 0 0 0 0 var(--ww-anim-blue, #0072B2); }
-  to   { box-shadow: inset 0 0 0 calc(2px * var(--ww-k)) var(--ww-anim-blue, #0072B2); }
+  from { box-shadow: inset 0 0 0 0 var(--ww-anim-blue, #006ECF); }
+  to   { box-shadow: inset 0 0 0 calc(2px * var(--ww-k)) var(--ww-anim-blue, #006ECF); }
 }
 
 /* ── Joiner tap acknowledgment ──
@@ -772,7 +772,7 @@ html[data-theme="night"] body::before {
 .ww-tap-target { transition: transform 150ms ease-out; }
 .ww-card-opening {
   position: absolute; inset: 0; pointer-events: none;
-  box-shadow: inset 0 0 0 calc(2px * var(--ww-k, 1)) var(--ww-anim-blue, #0072B2);
+  box-shadow: inset 0 0 0 calc(2px * var(--ww-k, 1)) var(--ww-anim-blue, #006ECF);
   opacity: 0; transition: opacity 150ms ease-out;
 }
 .ww-card-opening.is-on { opacity: 1; }
@@ -817,8 +817,8 @@ html[data-theme="night"] body::before {
   /* GPU-friendly: fixed stroke + box-shadow glow; only opacity animates, so
      no reflow or CPU blur per frame (Safari). Rides inside the scaled
      element, so the bloom stays locked to the card. */
-  border: calc(2px * var(--ww-pk, 1)) solid var(--ww-sel-blue, #0072B2);
-  box-shadow: 0 0 calc(5px * var(--ww-pk, 1)) var(--ww-sel-blue, #0072B2);
+  border: calc(2px * var(--ww-pk, 1)) solid var(--ww-sel-blue, #006ECF);
+  box-shadow: 0 0 calc(5px * var(--ww-pk, 1)) var(--ww-sel-blue, #006ECF);
   opacity: 0;
   pointer-events: none;
   will-change: opacity;
@@ -1034,7 +1034,7 @@ html[data-theme="night"] body::before {
 }
 .ww-grid-option[data-selected="true"] {
   transform: scale(.90);
-  background-color: var(--ww-anim-blue, #0072B2);
+  background-color: var(--ww-anim-blue, #006ECF);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1369,21 +1369,21 @@ button:not(.ww-no-press):not(:disabled):not([aria-disabled="true"]):active,
     transition: background-color 150ms ease, transform 120ms ease;
   }
   .ww-landing-play:hover {
-    background-color: #b81b20;
+    background-color: #b80f2f;
   }
 
   .ww-landing-way-solo {
     transition: background-color 150ms ease, transform 120ms ease;
   }
   .ww-landing-way-solo:hover {
-    background-color: #005a8f;
+    background-color: #0058a6;
   }
 
   .ww-landing-way-multi {
     transition: background-color 150ms ease, transform 120ms ease;
   }
   .ww-landing-way-multi:hover {
-    background-color: #c47618;
+    background-color: #e68a00;
   }
 
   .ww-landing-dice-tile {
@@ -1401,7 +1401,7 @@ button:not(.ww-no-press):not(:disabled):not([aria-disabled="true"]):active,
 .ww-landing-way-multi:focus-visible,
 .ww-landing-shell input:focus-visible,
 .ww-landing-shell button:focus-visible {
-  outline: 2px solid var(--ww-anim-blue, #0072B2);
+  outline: 2px solid var(--ww-anim-blue, #006ECF);
   outline-offset: 2px;
 }
 
@@ -1472,7 +1472,7 @@ button:not(.ww-no-press):not(:disabled):not([aria-disabled="true"]):active,
 }
 .ww-daily-link:hover,
 .ww-daily-link:focus-visible {
-  color: var(--ww-daily-link-hover, var(--ww-anim-blue, #0072B2));
+  color: var(--ww-daily-link-hover, var(--ww-anim-blue, #006ECF));
 }
 .ww-daily-link:hover::after,
 .ww-daily-link:focus-visible::after {
@@ -1672,7 +1672,7 @@ button:not(.ww-no-press):not(:disabled):not([aria-disabled="true"]):active,
 .ww-unlock-rays {
   position: absolute; left: 50%; top: 42%;
   width: 170vmax; height: 170vmax; margin: -85vmax 0 0 -85vmax;
-  background: repeating-conic-gradient(from 0deg, rgba(231, 144, 36, 0.2) 0deg 9deg, transparent 9deg 22.5deg);
+  background: repeating-conic-gradient(from 0deg, rgba(255, 164, 31, 0.2) 0deg 9deg, transparent 9deg 22.5deg);
   -webkit-mask-image: radial-gradient(circle, #000 0, #000 10%, transparent 42%);
   mask-image: radial-gradient(circle, #000 0, #000 10%, transparent 42%);
   pointer-events: none;
@@ -1688,7 +1688,7 @@ button:not(.ww-no-press):not(:disabled):not([aria-disabled="true"]):active,
 
 /* Major milestones: brighter, wider rays, a thicker ring and a cream flash. */
 .ww-unlock-major .ww-unlock-rays {
-  background: repeating-conic-gradient(from 0deg, rgba(231, 144, 36, 0.34) 0deg 10deg, transparent 10deg 22.5deg);
+  background: repeating-conic-gradient(from 0deg, rgba(255, 164, 31, 0.34) 0deg 10deg, transparent 10deg 22.5deg);
   -webkit-mask-image: radial-gradient(circle, #000 0, #000 16%, transparent 52%);
   mask-image: radial-gradient(circle, #000 0, #000 16%, transparent 52%);
 }
