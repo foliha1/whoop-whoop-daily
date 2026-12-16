@@ -79,7 +79,12 @@ const DailySharePreview: React.FC<{
     const slot = slotRef.current;
     if (!slot) return;
     const measure = () => {
-      const { width, height } = slot.getBoundingClientRect();
+      // Layout size, not getBoundingClientRect: the panel opens with a grow
+      // animation (scale 0.35 -> 1, src/lib/growFromPress.ts), and a box
+      // measured mid-grow came out about a third of its real size. A scale
+      // never fires the ResizeObserver, so the card stayed tiny.
+      const width = slot.clientWidth;
+      const height = slot.clientHeight;
       // 4:5, fits both axes, and never grows past the composition itself.
       const w = Math.max(0, Math.min(width, height * (4 / 5), CARD_MAX_W));
       setBox({ w: Math.floor(w), h: Math.floor(w * (5 / 4)) });
