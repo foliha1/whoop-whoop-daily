@@ -8,7 +8,7 @@ const NUMBERS = [1, 2, 3, 4] as const;
 const SHAPES = ["circle", "square", "star", "tri"] as const;
 const COLORS = ["blue", "red", "yellow"] as const;
 
-const OLD_COLORS = ["#ffa41f", "#006ecf", "#d91438"];
+const OLD_COLORS = ["#e79024", "#006ecf", "#d91438"];
 const NEW_COLOR: Record<(typeof COLORS)[number], string> = {
   yellow: "#f05123",
   blue: "#a7cf38",

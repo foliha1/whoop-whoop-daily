@@ -19,7 +19,7 @@ export const ATTRIBUTES = ["SHAPE", "NUMBER", "COLOR"] as const;
 export const COLORS: Record<ColorName, string> = {
   red: "#d91438",
   blue: "#006ecf",
-  yellow: "#ffa41f",
+  yellow: "#e79024",
 };
 
 export const CARD_BACK_PATH = CARD_BACK_URL;

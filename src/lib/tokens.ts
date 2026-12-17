@@ -31,10 +31,10 @@ export const RAW = {
   redHover: SPOOK_AT_LOAD ? "#DB66FF" : "#b80f2f",
   blue: SPOOK_AT_LOAD ? "#719803" : "#006ECF",
   blueHover: SPOOK_AT_LOAD ? "#7FA70A" : "#0058a6",
-  orange: SPOOK_AT_LOAD ? "#F05123" : "#FFA41F",
-  orangeHover: SPOOK_AT_LOAD ? "#F4724B" : "#e68a00",
+  orange: SPOOK_AT_LOAD ? "#F05123" : "#E79024",
+  orangeHover: SPOOK_AT_LOAD ? "#F4724B" : "#c47618",
   /** Accessible large-stat companion to brand orange on cream (3.06:1). */
-  orangeStat: SPOOK_AT_LOAD ? "#F05123" : "#CC7600",
+  orangeStat: SPOOK_AT_LOAD ? "#F05123" : "#CC760C",
   success: "#59cd90",
   successHover: "#4ab87d",
   offWhite: "#fef9f0",

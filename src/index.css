@@ -642,7 +642,7 @@ html[data-theme="night"] body::before {
 /* Reduced motion is authored per effect below. A universal duration override
    used to erase intentional fades while gameplay timers kept running. */
 
-/* DieDisplay animations — uses COLORS.orange (#FFA41F) and COLORS.surface (#F8F2E9) */
+/* DieDisplay animations — uses COLORS.orange (#E79024) and COLORS.surface (#F8F2E9) */
 @keyframes die-roll {
   0% { transform: rotate(-8deg) scale(0.95); }
   50% { transform: rotate(8deg) scale(1.05); }
@@ -650,8 +650,8 @@ html[data-theme="night"] body::before {
 }
 
 @keyframes die-land {
-  0% { transform: scale(1.15); background-color: var(--ww-anim-orange, #FFA41F); }
-  60% { background-color: var(--ww-anim-orange, #FFA41F); }
+  0% { transform: scale(1.15); background-color: var(--ww-anim-orange, #E79024); }
+  60% { background-color: var(--ww-anim-orange, #E79024); }
   100% { transform: scale(1); background-color: #F8F2E9; }
 }
 
@@ -1383,7 +1383,7 @@ button:not(.ww-no-press):not(:disabled):not([aria-disabled="true"]):active,
     transition: background-color 150ms ease, transform 120ms ease;
   }
   .ww-landing-way-multi:hover {
-    background-color: #e68a00;
+    background-color: #c47618;
   }
 
   .ww-landing-dice-tile {
@@ -1672,7 +1672,7 @@ button:not(.ww-no-press):not(:disabled):not([aria-disabled="true"]):active,
 .ww-unlock-rays {
   position: absolute; left: 50%; top: 42%;
   width: 170vmax; height: 170vmax; margin: -85vmax 0 0 -85vmax;
-  background: repeating-conic-gradient(from 0deg, rgba(255, 164, 31, 0.2) 0deg 9deg, transparent 9deg 22.5deg);
+  background: repeating-conic-gradient(from 0deg, rgba(231, 144, 36, 0.2) 0deg 9deg, transparent 9deg 22.5deg);
   -webkit-mask-image: radial-gradient(circle, #000 0, #000 10%, transparent 42%);
   mask-image: radial-gradient(circle, #000 0, #000 10%, transparent 42%);
   pointer-events: none;
@@ -1688,7 +1688,7 @@ button:not(.ww-no-press):not(:disabled):not([aria-disabled="true"]):active,
 
 /* Major milestones: brighter, wider rays, a thicker ring and a cream flash. */
 .ww-unlock-major .ww-unlock-rays {
-  background: repeating-conic-gradient(from 0deg, rgba(255, 164, 31, 0.34) 0deg 10deg, transparent 10deg 22.5deg);
+  background: repeating-conic-gradient(from 0deg, rgba(231, 144, 36, 0.34) 0deg 10deg, transparent 10deg 22.5deg);
   -webkit-mask-image: radial-gradient(circle, #000 0, #000 16%, transparent 52%);
   mask-image: radial-gradient(circle, #000 0, #000 16%, transparent 52%);
 }
