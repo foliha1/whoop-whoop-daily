@@ -18,7 +18,7 @@ export const IDLE_HINT_MS = 6000;           // ON-only idle nudge delay
 export const MUTED = COLORS.inkMuted;        // #544C4A
 export const RED = COLORS.red;               // #D91438
 export const BLUE = COLORS.blue;             // #006ECF
-export const ORANGE = COLORS.orange;         // #FFA41F
+export const ORANGE = COLORS.orange;         // #E79024
 export const GREEN = COLORS.success;         // #59CD90
 
 export const SEAT_COLORS = [RED, BLUE, ORANGE, RAW.seat4, RAW.seat5, RAW.seat6];

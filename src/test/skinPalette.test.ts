@@ -28,9 +28,9 @@ describe("Spook Spook palette", () => {
     expect(RAW.redHover).toBe("#b80f2f");
     expect(RAW.blue).toBe("#006ECF");
     expect(RAW.blueHover).toBe("#0058a6");
-    expect(RAW.orange).toBe("#FFA41F");
-    expect(RAW.orangeHover).toBe("#e68a00");
-    expect(RAW.orangeStat).toBe("#CC7600");
+    expect(RAW.orange).toBe("#E79024");
+    expect(RAW.orangeHover).toBe("#c47618");
+    expect(RAW.orangeStat).toBe("#CC760C");
     expect(RAW.blue2).toBe("#97DAFF");
     expect(RAW.onBlue).toBe("#F8F2E9");
     expect(RAW.onRed).toBe("#F8F2E9");

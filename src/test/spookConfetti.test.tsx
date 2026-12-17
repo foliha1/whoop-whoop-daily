@@ -18,7 +18,7 @@ describe("shared Daily and Classic confetti palette", () => {
     render(<Confetti />);
     vi.advanceTimersByTime(1);
     expect(burst).toHaveBeenCalledWith(expect.objectContaining({
-      colors: skin === "on" ? ["#719803", "#F05123", "#C900FF", "#231f20"] : ["#006ECF", "#FFA41F", "#d91438", "#231f20"],
+      colors: skin === "on" ? ["#719803", "#F05123", "#C900FF", "#231f20"] : ["#006ECF", "#E79024", "#d91438", "#231f20"],
     }));
   });
 });

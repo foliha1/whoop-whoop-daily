@@ -124,7 +124,7 @@ const card = (id: string): Card => {
   return c;
 };
 
-/** "Orange" in the copy is the deck's `yellow` ink (#FFA41F). */
+/** "Orange" in the copy is the deck's `yellow` ink (#E79024). */
 const BOARD: Record<number, string> = {
   1: "circle-3-red",
   2: "star-1-blue",

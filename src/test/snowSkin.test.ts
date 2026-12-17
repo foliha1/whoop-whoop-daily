@@ -85,7 +85,7 @@ describe("with the skin on at load", () => {
     const { RAW } = await import("@/lib/tokens");
     expect(RAW.red).toBe("#d91438");
     expect(RAW.blue).toBe("#006ECF");
-    expect(RAW.orange).toBe("#FFA41F");
+    expect(RAW.orange).toBe("#E79024");
   });
 
   it("leaves card faces alone and gives the back a snow cap", async () => {
