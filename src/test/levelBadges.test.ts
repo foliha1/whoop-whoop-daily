@@ -30,7 +30,7 @@ describe("daily level badges", () => {
     expect(badgesEarnedOn("2026-12-03", [row(1, "look", 1, 2), row(3, "blink", 3, 0)])).toContain("intense-clean");
   });
   it("has names, rules and art", () => {
-    for (const key of ["intense-clean", "all-levels", "felix-relaxed", "felix-focused", "felix-intense", "felix-all"]) {
+    for (const key of ["intense-clean", "all-levels", "felix-relaxed", "felix-focused", "felix-intense", "felix-all", "felix-2026"]) {
       expect(badgeName(key)).not.toBe(key);
       expect(badgeCriteria(key)).not.toBe("Earned through Daily play.");
       expect(badgeArt(key)).not.toBeNull();
@@ -47,6 +47,23 @@ describe("solo level badges", () => {
     expect(soloLevelBadgesFrom(history).map((b) => b.key)).toEqual(["felix-relaxed", "felix-focused", "felix-intense", "felix-all"]);
     expect(soloBadgesEarnedBy(history, "e")).toEqual(["felix-focused", "felix-all"]);
     expect(soloBadgesEarnedBy(history, "c")).toEqual([]);
+  });
+});
+
+describe("Beat FELIX in 2026 (limited)", () => {
+  const dec = (d: number, h = 12) => new Date(2026, 11, d, h).getTime();
+  it("needs an Intense win from 26 to 31 Dec 2026", () => {
+    const before: MatchHistory = { tables: [], games: [game("a", "hard", true, dec(25, 23))] };
+    expect(soloLevelBadgesFrom(before).map((b) => b.key)).not.toContain("felix-2026");
+    const relaxed: MatchHistory = { tables: [], games: [game("a", "easy", true, dec(27))] };
+    expect(soloLevelBadgesFrom(relaxed).map((b) => b.key)).not.toContain("felix-2026");
+    const after: MatchHistory = { tables: [], games: [game("a", "hard", true, new Date(2027, 0, 1, 0, 1).getTime())] };
+    expect(soloLevelBadgesFrom(after).map((b) => b.key)).not.toContain("felix-2026");
+  });
+  it("is earned by the first Intense win in the window", () => {
+    const history: MatchHistory = { tables: [], games: [game("a", "hard", true, dec(20)), game("b", "hard", true, dec(31, 23))] };
+    expect(soloBadgesEarnedBy(history, "b")).toEqual(["felix-2026"]);
+    expect(soloBadgesEarnedBy(history, "a")).toEqual(["felix-intense"]);
   });
 });
 

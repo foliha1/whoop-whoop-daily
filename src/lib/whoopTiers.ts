@@ -61,6 +61,7 @@ export const BADGE_ART: Readonly<Record<string, string>> = {
   "felix-focused": BADGE_URLS["felix-focused"],
   "felix-intense": BADGE_URLS["felix-intense"],
   "felix-all": BADGE_URLS["felix-all"],
+  "felix-2026": BADGE_URLS["felix-2026"],
 };
 
 export function badgeArt(key: string): string | null {

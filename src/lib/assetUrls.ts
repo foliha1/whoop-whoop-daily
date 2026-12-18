@@ -30,6 +30,7 @@ import badgeFelixRelaxed from "@/assets/badges/felix_relaxed.svg?url";
 import badgeFelixFocused from "@/assets/badges/felix_focused.svg?url";
 import badgeFelixIntense from "@/assets/badges/felix_intense.svg?url";
 import badgeFelixAll from "@/assets/badges/felix_all.svg?url";
+import badgeFelix2026 from "@/assets/badges/felix_2026.svg?url";
 import dailyMp3 from "@/assets/sounds/theme.mp3?url";
 import classicMp3 from "@/assets/sounds/classic-theme.mp3?url";
 import howToMp3 from "@/assets/sounds/how-to-play.mp3?url";
@@ -84,6 +85,7 @@ export const BADGE_URLS = {
   "felix-focused": badgeFelixFocused,
   "felix-intense": badgeFelixIntense,
   "felix-all": badgeFelixAll,
+  "felix-2026": badgeFelix2026,
 } as const;
 export const THEME_MP3 = { daily: dailyMp3, classic: classicMp3, howTo: howToMp3, gameplay: gameplayMp3 } as const;
 export const THEME_OGG = { daily: dailyOgg, classic: classicOgg, howTo: howToOgg, gameplay: gameplayOgg } as const;
