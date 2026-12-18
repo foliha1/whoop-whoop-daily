@@ -152,7 +152,8 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
   // Lobby Subscribe chip: anyone not yet subscribed or signed in (ON only).
   // Nav option B hides the whole chip row, so Score Keeper leaves Home there.
   const showSubscribeChip = umbrella && !reminderSubscribed;
-  // IRL entry (opens /preorder); stage frozen at load. Banner: subscribers
+  // IRL entry (opens /preorder, now the next-run signup since the cart closed
+  // 18 Dec 2026; no NEW tag); stage frozen at load. Banner: subscribers
   // only. Tile (after the pre-order launch): everyone.
   const [irlStage] = useState(() => homeIrlStage());
   const showIrl = umbrella && showHomeIrl(irlStage, reminderSubscribed || updatesSubscribed);
@@ -1995,15 +1996,6 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
             </button>
 
             {umbrella && home && showIrl ? (() => {
-              const newTag: React.CSSProperties = {
-                ...textStyle("label", entryMobile),
-                fontSize: 11,
-                lineHeight: 1,
-                background: RAW.orange,
-                color: RAW.warmBlack,
-                padding: "4px 7px",
-                borderRadius: RADIUS.sm,
-              };
               const go = () => navigate("/preorder");
               return irlStage === "banner" ? (
                 <button
@@ -2012,7 +2004,7 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
                   disabled={busy}
                   className="ww-home-irl ww-home-irl--banner"
                   data-testid="home-irl"
-                  aria-label={tr("IRL. New. Play with real cards. Pre-order now.")}
+                  aria-label={tr("IRL. Real cards. Get on the list for the next drop.")}
                   style={{
                     ...playModeTileStyle(RAW.warmBlack),
                     gridColumn: "1 / -1",
@@ -2026,10 +2018,9 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
                   }}
                 >
                   <span style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: SPACE[2], flex: "0 0 44%" }}>
-                    <span style={newTag}>{tr("NEW")}</span>
                     <span style={playModeLabelStyle(RAW.cream)}>IRL</span>
                     <span style={{ ...textStyle("caption", entryMobile), color: RAW.khaki, textAlign: "left" }}>
-                      {tr("Play with real cards.")}<br />{tr("Pre-order now.")}
+                      {tr("Play with real cards.")}<br />{tr("Get on the list.")}
                     </span>
                   </span>
                   <span style={{ flex: "1 1 auto", margin: `-${SPACE[8]}px -${SPACE[4]}px -${SPACE[4]}px 0`, minWidth: 0 }}>
@@ -2043,10 +2034,9 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
                   disabled={busy}
                   className="ww-home-irl"
                   data-testid="home-irl"
-                  aria-label={tr("IRL. New. Play with real cards.")}
+                  aria-label={tr("IRL. Real cards. Get on the list for the next drop.")}
                   style={{ ...playModeTileStyle(RAW.warmBlack), position: "relative", overflow: "visible" }}
                 >
-                  <span aria-hidden="true" style={{ ...newTag, position: "absolute", top: -10, right: -6, transform: "rotate(6deg)", border: `1.5px solid ${RAW.warmBlack}` }}>{tr("NEW")}</span>
                   <svg width="40" height="32" viewBox="0 0 40 32" aria-hidden="true">
                     <rect x="3" y="8" width="15" height="21" rx="2.5" transform="rotate(-16 10.5 18.5)" fill={RAW.blue} stroke={RAW.cream} strokeWidth="2" />
                     <rect x="12" y="5" width="15" height="21" rx="2.5" transform="rotate(-3 19.5 15.5)" fill={RAW.red} stroke={RAW.cream} strokeWidth="2" />
