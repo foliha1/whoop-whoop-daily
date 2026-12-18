@@ -2004,7 +2004,7 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
                   disabled={busy}
                   className="ww-home-irl ww-home-irl--banner"
                   data-testid="home-irl"
-                  aria-label={tr("IRL. Real cards. Get on the list for the next run.")}
+                  aria-label={tr("IRL. Real cards. Get on the list for the next drop.")}
                   style={{
                     ...playModeTileStyle(RAW.warmBlack),
                     gridColumn: "1 / -1",
@@ -2034,7 +2034,7 @@ const MultiplayerWindow: React.FC<MultiplayerWindowProps> = ({
                   disabled={busy}
                   className="ww-home-irl"
                   data-testid="home-irl"
-                  aria-label={tr("IRL. Real cards. Get on the list for the next run.")}
+                  aria-label={tr("IRL. Real cards. Get on the list for the next drop.")}
                   style={{ ...playModeTileStyle(RAW.warmBlack), position: "relative", overflow: "visible" }}
                 >
                   <svg width="40" height="32" viewBox="0 0 40 32" aria-hidden="true">
