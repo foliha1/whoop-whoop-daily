@@ -146,6 +146,15 @@ All colors MUST be HSL.
        page and a khaki one the colour now eases over while the new page fades
        in, instead of the whole screen snapping in one frame. */
     transition: background-color var(--ww-ui-enter, 250ms) var(--ww-ui-ease, ease-out);
+    /* No widows or orphans anywhere in the app's copy (Felix, 18 Dec 2026).
+       Inherited, so every paragraph, button and label avoids a lone last
+       word; headings share their lines evenly. Older browsers ignore it, so
+       key copy also glues its last words (src/lib/typography.ts). */
+    text-wrap: pretty;
+  }
+
+  h1, h2, h3, h4 {
+    text-wrap: balance;
   }
 
   html, body {
