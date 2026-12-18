@@ -15,6 +15,7 @@ import { Link } from "react-router-dom";
 import { MOOD_BUTTON } from "@/components/MoodLevelRow";
 import { BOT_LEVEL_MOOD } from "@/lib/levelCounts";
 import { soloBadgesEarnedBy } from "@/lib/levelBadges";
+import { newYearChallengeActive } from "@/lib/newYearChallenge";
 import { MATCH_RECORDED_EVENT, localMatchHistory, type MatchRecord } from "@/lib/playerStats";
 import { SOLO_LEVEL_LABEL } from "@/lib/soloLevel";
 import type { BotLevel } from "@/lib/whoopBrain";
@@ -167,7 +168,8 @@ const ClassicResultScreen: React.FC<{
       : mine === theirs
         ? tr("I tied {felix} {a}–{b} in Whoop! Whoop! Solo", { felix: felixName, a: mine, b: theirs })
         : tr("{felix} beat me {b}–{a} in Whoop! Whoop! Solo", { felix: felixName, a: mine, b: theirs });
-    const text = [line, tr("Can you beat FELIX?"), "whoop-whoop.com/?mode=solo"].join("\n");
+    const dare = newYearChallengeActive() ? tr("Can you beat Intense FELIX before 2027? 🎆") : tr("Can you beat FELIX?");
+    const text = [line, dare, "whoop-whoop.com/?mode=solo"].join("\n");
     try {
       if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
         await navigator.share({ text });

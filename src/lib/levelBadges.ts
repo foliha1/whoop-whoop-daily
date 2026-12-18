@@ -17,6 +17,7 @@
 import type { EarnedBadge } from "@/lib/whoopPoints";
 import type { MatchHistory, MatchRecord } from "@/lib/playerStats";
 import type { BotLevel } from "@/lib/whoopBrain";
+import { inNewYearChallenge, NEW_YEAR_BADGE_KEY } from "@/lib/newYearChallenge";
 
 export interface LevelHistoryRow {
   puzzle_number: number;
@@ -42,6 +43,8 @@ export const SOLO_LEVEL_BADGES: ReadonlyArray<LevelBadgeDef & { level?: BotLevel
   { key: "felix-focused", name: "Beat Focused FELIX", criteria: "Win a Solo game against Focused FELIX.", level: "normal" },
   { key: "felix-intense", name: "Beat Intense FELIX", criteria: "Win a Solo game against Intense FELIX.", level: "hard" },
   { key: "felix-all", name: "FELIX Hat Trick", criteria: "Beat all three moods of FELIX." },
+  // Limited (Felix, 18 Dec 2026): only earnable from 26 to 31 Dec 2026.
+  { key: NEW_YEAR_BADGE_KEY, name: "Beat FELIX in 2026", criteria: "Beat Intense FELIX between Dec 26 and Dec 31, 2026." },
 ];
 
 export const LEVEL_BADGE_KEYS = [...DAILY_LEVEL_BADGES, ...SOLO_LEVEL_BADGES].map((b) => b.key);
@@ -111,6 +114,8 @@ export function soloLevelBadgesFrom(history: MatchHistory): SoloEarnedBadge[] {
   }
   earned.sort((a, b) => LEVEL_BADGE_KEYS.indexOf(a.key) - LEVEL_BADGE_KEYS.indexOf(b.key));
   if (hatTrick) earned.push({ key: "felix-all", earnedOn: dayOf(hatTrick.at), gameId: hatTrick.id });
+  const newYear = wins.find((g) => g.level === "hard" && inNewYearChallenge(g.at));
+  if (newYear) earned.push({ key: NEW_YEAR_BADGE_KEY, earnedOn: dayOf(newYear.at), gameId: newYear.id });
   return earned;
 }
 

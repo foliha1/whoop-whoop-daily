@@ -10,6 +10,7 @@ import { umbrellaOn } from "@/lib/launch";
 import { debugAllowedHost } from "@/lib/previewHost";
 import { DAILY_ROUNDS, type DailyMark } from "@/lib/dailyEngine";
 import { tr, trn } from "@/lib/i18n";
+import { newYearDailyTag } from "@/lib/newYearChallenge";
 
 /** Fixed launch day. Puzzle #1 is the local calendar date 2026-08-11. */
 export const DAILY_LAUNCH_UTC = Date.UTC(2026, 7, 11); // 2026-08-11
@@ -320,7 +321,9 @@ export function dailyShareUrl(): string {
  *   whoop-whoop.com
  */
 export function formatDailyShareCaption(puzzleNumber: number): string {
+  const ny = newYearShareLine(puzzleNumber);
   return [
+    ...(ny ? [ny] : []),
     tr("Hey! Look at my Whoop! Whoop! Daily #{n}.", { n: puzzleNumber }),
     tr("Have you done it yet?"),
     umbrellaOn() ? "whoop-whoop.com/daily" : "whoop-whoop.com",
@@ -339,6 +342,14 @@ export function formatDailyShareCaption(puzzleNumber: number): string {
  * daily-game hubs score a pasted result from them ("#N", the R1/R2/R3 marks,
  * "N of 3 · N misses"). Add new bits at the end of line 3 or below it.
  */
+/** New Year tag (Felix, 18 Dec 2026): 31 Dec and 1 Jan Dailies say so. */
+function newYearShareLine(puzzleNumber: number): string | null {
+  const tag = newYearDailyTag(puzzleNumber);
+  if (tag === "last-2026") return `🎆 ${tr("Last Daily of 2026")}`;
+  if (tag === "first-2027") return `🎆 ${tr("First Daily of 2027")}`;
+  return null;
+}
+
 /** Streaks only make the share block at 3+ days — below that it's clutter. */
 const SHARE_STREAK_MIN = 3;
 
@@ -385,6 +396,7 @@ export function formatDailyShare(
     ? [`🏅 ${badgeNames.length > 1 ? tr("New badges: {names}", { names: badgeNames.join(", ") }) : tr("New badge: {name}", { name: badgeNames[0] })}`]
     : [];
 
+  const ny = archive ? null : newYearShareLine(result.puzzleNumber);
   return [
     archive
       ? `Whoop! Whoop! #${result.puzzleNumber} (${tr("Archive")})`
@@ -392,6 +404,7 @@ export function formatDailyShare(
     rounds.join(" · "),
     line3,
     ...badgeLine,
+    ...(ny ? [ny] : []),
     "",
     dailyShareUrl(),
   ].join("\n");

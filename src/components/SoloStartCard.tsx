@@ -4,6 +4,7 @@ import MoodLevelRow, { type Mood } from "@/components/MoodLevelRow";
 import { COLORS, SPACE, textStyle } from "@/lib/tokens";
 import { BOT_LEVEL_ORDER, type BotLevel } from "@/lib/whoopBrain";
 import { SOLO_LEVEL_LABEL } from "@/lib/soloLevel";
+import { newYearChallengeActive } from "@/lib/newYearChallenge";
 import { tr } from "@/lib/i18n";
 
 /** One line per mood, in FELIX's own voice. */
@@ -116,7 +117,7 @@ const SoloStartCard: React.FC<{
               enterIndex={i}
               mood={LEVEL_MOOD[key]}
               label={SOLO_LEVEL_LABEL[key]}
-              line={LEVEL_LINE[key]}
+              line={key === "hard" && newYearChallengeActive() ? tr("Beat me before 2027 for a limited badge.") : LEVEL_LINE[key]}
               active={level === key}
               onPick={() => onPick(key)}
               disabled={exiting}
