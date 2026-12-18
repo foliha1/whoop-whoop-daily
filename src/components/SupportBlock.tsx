@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { COLORS, SPACE, RADIUS, panelStyle, textStyle } from '@/lib/tokens';
 import { createSupportCheckout, money, openCheckoutWindow, SUPPORT_TIERS, supportLine } from '@/lib/preorder';
 import { tr } from "@/lib/i18n";
+import { tieLastWords } from '@/lib/typography';
 
 export default function SupportBlock({ mobile, body }: { mobile: boolean; body: React.CSSProperties }) {
  const [amount, setAmount] = React.useState<number>(10);
@@ -23,7 +24,7 @@ export default function SupportBlock({ mobile, body }: { mobile: boolean; body: 
  return <div style={{ ...panelStyle('panel', mobile ? 12 : 16), display: 'flex', flexDirection: 'column', alignItems: 'center', gap: SPACE[8], width: '100%', maxWidth: 540, margin: '0 auto', color: COLORS.ink, textAlign: 'center' }}>
   <div style={{ display: 'flex', flexDirection: 'column', gap: SPACE[4], maxWidth: 400 }}>
   <p style={{ ...textStyle('title', mobile), margin: 0, color: 'inherit' }}>{tr("Love the free game? You can support us!")}</p>
-  <p style={{ ...body, margin: 0 }}>{tr("Chip in to keep Whoop! Whoop! free to play online.")}</p>
+  <p style={{ ...body, margin: 0 }}>{tieLastWords(tr("Chip in to keep Whoop! Whoop! free to play online."), 2)}</p>
   </div>
   <div style={{ display: 'flex', flexDirection: 'column', gap: SPACE[5], width: '100%' }}>
   <div role="group" aria-label={tr("Support amount")} style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: SPACE[3], width: '100%' }}>
