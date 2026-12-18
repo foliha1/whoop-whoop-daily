@@ -22,7 +22,7 @@ export default function SupportBlock({ mobile, body }: { mobile: boolean; body: 
  const pill = (active: boolean): React.CSSProperties => ({ ...textStyle('chip', mobile), minHeight: 44, borderRadius: RADIUS.sm, border: `1.5px solid ${COLORS.ink}`, background: active ? COLORS.ink : 'transparent', color: active ? COLORS.surface : COLORS.ink });
  return <div style={{ ...panelStyle('panel', mobile ? 12 : 16), display: 'flex', flexDirection: 'column', alignItems: 'center', gap: SPACE[8], width: '100%', maxWidth: 540, margin: '0 auto', color: COLORS.ink, textAlign: 'center' }}>
   <div style={{ display: 'flex', flexDirection: 'column', gap: SPACE[4], maxWidth: 400 }}>
-  <p style={{ ...textStyle('title', mobile), margin: 0, color: 'inherit' }}>{tr("Not ready to buy? You can still support us!")}</p>
+  <p style={{ ...textStyle('title', mobile), margin: 0, color: 'inherit' }}>{tr("Love the free game? You can support us!")}</p>
   <p style={{ ...body, margin: 0 }}>{tr("Chip in to keep Whoop! Whoop! free to play online.")}</p>
   </div>
   <div style={{ display: 'flex', flexDirection: 'column', gap: SPACE[5], width: '100%' }}>
